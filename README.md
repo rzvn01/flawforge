@@ -74,7 +74,7 @@ Then open http://127.0.0.1:4317. The demo uses sample data and needs no sign-in.
 | Scanner | Connection | File import |
 | --- | --- | --- |
 | Wazuh 4.8 or later | yes | |
-| Wazuh 5 | yes, tried with a release candidate and Linux hosts only | |
+| Wazuh 5 | yes, tested with Linux hosts and with records of Windows hosts | |
 | Trivy | Trivy Operator, Harbor | JSON |
 | Greenbone (OpenVAS) | yes, over GMP | XML |
 | Dependency-Track | yes | |

@@ -148,7 +148,7 @@ A new inventory is stored only when something changed, and every 6 hours. What e
 
 ### Wazuh 5
 
-FlawForge reads Wazuh 5 beside Wazuh 4.8 to 4.14. **This was tried with a release candidate of Wazuh 5.0.0 and Linux hosts,** installed and updated programs, lost findings and hosts that were switched off. Windows, macOS, the update from Wazuh 4 and other words for which versions have a flaw were tried only with a stand-in (`internal/scan/wazuhtest/release5.go`), made from the public source and templates of 5.0.0. The page Scanners says so too.
+FlawForge reads Wazuh 5 beside Wazuh 4.8 to 4.14. **This was tested with the official images of Wazuh 5.0.0 and Linux hosts** (Debian, Ubuntu, Rocky Linux): all 572 findings were the same on both sides, an installed update was recorded as fixed after the next complete read, a host that lost a quarter of its findings at once was held, and a host that was switched off kept its findings. The version file of 5.0.0 still says `rc3`. For Windows, records of real agents 5.0.0 were put into that server (Windows 10 and Server 2008 R2, flaws of programs and of the system, with and without a fix). macOS and the update from Wazuh 4 were tested only with a stand-in (`internal/scan/wazuhtest/release5.go`), made from the public source and templates of 5.0.0. The page Scanners says so too.
 
 - **Which one it is** shows in the records, so there is nothing to set, and a server with Wazuh 4 gets the same questions as before. When the server is updated while FlawForge runs, the next look notices. The other way works too.
 - **Other names.** Findings are in `wazuh-states-vulnerabilities`, programs in `wazuh-states-inventory-packages`, and the state of the agents in `wazuh-metrics-agents`. The user needs to read these three, best as `wazuh-states-vulnerabilities*`, `wazuh-states-inventory-packages*` and `wazuh-metrics-agents*`, because the indexes behind these names end in `-a` or `-b`. A role with only `cluster_composite_ops_ro` and `read` cannot close a scroll: add `indices:data/read/scroll/clear`, or each of them stays open on the indexer until its time is over. The settings `WAZUH_INDEX` and `WAZUH_MONITORING_INDEX` can stay as they are, unless someone has set another index: that one is used for both.
@@ -316,7 +316,7 @@ What the connectors were made after and tried with:
 | Connector | Made after | Tried with |
 | --- | --- | --- |
 | Harbor | `api/v2.0/swagger.yaml` and code of 2.16.0 | Harbor 2.16.0 with its Trivy 0.76.1 |
-| Wazuh 5 | Source and index templates of 5.0.0 | A release candidate of 5.0.0 with Linux hosts; the rest with a stand-in |
+| Wazuh 5 | Source and index templates of 5.0.0 | 5.0.0 with Linux hosts and with records of Windows hosts; the rest with a stand-in |
 | Dependency-Track | OpenAPI and code of 4.14.8, code of 5.2.3 | 4.14.8. Version 5 only as a stand-in |
 | Nessus | Documentation of 10.12, pyTenable | Only a stand-in |
 | Tenable Vulnerability Management | developer.tenable.com, December 2026 | Only a stand-in |

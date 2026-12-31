@@ -908,7 +908,7 @@ func (x *connection) sayVersion(inv *triage.Inventory) {
 	}
 }
 
-const only5 = "Reading Wazuh 5 was tried with a release candidate of 5.0.0 and Linux hosts. Windows, macOS and the update from Wazuh 4 were tried only with a simulator. A finding whose program is no longer in the list, or whose kernel was updated, stays open there."
+const only5 = "Reading Wazuh 5 was tested with 5.0.0, with Linux hosts and with records of Windows hosts. macOS and the update from Wazuh 4 were tested only with a simulator. A finding whose program is no longer in the list, or whose kernel was updated, stays open there."
 
 // demoConnections are made up: one works and one does not.
 func demoConnections(c *call, reports []*assets.Asset) []connection {

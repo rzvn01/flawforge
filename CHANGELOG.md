@@ -2,6 +2,12 @@
 
 All notable changes to FlawForge are documented in this file. Back up the PostgreSQL database before you update.
 
+## Unreleased
+
+### Changed
+
+- Reading Wazuh 5 was tested with the official images of Wazuh 5.0.0: Linux hosts, and records of Windows hosts. The page Scanners and the documentation say so.
+
 ## 1.0.0 - first release
 
 This is a beta release. It is complete and in daily use with Wazuh, but several other integrations have only been tested against simulated servers (see *Known limitations*). Please [report](https://github.com/rzvn01/flawforge/issues/new/choose) any problems. The `latest` image tag will be available with 1.0.0; until then, use the version number.
@@ -22,7 +28,7 @@ This is a beta release. It is complete and in daily use with Wazuh, but several 
 ### Known limitations
 
 - **Tested against simulated servers only,** not against the real product: the connections to Nessus, Tenable, Microsoft Defender, InsightVM, Qualys, GitHub Dependabot, AWS Inspector, Fleet, CrowdStrike and version 5 of Dependency-Track; the tickets in Jira Cloud, Jira Data Center, GitHub, GitLab, Azure DevOps, ServiceNow, Gitea, Forgejo and YouTrack; the messages to Discord, Google Chat, ntfy, Gotify and Telegram; and the events for a SIEM.
-- **Several Wazuh servers** were never tried with two real installations side by side. Wazuh 5 was tried with a release candidate and Linux hosts only.
+- **Several Wazuh servers** were never tried with two real installations side by side. Wazuh 5.0.0 was tested with Linux hosts and with records of Windows hosts, macOS and the update from Wazuh 4 only with a simulated server.
 - **A FlawForge account whose username is a mail address** keeps it as the ID of the account, and the API and the files name that ID to everybody. The pages show the domain to administrators only. Choose usernames that are not mail addresses.
 - **The lists of known exploited vulnerabilities and EPSS** are downloaded from the internet. Behind a proxy that does not let them through, upload them under *About*, *Exploit data*, or turn them off with `FEEDS=off`; deadlines for known exploited findings need the list.
 - **Commands and the Ansible playbook** for an update were checked as text only, not run against real hosts.

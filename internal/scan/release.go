@@ -26,7 +26,7 @@ import (
 //   - findings: github.com/wazuh/wazuh, src/wazuh_modules/vulnerability_scanner/src/scanOrchestrator/factory/eventDetailsBuilder.hpp,
 //   - agents: framework/wazuh/core/indexer/metrics_snapshot.py in the same repository.
 //
-// It was tried with a release candidate and Linux hosts, and for the rest with the stand-in in wazuhtest, which is made from the same files.
+// It was tested with 5.0.0 (whose files still call it rc3), Linux hosts and records of Windows hosts, and for the rest with the stand-in in wazuhtest, which is made from the same files.
 
 // form is where a release of Wazuh keeps things, and how it names them.
 type form struct {
