@@ -57,7 +57,7 @@ try {
   assert.match(await notes('Old plant').innerText(), /Nothing answers at .+Its findings stay as they were read last/s)
   // Each says which Wazuh it is, and version 5 how far it was tried.
   assert.match(await notes('wazuh').innerText(), /^Wazuh 4\.$/m)
-  assert.match(await notes('Branch office').innerText(), /^Wazuh 5, agents up to 5\.0\.0\.$[^]*tried only with a simulator/m)
+  assert.match(await notes('Branch office').innerText(), /^Wazuh 5, agents up to 5\.0\.0\.$[^]*tested only with a simulator/m)
   // The first one stands in the configuration only; the others are connections like the rest.
   assert.equal(await notes('wazuh').getByRole('button', { name: /Change|Check/ }).count(), 0)
   assert.equal(await notes('Branch office').getByRole('button', { name: 'Change Branch office' }).count(), 1)
