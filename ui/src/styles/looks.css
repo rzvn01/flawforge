@@ -1,0 +1,205 @@
+/* What a look changes besides its colours, which are in public/looks.css, and the density. None of it changes the width
+   of a column or the height of a row, so that everything fits in every look. */
+
+/* Comfortable: larger rows and text. The columns are made for the usual text, so in tables it grows only where a window
+   has room for wider columns too; they are measured in steps of --spacing. A phone has high rows already. */
+@media screen and (min-width: 761px) {
+  :root[data-density='comfortable'] {
+    --row: 42px;
+    --text-xs: 0.8125rem;
+    --text-sm: 0.9375rem;
+    --text-base: 1.0625rem;
+    .text-\[13px\]:not(table *) {
+      font-size: 14px;
+    }
+    table {
+      --text-xs: 0.75rem;
+      --text-sm: 0.875rem;
+      font-size: var(--text-sm);
+    }
+  }
+}
+@media screen and (min-width: 1901px) {
+  :root[data-density='comfortable'] table {
+    --spacing: 0.26rem;
+    --text-sm: 0.9375rem;
+  }
+}
+
+/* A day that is past does not say so with its colour alone. */
+:root:not([data-look='flawforge']) [data-late] {
+  font-weight: 600;
+}
+/* The textures of the severities in charts, see SeverityTextures. */
+[data-slot='texture'] {
+  display: none;
+}
+
+/* FlawForge: the areas of a chart are all as pale, and have no edge. */
+:root[data-look='flawforge'] {
+  [data-slot='area'] {
+    fill-opacity: 0.55;
+  }
+  [data-slot='edge'] {
+    display: none;
+  }
+}
+
+/* In the workbench a past day also lies on the row that is open, so in the dark it is a little lighter there. */
+@media not print {
+  :root[data-theme='dark'][data-look='flawforge'][data-layout='workbench'] {
+    --late: #f47c71;
+  }
+}
+
+/* Clear blue: tables as grids with a grey head, and outlined buttons in blue. */
+:root[data-look='blue'] {
+  th {
+    background: var(--raised);
+    font-weight: 600;
+  }
+  /* In the large lists only: the small tables in frames are calmer without. A shadow takes no room, unlike a border. */
+  :is(th, td) + :is(th, td):not(.rounded-control *) {
+    box-shadow: inset 1px 0 var(--line);
+  }
+  [data-button='outline'] {
+    border-color: var(--action);
+    color: var(--action);
+  }
+}
+
+/* High contrast */
+:root[data-look='contrast'] {
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--pane);
+  }
+  th {
+    font-weight: 600;
+    border-color: var(--ink);
+  }
+  /* A name that is cut before its address is a box of its own, which has no line by itself. */
+  :is(td, p, li, dd, h1, small) a:not([data-button]),
+  td a:not([data-button]) [data-cut] {
+    text-decoration-line: underline;
+    text-underline-offset: 3px;
+  }
+  :is([aria-current='page'], [aria-selected='true']) {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  /* The sign stands in the space beside the text, so that the day has as much room as before. */
+  [data-late]::before {
+    content: '!' / '';
+    margin-inline: -8px 4px;
+  }
+  /* A line that is cut at its end has no space beside it. */
+  .truncate > [data-late]::before {
+    margin-inline: 0 3px;
+  }
+  /* An entry of the menu can be an icon alone, which no line can stand under. */
+  #side [aria-current='page'] {
+    box-shadow: inset 3px 0 var(--action);
+  }
+  [data-slot='texture'] {
+    display: inline;
+  }
+  /* The dots of the severities have shapes too: a square, a triangle, a circle, a bar and a ring. */
+  [data-slot='dot'] {
+    width: 10px;
+    height: 10px;
+    margin-right: -2px;
+    border-radius: 0;
+    &.bg-high {
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+    &.bg-medium {
+      border-radius: 50%;
+    }
+    &.bg-low {
+      clip-path: inset(30% 0);
+    }
+    &.bg-unknown {
+      border: 2px solid var(--s0);
+      border-radius: 50%;
+      background: none;
+    }
+  }
+}
+
+/* Quiet grey: bands instead of lines lead the eye through wide tables. */
+:root[data-look='quiet'] {
+  th {
+    border-color: var(--line-strong);
+    color: var(--muted);
+  }
+  tbody td {
+    border-color: transparent;
+  }
+  tbody tr:nth-child(even of :not([data-notes])):not(:hover, .bg-action-soft) {
+    background: color-mix(in srgb, var(--raised) 60%, var(--pane));
+  }
+}
+/* Known exploited is what comes first, so its mark is filled. */
+:root:is([data-look='contrast'], [data-look='quiet']) [data-slot='kev'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--pane);
+}
+@media not print {
+  :root[data-theme='dark'][data-look='quiet'] [data-slot='kev'] {
+    border-color: var(--line-strong);
+    background: var(--line-strong);
+    color: var(--ink);
+  }
+}
+
+/* Windows with contrast themes replaces every colour. What is only a colour keeps its own, and the rest gets a line. */
+@media (forced-colors: active) {
+  [data-slot='dot'],
+  [data-slot='mark'],
+  [data-slot='mark'] i,
+  .mark,
+  .mark i {
+    forced-color-adjust: none;
+  }
+  [data-slot='texture'] {
+    display: inline;
+  }
+  [data-slot='bar'],
+  [data-slot='meter'] i {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  [data-slot='meter'] {
+    outline: 1px solid CanvasText;
+  }
+  [data-late]::before {
+    content: '!' / '';
+    margin-inline: -8px 4px;
+  }
+  :is([aria-current='page'], [aria-selected='true'], [aria-checked='true'], [data-highlighted]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  [data-button='primary'] {
+    border: 1px solid ButtonText;
+  }
+  .border-transparent:not([aria-current='page'], [aria-selected='true']) {
+    border-color: Canvas;
+  }
+  svg [class*='stroke-line'] {
+    stroke: GrayText;
+  }
+  svg text {
+    fill: CanvasText;
+  }
+}
+/* A logo is made for white paper. */
+:root[data-theme='dark'] :is([data-slot='organization'], [data-slot='logo']) img {
+  padding: 2px 4px;
+  border-radius: 2px;
+  background: #ffffff;
+}

@@ -1,0 +1,29 @@
+{
+  "DocumentTitle": { "Value": "Made-up month for the tests" },
+  "DocumentTracking": { "Identification": { "ID": { "Value": "2031-Feb" } } },
+  "Vulnerability": [
+    {
+      "CVE": "CVE-2031-0001",
+      "Remediations": [
+        { "Description": { "Value": "9000001" }, "URL": "https://example.invalid/?q=KB9000001", "ProductID": ["1"], "Type": 2, "SubType": "Security Update", "FixedBuild": "10.0.19045.9001" },
+        { "Description": { "Value": "9000001" }, "ProductID": ["2"], "Type": 2, "SubType": "Security Update", "FixedBuild": "10.0.19044.9001" },
+        { "Description": { "Value": "9000002" }, "ProductID": ["3"], "Type": 2, "SubType": "Security Update", "FixedBuild": "10.0.26100.9002" },
+        { "Description": { "Value": "9000002" }, "ProductID": ["3"], "Type": 3, "SubType": "9000002" },
+        { "Description": { "Value": "Release Notes" }, "ProductID": ["4"], "Type": 2, "SubType": "Security Update", "FixedBuild": "10.0.20348.9003" },
+        { "Description": { "Value": "9000004<script>" }, "ProductID": ["5"], "Type": 2, "FixedBuild": "10.0.17763.9004" },
+        { "Description": { "Value": "9000005" }, "ProductID": ["6"], "Type": 2, "SubType": "Monthly Rollup", "FixedBuild": "6.3.9600.9005" },
+        { "Description": { "Value": "9000006" }, "ProductID": ["7"], "Type": 2, "FixedBuild": "10.0.14393.9006 " },
+        { "Description": { "Value": "Some packages" }, "ProductID": ["8"], "Type": 2, "FixedBuild": "5.15.153.1-1" }
+      ]
+    },
+    {
+      "CVE": "CVE-2031-0002",
+      "Remediations": [
+        { "Description": { "Value": "9000001" }, "ProductID": ["1"], "Type": 2, "FixedBuild": "10.0.19045.9001" },
+        { "Description": { "Value": "9000007" }, "ProductID": ["9"], "Type": 2, "FixedBuild": "10.0.22631.9007" },
+        { "Description": { "Value": "9000008" }, "ProductID": ["9"], "Type": 2, "FixedBuild": "10.0.22631.9007" }
+      ]
+    },
+    { "CVE": "CVE-2031-0003" }
+  ]
+}

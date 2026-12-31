@@ -1,0 +1,8 @@
+The list of repaired kernels of Red Hat Enterprise Linux 9, which is part of the program
+
+Source: Red Hat security data, CSAF VEX files, https://security.access.redhat.com/data/csaf/v2/vex/
+Copyright (c) Red Hat, Inc.
+Licensed under the Creative Commons Attribution 4.0 International License, https://creativecommons.org/licenses/by/4.0/
+Changed: only the CVEs of 2024 and later are in it, and only the versions of the package kernel-core on the main line of
+Red Hat Enterprise Linux 9 that repair them. The data comes without any warranty of Red Hat, which does not endorse this
+program.

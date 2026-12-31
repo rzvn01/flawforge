@@ -1,0 +1,288 @@
+# High availability: with 2 or more, the app stays up when a pod or node fails and during upgrades. All replicas share
+# the database, and only one of them reads the scanner. 1 is enough when a short interruption does not matter.
+replicaCount: 2
+# The pods go to different nodes when they can. true: a pod waits rather than sharing a node with another one.
+requireSeparateNodes: false
+image:
+  repository: ghcr.io/rzvn01/flawforge/server
+  # Required: a release such as 1.0.0-beta.1, a commit SHA, or one of them with a digest: 1.0.0-beta.1@sha256:... ("main" and "latest" are refused).
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+# Secret with DATABASE_URL (postgresql://user:password@host:5432/flawforge?sslmode=verify-full), INDEXER_URL,
+# INDEXER_USERNAME, INDEXER_PASSWORD (without Wazuh only the first) and the optional sign-in keys.
+existingSecret: flawforge-config
+# ConfigMap with ca.pem: CAs for the indexer (Wazuh root-ca.pem), PostgreSQL, the OIDC provider or a proxy.
+caConfigMap: ""
+# Host name users open; the app is served at https://<host>.
+host: flawforge.example.invalid
+# Minutes from one look at Wazuh to the next. A look finds what changed, and only that is read. 0 turns this off, so
+# that every read is a full one; set refreshMinutes to about 360 then.
+listenMinutes: 15
+# Minutes between full reads of Wazuh, which also check what the looks have found.
+refreshMinutes: 1440
+# Reports of other scanners are uploaded to https://<host>/api/v1/reports. One is marked as old after so many days.
+reportDays: 30
+# Other scanners that FlawForge asks by itself. Administrators can also add connections on the page Scanners, and change
+# those from here field by field; the database keeps that.
+connections:
+  # Each entry has the fields of its kind, see docs/settings.md. passwordKey names a key in existingSecret.
+  # Example:
+  # - name: Vulnerability scanner
+  #   kind: greenbone
+  #   address: gvmd.example.org:9390
+  #   username: flawforge
+  #   passwordKey: GREENBONE_PASSWORD
+  # - name: This cluster
+  #   kind: trivy-operator
+  list: []
+  # Lets the pods read the reports of the Trivy Operator in their own cluster, and nothing else: they get a service
+  # account with "get" and "list" for them. auto: when the list above has a trivy-operator without an address. true: also
+  # for one that is added on the page. Otherwise the pods have no token at all. With namespaces in that entry of the
+  # list, the right is given only there.
+  readCluster: auto
+  # false: another person binds the right to the service account <release>-connections.
+  createRights: true
+  # false: only this list counts, and nothing can be changed on the page.
+  edit: true
+  # Passwords that administrators type on the page are encrypted with CONNECTIONS_KEY in existingSecret, for example from
+  # "openssl rand -base64 32". Without it, only connections of this list can have a password. CONNECTIONS_KEY_OLD is the
+  # key before, while it is being changed.
+  # Where connections from the page may go: hosts (*.example.org) and networks (10.20.0.0/16). Empty: everywhere except
+  # to FlawForge itself and to the metadata services of clouds.
+  allow: []
+wazuh:
+  # false: only reports of other scanners. INDEXER_URL, INDEXER_USERNAME and INDEXER_PASSWORD are not needed then.
+  enabled: true
+  # Vulnerability states index (Wazuh 4.8 and later). With this default and that of monitoringIndex, those of Wazuh 5 are found too.
+  index: wazuh-states-vulnerabilities-*
+  # Agent status, groups and last keep-alive, from the snapshots the Wazuh dashboard writes.
+  monitoringIndex: wazuh-monitoring-*
+  agentStatus: true
+  # Agents not seen for this many days are flagged: their findings may be out of date.
+  staleDays: 7
+  # Wazuh dashboard address for links to agents, for example https://wazuh.example.org. Empty: no links.
+  dashboardUrl: ""
+  # Optional Wazuh API for configuration assessment (SCA). WAZUH_API_USERNAME and WAZUH_API_PASSWORD go in
+  # existingSecret. The user must be read-only (agent:read, sca:read); FlawForge refuses a user that can change anything.
+  api:
+    url: ""
+    scaHours: 12
+    # Wazuh allows 300 requests a minute for all its clients together, its dashboard included. Stay well below that.
+    requestsPerMinute: 100
+    # SHA-256 fingerprint of the API certificate when it is self-signed (Wazuh's default): only that certificate is accepted.
+    fingerprint: ""
+    # Allow a user that can change Wazuh (not recommended); FlawForge still only reads.
+    allowWriteUser: false
+# Host group: hostGroups (exact host name to group), then hostGroupRules (host name, * = any characters),
+# then the agent's Wazuh group (other than "default"), then the operating system family.
+hostGroups: {}
+hostGroupRules: []
+# Sign-in. mode: oidc, local, or "oidc,local" (sign-in page with both).
+# Any OIDC provider: set issuer and clientId; put OIDC_CLIENT_SECRET in existingSecret.
+# Microsoft Entra: set entraTenant instead of issuer (adds the tenant check), or keep ENTRA_TENANT, ENTRA_CLIENT
+# and ENTRA_SECRET in existingSecret. Local accounts: ADMIN_USERNAME and ADMIN_PASSWORD in existingSecret create
+# the first administrator, who must change the password at the first sign-in.
+auth:
+  mode: oidc
+  issuer: ""
+  entraTenant: ""
+  clientId: ""
+  name: ""
+  scopes: openid profile email
+  # Claim paths; Keycloak puts realm roles in realm_access.roles.
+  rolesClaim: roles
+  groupsClaim: groups
+  # Claim that identifies a user in the decision history; empty uses oid (Entra) or sub.
+  idClaim: ""
+  # reader, analyst or admin for everyone who signs in; empty requires a role in the token.
+  defaultRole: ""
+  sessionHours: 8
+  # An API token that someone from single sign-on made is suspended when this person has not signed in for so many days.
+  tokenMakerDays: 90
+# Settings below are the baseline. Administrators can override them in the app (Settings page).
+# Role names in the token, comma separated. Analysts can do all that readers can and save decisions; administrators can
+# also change settings and users.
+roles:
+  reader: Triage.Reader
+  analyst: Triage.Analyst
+  admin: Triage.Admin
+  # Readers who see only the hosts of their owner teams, as if there were no others. Empty: no one. Check Settings, Teams first.
+  teamReader: ""
+  # Analysts who see only the hosts of their owner teams and decide on these, by name. Empty: no one.
+  teamAnalyst: ""
+# What team readers see of decisions on their hosts: hidden (without note and names) or shown.
+teamReaderNotes: hidden
+# Whether people who can only read can ask the people who decide for an exception: "off" or readers.
+askExceptions: "off"
+decisions:
+  defaultDays: 30
+  maxDays: 365
+# After so many days in which at least three complete scans did not find it again, a finding leaves without a proof. It does
+# not count as fixed. Critical, known exploited and unrated ones never leave this way. 0: only people close them.
+quietDays: 30
+# So many months before the vendors stop to repair a system or program, the pages say so. 0: only when it has ended.
+supportMonths: 6
+# A host counts as scanned when a scanner looked at it in so many days.
+scanDays: 14
+# What you know about the support of the systems of some hosts, matched like hostOwners. paid: you have a contract with the
+# maker for longer support until that day. Otherwise they stay without support on purpose, and reason says why.
+# Example: [{match: "Contract", until: "2028-10-10", paid: true}, {match: "Line 4", until: "2027-12-31", reason: "The machine needs it"}]
+hostSupport: []
+# Plain text shown above every page. Empty for none.
+notice: ""
+# Default owner team per host: match a host group exactly or a host name (* = any characters); first match wins.
+# team is an ownerGroups key. Example: [{match: "web-*", team: "<group>"}, {match: "Workstations", team: "<group>"}]
+hostOwners: []
+# Other remediation days (see sla) for some hosts: match is a host group or name as in hostOwners, or give team, an
+# ownerGroups key. Every rule gives all severities and kev. The first fitting rule wins; other hosts keep sla.
+# Example: [{match: "test-*", days: {critical: 60, high: 90, medium: 180, low: 365, unknown: 365}, kev: 30}]
+deadlineRules: []
+# Host facts, matched like hostOwners; every matching rule adds its facts. critical: shorter deadlines (sla.criticalShare
+# percent) and ranked first. control: a compensating control shown next to the host. window: when it can be patched.
+# Example: [{match: "db-*", critical: true, window: "2nd Sunday"}, {match: "Kiosks", control: "Isolated VLAN"}]
+hostContext: []
+# A finding that disappears from Wazuh counts as fixed when it stays away this long (Wazuh re-scans briefly drop findings)
+# and its program has a version without the flaw. An update that is seen counts at the next look, whatever this says. It holds
+# for an earlier version that was there beside the new one, such as a kernel, and for how long a changed list of programs is
+# doubted. A program that is only missing never counts as removed: a person closes its findings.
+fixConfirmHours: 24
+# A "Fixed" decision must be confirmed by Wazuh (the finding disappears) within this many days, else the hosts return to review.
+fixVerifyDays: 7
+# Create tickets from a CVE or from an update.
+tickets:
+  # Jira, GitHub, GitLab and more. Administrators can also add systems in Settings, Ticket systems, and change those from
+  # here field by field, unless connections.edit is false. Each entry has the fields of its kind, see docs/settings.md.
+  # passwordKey names a key in existingSecret.
+  # Example:
+  # - name: Operations
+  #   kind: jira
+  #   address: https://jira.example.org
+  #   project: OPS
+  #   issueType: Task
+  #   passwordKey: JIRA_TOKEN
+  systems: []
+# Second person for decisions that close a finding without a fix (risk accepted, not affected, false positive,
+# duplicate): "off", "analyst" (any other analyst or administrator) or "admin" (another administrator).
+approval: "off"
+# Which of these decisions need a reason in the note: "off", "critical" (critical findings and known exploited CVEs) or
+# "always". Empty: "critical" for a new installation, and "off" for one that was there before this setting.
+reasonRequired: ""
+# How the pages look for everyone who has not chosen for themselves, and on the sign-in page. Administrators change it in
+# the app too, where they can also upload a logo.
+appearance:
+  # flawforge, blue (sits well beside a Wazuh dashboard), contrast (for people who see badly) or quiet (for long hours).
+  look: flawforge
+  # system (as the computer is set), light or dark.
+  mode: system
+  # compact or comfortable.
+  density: compact
+  # classic (menu on the left), dashboard (bar at the top, full width for data) or workbench (list and finding side by side).
+  layout: classic
+  # The blocks of Overview in their order, each with a width of 1 to 3, such as "figures:3 next:2 todo:1". Empty: as FlawForge comes.
+  overview: ""
+  # Colour of links and buttons, such as "#0b5fa5". It needs a contrast of 4.5 to 1 to white. Empty: that of the look.
+  accent: ""
+  # A name beside that of FlawForge.
+  organization: ""
+# Notifications. In existingSecret: SMTP_URL (smtps://user:password@host:465, or smtp://host:587?requireTLS=true;
+# a password is only sent encrypted, unless the address ends with ?ignoreTLS=true)
+# and/or NOTIFY_WEBHOOK_URL (one chat channel). Administrators change all but from and webhookFormat in the app.
+notify:
+  enabled: false
+  # Hour (UTC) of the daily digest and the weekly report. weekday: 0 is Sunday; "off" sends no weekly report.
+  hour: 6
+  weekday: 1
+  # Announce findings this many days before they are due.
+  dueDays: 3
+  # A message about new findings, gathered until the scan is through: "critical", "high" (with critical) or "off".
+  newFindings: "off"
+  # The day (1 to 28) on which the report about the month before goes out; 0 for none.
+  monthDay: 0
+  # Example: [{team: "all", emails: ["security@example.org"]}, {team: "<ownerGroups key>", emails: ["team@example.org"]}]
+  # With only: "weekly" a line gets the weekly report alone and no other message.
+  recipients: []
+  # Who gets the monthly report alone, a list like the one above.
+  monthlyRecipients: []
+  # Sender address, needed with SMTP_URL.
+  from: ""
+  # json, teams (adaptive card), slack (also Mattermost), discord, googlechat, ntfy, gotify or telegram.
+  webhookFormat: json
+# Every change of the history and the audit trail, sent to a SIEM, see docs/technical.md. Off while url is empty. The token
+# is EVENTS_TOKEN in existingSecret. format: json or splunk. names: true lets host names and free texts leave.
+events:
+  url: ""
+  format: json
+  names: false
+# Days to keep the fixed and reopened history, which reports opened or closed findings, and on which days hosts were
+# scanned. What people decided, set or wrote is not removed by age. When someone deletes a comment, its text is gone and
+# an entry stays: who deleted whose comment, and when.
+historyDays: 730
+# How many findings of one asset the reports that are uploaded can close, let go or bring back in a day (UTC). Each is a
+# line of the history. A report that would add more is refused as a whole, and nothing of it is stored.
+historyLinesADay: 100000
+# Owner teams: groups claim value to display name (Entra: object ID, or the account name with sam_account_name).
+# Empty keeps owners as free text.
+ownerGroups: {}
+# Remediation days from first detection. KEV CVEs get kev days when that is shorter.
+sla:
+  days:
+    Critical: 15
+    High: 30
+    Medium: 90
+    Low: 180
+  kev: 15
+  # Percent of the normal time for business-critical hosts (hostContext).
+  criticalShare: 50
+  # Which lists say that a vulnerability is known to be exploited: cisa, eu or both.
+  exploitedLists: cisa
+feeds:
+  enabled: true
+  hours: 24
+  # When one of these two fails, the same file is asked for at raw.githubusercontent.com (KEV) and epss.empiricalsecurity.com (EPSS).
+  # An address of your own, for a mirror, stands alone.
+  kevUrl: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+  epssUrl: https://epss.cyentia.com/epss_scores-current.csv.gz
+  # Asked for only when sla.exploitedLists has the EU in it, also when an administrator chose that on the page.
+  euKevUrl: https://raw.githubusercontent.com/enisaeu/CNW/main/eukev/eukev.json
+  # The builds of Windows with the update (KB) that brings each, so that the update list names the update to install. Off unless you
+  # switch it on. One document for each of the last 36 months is read from the Security Update Guide of Microsoft, or from your mirror.
+  windowsUpdates: false
+  windowsUpdatesUrl: https://api.msrc.microsoft.com/cvrf/v3.0/cvrf/
+  # Optional ConfigMap with known_exploited_vulnerabilities.json(.gz), epss_scores-current.csv(.gz) and eukev.json(.gz), read when a
+  # download fails.
+  configMap: ""
+# Proxies between the browser and the pods that append to X-Forwarded-For (the ingress, plus any gateway in front).
+# The sign-in limit per client address ignores entries left of these, since the client can set them.
+trustedProxies: 1
+ingress:
+  enabled: false
+  className: ""
+  # ingress-nginx refuses uploads over 1 MB by default; the EPSS file an administrator can upload is about 3 MB.
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 32m
+  tlsSecret: flawforge-tls
+# Who may reach the pods, for a network plugin that enforces policies. Without it every pod of the cluster can: /metrics
+# needs no password, and a pod that asks the app directly chooses the client address that the sign-in limit counts.
+networkPolicy:
+  enabled: false
+  # NetworkPolicyPeers for the app, needed when enabled: the ingress controller. Example:
+  #   - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ingress-nginx}}
+  appFrom: []
+  # The same for /metrics: the monitoring. Empty: no one.
+  metricsFrom: []
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    cpu: "2"
+    memory: 1Gi
+extraEnv: []
+podAnnotations: {}
+pdb:
+  enabled: true
+affinity: {}
+priorityClassName: ""
+nodeSelector: {}
+tolerations: []

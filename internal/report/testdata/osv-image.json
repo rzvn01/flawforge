@@ -1,0 +1,1056 @@
+{
+  "results": [
+    {
+      "source": {
+        "path": "/usr/local/bin/traefik",
+        "type": "artifact"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "github.com/containerd/containerd",
+            "version": "1.3.2",
+            "ecosystem": "Go",
+            "purl": "pkg:golang/github.com/containerd/containerd@1.3.2",
+            "image_origin_details": {
+              "index": 3
+            }
+          },
+          "groups": [
+            {
+              "ids": [
+                "GO-2022-0344",
+                "GHSA-crp2-qrr5-8pq7"
+              ],
+              "aliases": [
+                "CVE-2022-23648",
+                "GHSA-crp2-qrr5-8pq7",
+                "GO-2022-0344"
+              ],
+              "max_severity": "7.5"
+            },
+            {
+              "ids": [
+                "GO-2022-0360",
+                "GHSA-5j5w-g665-5m35"
+              ],
+              "aliases": [
+                "GHSA-5j5w-g665-5m35",
+                "GO-2022-0360"
+              ],
+              "max_severity": "3.0"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "github.com/containerd/containerd"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.4.13"
+                        },
+                        {
+                          "introduced": "1.5.0"
+                        },
+                        {
+                          "fixed": "1.5.10"
+                        },
+                        {
+                          "introduced": "1.6.0"
+                        },
+                        {
+                          "fixed": "1.6.1"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2022-23648",
+                "GHSA-crp2-qrr5-8pq7"
+              ],
+              "details": "containerd CRI plugin: Insecure handling of",
+              "id": "GO-2022-0344",
+              "published": "2024-08-21T14:30:29Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-23648"
+                }
+              ],
+              "summary": "containerd CRI plugin: Insecure handling of image volumes in github.com/containerd/containerd"
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "github.com/containerd/containerd"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.4.12"
+                        },
+                        {
+                          "introduced": "1.5.0"
+                        },
+                        {
+                          "fixed": "1.5.8"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "GHSA-5j5w-g665-5m35"
+              ],
+              "details": "Ambiguous OCI manifest parsing in",
+              "id": "GO-2022-0360",
+              "published": "2024-08-21T14:30:29Z",
+              "references": [],
+              "summary": "Ambiguous OCI manifest parsing in github.com/containerd/containerd"
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "github.com/containerd/containerd"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.4.12"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "github.com/containerd/containerd"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "1.5.0"
+                        },
+                        {
+                          "fixed": "1.5.8"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "GO-2022-0360"
+              ],
+              "database_specific": {
+                "severity": "LOW",
+                "github_reviewed": true
+              },
+              "details": "### Impact\n\nIn the OCI Distribution",
+              "id": "GHSA-5j5w-g665-5m35",
+              "published": "2021-11-18T16:08:58Z",
+              "references": [],
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:H/PR:L/UI:R/S:C/C:N/I:L/A:N",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "Ambiguous OCI manifest parsing"
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "github.com/containerd/containerd"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.4.13"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "github.com/containerd/containerd"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "1.5.0"
+                        },
+                        {
+                          "fixed": "1.5.10"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "github.com/containerd/containerd"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "1.6.0"
+                        },
+                        {
+                          "fixed": "1.6.1"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2022-23648",
+                "GO-2022-0344"
+              ],
+              "database_specific": {
+                "severity": "HIGH",
+                "github_reviewed": true
+              },
+              "details": "### Impact\n\nA bug was found in containerd",
+              "id": "GHSA-crp2-qrr5-8pq7",
+              "published": "2022-03-02T21:33:17Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-23648"
+                }
+              ],
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "containerd CRI plugin: Insecure handling of image volumes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/var/lib/dpkg/status",
+        "type": "os"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "gzip",
+            "os_package_name": "gzip",
+            "version": "1.10-0ubuntu4.1",
+            "ecosystem": "Ubuntu:20.04",
+            "purl": "pkg:deb/ubuntu/gzip@1.10-0ubuntu4.1?arch=amd64&distro=focal",
+            "image_origin_details": {
+              "index": 4
+            }
+          },
+          "groups": [
+            {
+              "ids": [
+                "USN-8733-2",
+                "UBUNTU-CVE-2026-41991",
+                "UBUNTU-CVE-2026-41992"
+              ],
+              "aliases": [
+                "UBUNTU-CVE-2026-41991",
+                "UBUNTU-CVE-2026-41992",
+                "USN-8733-2"
+              ],
+              "max_severity": "7.5"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:20.04:LTS",
+                    "name": "gzip"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.10-0ubuntu4.1+esm1"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "1.10-0ubuntu3"
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:14.04:LTS",
+                    "name": "gzip"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.6-3ubuntu1+esm2"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "1.6-2ubuntu1"
+                  ]
+                }
+              ],
+              "details": "An update for the package.",
+              "id": "USN-8733-2",
+              "published": "2026-09-22T16:04:21Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://ubuntu.com/security/notices/USN-8733-2"
+                }
+              ],
+              "summary": "gzip vulnerabilities",
+              "upstream": [
+                "CVE-2026-41991",
+                "CVE-2026-41992",
+                "UBUNTU-CVE-2026-41991",
+                "UBUNTU-CVE-2026-41992"
+              ]
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:20.04:LTS",
+                    "name": "gzip"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.10-0ubuntu4.1+esm1"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "1.10-0ubuntu3"
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:14.04:LTS",
+                    "name": "gzip"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.6-3ubuntu1+esm2"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "1.6-2ubuntu1"
+                  ]
+                }
+              ],
+              "details": "GNU gzip contains a vulnerability in the",
+              "id": "UBUNTU-CVE-2026-41991",
+              "published": "2026-06-29T12:16:00Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://ubuntu.com/security/notices/USN-8512-1"
+                }
+              ],
+              "severity": [
+                {
+                  "score": "CVSS:4.0/AV:L/AC:H/AT:P/PR:N/UI:P/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+                  "source": "CNA",
+                  "type": "CVSS_V4"
+                },
+                {
+                  "score": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:H/A:N",
+                  "source": "NVD",
+                  "type": "CVSS_V3"
+                },
+                {
+                  "score": "medium",
+                  "source": "SELF",
+                  "type": "Ubuntu"
+                }
+              ],
+              "upstream": [
+                "CVE-2026-41991"
+              ]
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:20.04:LTS",
+                    "name": "gzip"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.10-0ubuntu4.1+esm1"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "1.10-0ubuntu3"
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:14.04:LTS",
+                    "name": "gzip"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.6-3ubuntu1+esm2"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "1.6-2ubuntu1"
+                  ]
+                }
+              ],
+              "details": "GNU gzip contains a global buffer overflow",
+              "id": "UBUNTU-CVE-2026-41992",
+              "published": "2026-06-29T12:16:00Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://ubuntu.com/security/notices/USN-8512-1"
+                }
+              ],
+              "severity": [
+                {
+                  "score": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+                  "source": "CNA",
+                  "type": "CVSS_V4"
+                },
+                {
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+                  "source": "NVD",
+                  "type": "CVSS_V3"
+                },
+                {
+                  "score": "medium",
+                  "source": "SELF",
+                  "type": "Ubuntu"
+                }
+              ],
+              "upstream": [
+                "CVE-2026-41992"
+              ]
+            }
+          ]
+        },
+        {
+          "package": {
+            "name": "glibc",
+            "os_package_name": "libc6",
+            "version": "2.31-0ubuntu9.17",
+            "ecosystem": "Ubuntu:20.04",
+            "purl": "pkg:deb/ubuntu/libc6@2.31-0ubuntu9.17?arch=amd64&distro=focal&source=glibc",
+            "image_origin_details": {
+              "index": 4
+            }
+          },
+          "groups": [
+            {
+              "ids": [
+                "USN-7541-1",
+                "UBUNTU-CVE-2025-4802"
+              ],
+              "aliases": [
+                "UBUNTU-CVE-2025-4802",
+                "USN-7541-1"
+              ],
+              "max_severity": "7.8"
+            },
+            {
+              "ids": [
+                "UBUNTU-CVE-2016-20013"
+              ],
+              "aliases": [
+                "UBUNTU-CVE-2016-20013"
+              ],
+              "experimental_analysis": {
+                "UBUNTU-CVE-2016-20013": {
+                  "called": true,
+                  "unimportant": true
+                }
+              },
+              "max_severity": "7.5"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:20.04:LTS",
+                    "name": "glibc"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "2.31-0ubuntu9.18"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "2.30-0ubuntu2"
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:18.04:LTS",
+                    "name": "glibc"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "2.27-3ubuntu1.6+esm5"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "2.26-0ubuntu2"
+                  ]
+                }
+              ],
+              "details": "An update for the package.",
+              "id": "USN-7541-1",
+              "published": "2025-05-28T09:18:52Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://ubuntu.com/security/notices/USN-7541-1"
+                }
+              ],
+              "summary": "glibc vulnerability",
+              "upstream": [
+                "CVE-2025-4802",
+                "UBUNTU-CVE-2025-4802"
+              ]
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:20.04:LTS",
+                    "name": "glibc"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "2.30-0ubuntu2"
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:16.04:LTS",
+                    "name": "glibc"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "2.21-0ubuntu4"
+                  ]
+                }
+              ],
+              "details": "sha256crypt and sha512crypt through 0.6",
+              "id": "UBUNTU-CVE-2016-20013",
+              "published": "2022-02-19T05:15:00Z",
+              "references": [],
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+                  "source": "NVD",
+                  "type": "CVSS_V3"
+                },
+                {
+                  "score": "negligible",
+                  "source": "SELF",
+                  "type": "Ubuntu"
+                }
+              ],
+              "upstream": [
+                "CVE-2016-20013"
+              ]
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:20.04:LTS",
+                    "name": "glibc"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "2.31-0ubuntu9.18"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "2.30-0ubuntu2"
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:18.04:LTS",
+                    "name": "glibc"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "2.27-3ubuntu1.6+esm5"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "2.26-0ubuntu2"
+                  ]
+                }
+              ],
+              "details": "Untrusted LD_LIBRARY_PATH environment",
+              "id": "UBUNTU-CVE-2025-4802",
+              "published": "2025-05-16T20:15:00Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://ubuntu.com/security/notices/USN-7541-1"
+                }
+              ],
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+                  "type": "CVSS_V3"
+                },
+                {
+                  "score": "medium",
+                  "source": "SELF",
+                  "type": "Ubuntu"
+                }
+              ],
+              "upstream": [
+                "CVE-2025-4802"
+              ]
+            }
+          ]
+        },
+        {
+          "package": {
+            "name": "pam",
+            "os_package_name": "libpam0g",
+            "version": "1.3.1-5ubuntu4.7",
+            "ecosystem": "Ubuntu:20.04",
+            "purl": "pkg:deb/ubuntu/libpam0g@1.3.1-5ubuntu4.7?arch=amd64&distro=focal&source=pam",
+            "image_origin_details": {
+              "index": 4
+            }
+          },
+          "groups": [
+            {
+              "ids": [
+                "USN-9284-1",
+                "UBUNTU-CVE-2025-6020"
+              ],
+              "aliases": [
+                "UBUNTU-CVE-2025-6020",
+                "USN-9284-1"
+              ],
+              "max_severity": "7.8"
+            },
+            {
+              "ids": [
+                "USN-8688-1"
+              ],
+              "aliases": [
+                "USN-8688-1"
+              ],
+              "max_severity": ""
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:20.04:LTS",
+                    "name": "pam"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.3.1-5ubuntu4.7+esm1"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "1.3.1-5ubuntu1"
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:18.04:LTS",
+                    "name": "pam"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.1.8-3.6ubuntu2.18.04.6+esm2"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "1.1.8-3.2ubuntu3"
+                  ]
+                }
+              ],
+              "details": "An update for the package.",
+              "id": "USN-8688-1",
+              "published": "2026-08-27T19:43:08Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://ubuntu.com/security/notices/USN-8688-1"
+                }
+              ],
+              "summary": "pam vulnerability"
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:20.04:LTS",
+                    "name": "pam"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.3.1-5ubuntu4.7+esm2"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "1.3.1-5ubuntu1"
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:14.04:LTS",
+                    "name": "pam"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.1.8-1ubuntu2.2+esm5"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "1.1.3-8ubuntu3"
+                  ]
+                }
+              ],
+              "details": "An update for the package.",
+              "id": "USN-9284-1",
+              "published": "2026-12-01T00:28:04Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://ubuntu.com/security/notices/USN-9284-1"
+                }
+              ],
+              "summary": "pam vulnerability",
+              "upstream": [
+                "CVE-2025-6020",
+                "UBUNTU-CVE-2025-6020"
+              ]
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:20.04:LTS",
+                    "name": "pam"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.3.1-5ubuntu4.7+esm2"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "1.3.1-5ubuntu1"
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "Ubuntu:Pro:14.04:LTS",
+                    "name": "pam"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.1.8-1ubuntu2.2+esm5"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "1.1.3-8ubuntu3"
+                  ]
+                }
+              ],
+              "details": "A flaw was found in linux-pam. The module",
+              "id": "UBUNTU-CVE-2025-6020",
+              "published": "2025-06-17T10:00:00Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://ubuntu.com/security/notices/USN-7580-1"
+                }
+              ],
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+                  "source": "CNA",
+                  "type": "CVSS_V3"
+                },
+                {
+                  "score": "medium",
+                  "source": "SELF",
+                  "type": "Ubuntu"
+                }
+              ],
+              "upstream": [
+                "CVE-2025-6020"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "experimental_config": {
+    "licenses": {
+      "summary": false,
+      "allowlist": null
+    }
+  },
+  "image_metadata": {
+    "os": "Ubuntu 20.04.6 LTS",
+    "layer_metadata": [
+      {
+        "diff_id": "",
+        "command": "/bin/sh -c #(nop)  ARG RELEASE",
+        "is_empty": true,
+        "base_image_index": 4
+      },
+      {
+        "diff_id": "",
+        "command": "/bin/sh -c #(nop)  ARG LAUNCHPAD_BUILD_A",
+        "is_empty": true,
+        "base_image_index": 4
+      },
+      {
+        "diff_id": "",
+        "command": "/bin/sh -c #(nop)  LABEL org.opencontain",
+        "is_empty": true,
+        "base_image_index": 3
+      },
+      {
+        "diff_id": "",
+        "command": "/bin/sh -c #(nop)  LABEL org.opencontain",
+        "is_empty": true,
+        "base_image_index": 2
+      },
+      {
+        "diff_id": "sha256:470b66ea5123c93b0d5606e4213bf9e47d3d426b640d32472e4ac213186c4bb6",
+        "command": "/bin/sh -c #(nop) ADD file:f9ee450324e6f",
+        "is_empty": false,
+        "base_image_index": 1
+      },
+      {
+        "diff_id": "",
+        "command": "/bin/sh -c #(nop)  CMD [\"/bin/bash\"]",
+        "is_empty": true,
+        "base_image_index": 1
+      }
+    ],
+    "base_images": [
+      [],
+      [
+        {
+          "name": "ubuntu",
+          "tags": null
+        }
+      ]
+    ]
+  }
+}

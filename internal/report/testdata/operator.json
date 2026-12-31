@@ -1,0 +1,48 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "aquasecurity.github.io/v1alpha1",
+      "kind": "VulnerabilityReport",
+      "metadata": {
+        "name": "replicaset-web-5d9c-nginx",
+        "namespace": "shop",
+        "labels": { "trivy-operator.container.name": "nginx", "trivy-operator.resource.kind": "ReplicaSet", "trivy-operator.resource.name": "web-5d9c", "trivy-operator.resource.namespace": "shop" }
+      },
+      "report": {
+        "artifact": { "digest": "sha256:d2", "repository": "library/nginx", "tag": "1.20" },
+        "os": { "family": "debian", "name": "11.3" },
+        "registry": { "server": "index.docker.io" },
+        "scanner": { "name": "Trivy", "vendor": "Aqua Security", "version": "0.70.0" },
+        "summary": { "criticalCount": 1 },
+        "updateTimestamp": "2026-12-01T08:00:00Z",
+        "vulnerabilities": [
+          { "vulnerabilityID": "CVE-2021-0001", "resource": "curl", "installedVersion": "7.74.0-1", "fixedVersion": "7.74.0-2", "severity": "CRITICAL", "score": 9.8, "title": "curl: old", "links": [], "primaryLink": "https://avd.example.org/cve-2021-0001", "target": "" }
+        ]
+      }
+    },
+    {
+      "apiVersion": "aquasecurity.github.io/v1alpha1",
+      "kind": "VulnerabilityReport",
+      "metadata": {
+        "name": "job-check",
+        "namespace": "ops",
+        "labels": { "trivy-operator.container.name": "check", "trivy-operator.resource.kind": "Job", "trivy-operator.resource.name": "check", "trivy-operator.resource.namespace": "ops" }
+      },
+      "report": {
+        "artifact": { "digest": "sha256:d2", "repository": "library/nginx", "tag": "1.20" },
+        "os": { "family": "debian", "name": "11.3" },
+        "registry": { "server": "index.docker.io" },
+        "scanner": { "name": "Trivy", "vendor": "Aqua Security", "version": "0.70.0" },
+        "updateTimestamp": "2026-12-02T08:00:00Z",
+        "vulnerabilities": [
+          { "vulnerabilityID": "CVE-2021-0002", "resource": "libxml2", "installedVersion": "2.9.10", "fixedVersion": "", "severity": "HIGH", "title": "libxml2: new", "links": ["https://example.org/x"], "primaryLink": "", "target": "", "class": "os-pkgs" },
+          { "vulnerabilityID": "GHSA-aaaa-bbbb-cccc", "resource": "x", "installedVersion": "1", "fixedVersion": "", "severity": "LOW", "title": "", "links": [], "target": "" }
+        ]
+      }
+    },
+    { "apiVersion": "aquasecurity.github.io/v1alpha1", "kind": "ConfigAuditReport", "metadata": { "name": "x" }, "report": { "checks": [] } }
+  ],
+  "kind": "List",
+  "metadata": { "resourceVersion": "" }
+}

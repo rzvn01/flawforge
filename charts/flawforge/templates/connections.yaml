@@ -1,0 +1,76 @@
+{{- if include "flawforge.readsCluster" . }}
+{{- $name := printf "%s-connections" .Release.Name }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "flawforge.labels" . | nindent 4 }}
+automountServiceAccountToken: false
+{{- if .Values.connections.createRights }}
+{{- /* Only the namespaces that are named, unless one entry or the page can read all of them. */}}
+{{- $namespaces := list }}
+{{- $all := eq (toString .Values.connections.readCluster) "true" }}
+{{- range .Values.connections.list }}
+{{- if and (eq .kind "trivy-operator") (not .address) }}
+{{- if .namespaces }}{{ $namespaces = concat $namespaces .namespaces }}{{ else }}{{ $all = true }}{{ end }}
+{{- end }}
+{{- end }}
+{{- $rules := list (dict "apiGroups" (list "aquasecurity.github.io") "resources" (list "vulnerabilityreports") "verbs" (list "get" "list")) }}
+{{- if $all }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ .Release.Namespace }}-{{ $name }}
+  labels:
+    {{- include "flawforge.labels" . | nindent 4 }}
+rules:
+  {{- toYaml $rules | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ .Release.Namespace }}-{{ $name }}
+  labels:
+    {{- include "flawforge.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ .Release.Namespace }}-{{ $name }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ $name }}
+    namespace: {{ .Release.Namespace }}
+{{- else }}
+{{- range uniq $namespaces }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $.Release.Namespace }}-{{ $name }}
+  namespace: {{ . }}
+  labels:
+    {{- include "flawforge.labels" $ | nindent 4 }}
+rules:
+  {{- toYaml $rules | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $.Release.Namespace }}-{{ $name }}
+  namespace: {{ . }}
+  labels:
+    {{- include "flawforge.labels" $ | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $.Release.Namespace }}-{{ $name }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ $name }}
+    namespace: {{ $.Release.Namespace }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

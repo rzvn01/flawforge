@@ -1,0 +1,6 @@
+.git/
+*.tgz
+*.swp
+*.bak
+*.orig
+.DS_Store

@@ -1,0 +1,20 @@
+# Programs and data
+/flawforge
+*.exe
+node_modules/
+*.sqlite*
+*.log
+.env*
+*.pem
+*.key
+coverage/
+/*.png
+*.tgz
+*.crt
+*.pfx
+*.kubeconfig
+values-private.yaml
+
+# Hidden folders belong to an editor or another tool, except the one of the project
+.*/
+!/.github/

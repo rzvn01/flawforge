@@ -1,0 +1,94 @@
+# The app, PostgreSQL, and Caddy for HTTPS. It reads an existing Wazuh 4.8+ installation, takes reports of other
+# scanners, or both. Without Wazuh, leave INDEXER_URL, INDEXER_USERNAME, INDEXER_PASSWORD and WAZUH_ROOT_CA out.
+# Set the required variables in a .env file next to this file (see https://flawforge.org/docs/docker), then:
+#   docker compose up -d
+name: flawforge
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: flawforge
+      POSTGRES_USER: flawforge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD (letters and digits)}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flawforge -d flawforge"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  flawforge:
+    build: .
+    image: ${FLAWFORGE_IMAGE:-flawforge:local}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Every other setting of docs/settings.md, such as SMTP_URL, TICKET_SYSTEMS or ROLES_ADMIN, comes from .env as it is.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MODE: live
+      PUBLIC_ORIGIN: https://${FLAWFORGE_HOST:-localhost}:${HTTPS_PORT:-8443}
+      # Without TLS: only the containers of this file are in its network. For another database use sslmode=verify-full.
+      DATABASE_URL: postgresql://flawforge:${POSTGRES_PASSWORD}@postgres:5432/flawforge?sslmode=disable
+      INDEXER_URL: ${INDEXER_URL:-}
+      INDEXER_USERNAME: ${INDEXER_USERNAME:-}
+      INDEXER_PASSWORD: ${INDEXER_PASSWORD:-}
+      EXTRA_CA_CERTS: ${WAZUH_ROOT_CA:+/etc/flawforge/ca.pem}
+      # Local accounts by default; the first administrator must change the password at the first sign-in.
+      AUTH: ${AUTH:-local}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD (at least 12 characters)}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_NAME: ${OIDC_NAME:-}
+      OIDC_ROLES_CLAIM: ${OIDC_ROLES_CLAIM:-roles}
+      OIDC_DEFAULT_ROLE: ${OIDC_DEFAULT_ROLE:-}
+      ENTRA_TENANT: ${ENTRA_TENANT:-}
+      TRUST_PROXY: "1"
+      FEEDS: ${FEEDS:-on}
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      NO_PROXY: ${NO_PROXY:-}
+    volumes:
+      # The CA that signed the indexer certificate: root-ca.pem from the Wazuh installation.
+      - type: bind
+        source: ${WAZUH_ROOT_CA:-/dev/null}
+        target: /etc/flawforge/ca.pem
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 1g
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  # HTTPS in front of the app (the app requires an https:// origin for its sign-in cookie).
+  # --internal-certs uses Caddy's own CA; for a public DNS name remove it to get a Let's Encrypt certificate.
+  proxy:
+    image: caddy:2.10-alpine
+    command:
+      - caddy
+      - reverse-proxy
+      - --from
+      - https://${FLAWFORGE_HOST:-localhost}:${HTTPS_PORT:-8443}
+      - --to
+      - flawforge:4317
+      - --internal-certs
+      - --disable-redirects
+    ports:
+      - ${HTTPS_PORT:-8443}:${HTTPS_PORT:-8443}
+    volumes:
+      - caddy:/data
+    depends_on:
+      - flawforge
+    restart: unless-stopped
+
+volumes:
+  postgres:
+  caddy:

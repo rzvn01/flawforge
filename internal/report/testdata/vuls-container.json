@@ -1,0 +1,766 @@
+{
+ "jsonVersion": 4,
+ "lang": "en",
+ "serverUUID": "",
+ "serverName": "web-01",
+ "family": "alpine",
+ "release": "3.16.0",
+ "container": {
+  "containerID": "0123456789ab",
+  "name": "shop",
+  "image": "docker.io/library/alpine:3.16.0",
+  "type": "docker",
+  "uuid": ""
+ },
+ "platform": {
+  "name": "other",
+  "instanceID": ""
+ },
+ "ipv4Addrs": [
+  "192.0.2.10",
+  "172.17.0.1"
+ ],
+ "scannedAt": "2026-12-23T20:17:10.825668306Z",
+ "scanMode": "fast-root mode",
+ "scannedVersion": "v0.43.0",
+ "scannedRevision": "build-20261117_071529_5ab5851",
+ "scannedBy": "scanner",
+ "scannedVia": "remote",
+ "scannedIpv4Addrs": [
+  "192.0.2.5"
+ ],
+ "reportedAt": "2026-12-23T20:17:14.167268035Z",
+ "reportedVersion": "v0.43.0",
+ "reportedRevision": "build-20261117_071529_5ab5851",
+ "reportedBy": "scanner",
+ "errors": [],
+ "warnings": [
+  "Standard OS support is EOL(End-of-Life). Purchase extended support if available or Upgrading your OS is strongly recommended."
+ ],
+ "scannedCves": {
+  "CVE-2022-2097": {
+   "cveID": "CVE-2022-2097",
+   "confidences": [
+    {
+     "score": 100,
+     "detectionMethod": "OvalMatch"
+    }
+   ],
+   "affectedPackages": [
+    {
+     "name": "libcrypto1.1",
+     "fixedIn": "1.1.1q-r0"
+    },
+    {
+     "name": "libssl1.1",
+     "fixedIn": "1.1.1q-r0"
+    }
+   ],
+   "cveContents": {
+    "alpine": [
+     {
+      "type": "alpine",
+      "cveID": "CVE-2022-2097",
+      "title": "",
+      "summary": "",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 0,
+      "cvss3Vector": "",
+      "cvss3Severity": "",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://security.alpinelinux.org/vuln/CVE-2022-2097",
+      "references": [
+       {
+        "link": "https://security.alpinelinux.org/vuln/CVE-2022-2097",
+        "refID": "CVE-2022-2097"
+       }
+      ],
+      "published": "1000-01-01T00:00:00Z",
+      "lastModified": "1000-01-01T00:00:00Z",
+      "optional": {
+       "source": "x"
+      },
+      "cpes": []
+     }
+    ],
+    "euvd": [
+     {
+      "type": "euvd",
+      "cveID": "CVE-2022-2097",
+      "title": "EUVD-2022-6221",
+      "summary": "AES OCB mode for 32-bit x86 platforms using the AES-NI assembly optimised implementation will not encrypt the entirety of the data under some circumstances. Thi",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 0,
+      "cvss3Vector": "",
+      "cvss3Severity": "",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://euvd.enisa.europa.eu/vulnerability/EUVD-2022-6221",
+      "references": [
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2023/02/msg00019.html"
+       },
+       {
+        "link": "https://security.gentoo.org/glsa/202210-02"
+       }
+      ],
+      "published": "2022-07-05T10:30:13Z",
+      "lastModified": "2026-10-14T13:07:00Z",
+      "cpes": []
+     }
+    ],
+    "jvn": [
+     {
+      "type": "jvn",
+      "cveID": "CVE-2022-2097",
+      "title": "",
+      "summary": "",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 0,
+      "cvss3Vector": "",
+      "cvss3Severity": "",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://jvndb.jvn.jp/ja/contents/2022/JVNDB-2022-002433.html",
+      "published": "0001-01-01T00:00:00Z",
+      "lastModified": "0001-01-01T00:00:00Z",
+      "references": [],
+      "cpes": []
+     }
+    ],
+    "mitre": [
+     {
+      "type": "mitre",
+      "cveID": "CVE-2022-2097",
+      "title": "AES OCB fails to encrypt some bytes",
+      "summary": "AES OCB mode for 32-bit x86 platforms using the AES-NI assembly optimised implementation will not encrypt the entirety of the data under some circumstances. Thi",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 0,
+      "cvss3Vector": "",
+      "cvss3Severity": "",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "ssvc": {
+       "exploitation": "none",
+       "automatable": "yes",
+       "technical_impact": "partial"
+      },
+      "sourceLink": "https://www.cve.org/CVERecord?id=CVE-2022-2097",
+      "published": "2022-07-05T10:30:13.658Z",
+      "lastModified": "2026-10-14T13:07:00.762Z",
+      "optional": {
+       "source": "ADP:CISA-ADP"
+      },
+      "references": [],
+      "cpes": []
+     },
+     {
+      "type": "mitre",
+      "cveID": "CVE-2022-2097",
+      "title": "AES OCB fails to encrypt some bytes",
+      "summary": "AES OCB mode for 32-bit x86 platforms using the AES-NI assembly optimised implementation will not encrypt the entirety of the data under some circumstances. Thi",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 0,
+      "cvss3Vector": "",
+      "cvss3Severity": "",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://www.cve.org/CVERecord?id=CVE-2022-2097",
+      "references": [
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2023/02/msg00019.html"
+       },
+       {
+        "link": "https://security.gentoo.org/glsa/202210-02"
+       }
+      ],
+      "published": "2022-07-05T10:30:13.658Z",
+      "lastModified": "2026-10-14T13:07:00.762Z",
+      "optional": {
+       "source": "ADP:CVE"
+      },
+      "cpes": []
+     }
+    ],
+    "nvd": [
+     {
+      "type": "nvd",
+      "cveID": "CVE-2022-2097",
+      "title": "",
+      "summary": "AES OCB mode for 32-bit x86 platforms using the AES-NI assembly optimised implementation will not encrypt the entirety of the data under some circumstances. Thi",
+      "cvss2Score": 5,
+      "cvss2Vector": "AV:N/AC:L/Au:N/C:P/I:N/A:N",
+      "cvss2Severity": "MEDIUM",
+      "cvss3Score": 5.3,
+      "cvss3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "cvss3Severity": "MEDIUM",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://nvd.nist.gov/vuln/detail/CVE-2022-2097",
+      "references": [
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2023/02/msg00019.html"
+       },
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2023/02/msg00019.html"
+       }
+      ],
+      "cweIDs": [
+       "CWE-327"
+      ],
+      "published": "2022-07-05T11:15:08.34Z",
+      "lastModified": "2026-10-14T13:17:20.523Z",
+      "optional": {
+       "source": "nvd"
+      },
+      "cpes": []
+     }
+    ],
+    "redhat_api": [
+     {
+      "type": "redhat_api",
+      "cveID": "CVE-2022-2097",
+      "title": "openssl: AES OCB fails to encrypt some bytes",
+      "summary": "AES OCB mode for 32-bit x86 platforms using the AES-NI assembly optimised implementation will not encrypt the entirety of the data under some circumstances. Thi",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 5.3,
+      "cvss3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "cvss3Severity": "Moderate",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://access.redhat.com/security/cve/CVE-2022-2097",
+      "references": [
+       {
+        "link": "https://nvd.nist.gov/vuln/detail/CVE-2022-2097",
+        "refID": "CVE-2022-2097"
+       },
+       {
+        "link": "https://www.openssl.org/news/secadv/20220705.txt"
+       }
+      ],
+      "cweIDs": [
+       "CWE-325"
+      ],
+      "published": "2022-07-05T00:00:00Z",
+      "lastModified": "1000-01-01T00:00:00Z",
+      "cpes": []
+     }
+    ],
+    "vulncheck": [
+     {
+      "type": "vulncheck",
+      "cveID": "CVE-2022-2097",
+      "title": "",
+      "summary": "AES OCB mode for 32-bit x86 platforms using the AES-NI assembly optimised implementation will not encrypt the entirety of the data under some circumstances. Thi",
+      "cvss2Score": 5,
+      "cvss2Vector": "AV:N/AC:L/Au:N/C:P/I:N/A:N",
+      "cvss2Severity": "MEDIUM",
+      "cvss3Score": 5.3,
+      "cvss3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "cvss3Severity": "MEDIUM",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://console.vulncheck.com/cve/CVE-2022-2097",
+      "references": [
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2023/02/msg00019.html"
+       },
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2023/02/msg00019.html"
+       }
+      ],
+      "cweIDs": [
+       "CWE-327"
+      ],
+      "published": "2022-07-05T11:15:08.34Z",
+      "lastModified": "2026-10-14T13:17:20.523Z",
+      "optional": {
+       "source": "nvd"
+      },
+      "cpes": []
+     }
+    ]
+   }
+  },
+  "CVE-2022-37434": {
+   "cveID": "CVE-2022-37434",
+   "confidences": [
+    {
+     "score": 100,
+     "detectionMethod": "OvalMatch"
+    }
+   ],
+   "affectedPackages": [
+    {
+     "name": "zlib",
+     "fixedIn": "1.2.12-r2"
+    }
+   ],
+   "cveContents": {
+    "alpine": [
+     {
+      "type": "alpine",
+      "cveID": "CVE-2022-37434",
+      "title": "",
+      "summary": "",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 0,
+      "cvss3Vector": "",
+      "cvss3Severity": "",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://security.alpinelinux.org/vuln/CVE-2022-37434",
+      "references": [
+       {
+        "link": "https://security.alpinelinux.org/vuln/CVE-2022-37434",
+        "refID": "CVE-2022-37434"
+       }
+      ],
+      "published": "1000-01-01T00:00:00Z",
+      "lastModified": "1000-01-01T00:00:00Z",
+      "optional": {
+       "source": "x"
+      },
+      "cpes": []
+     }
+    ],
+    "euvd": [
+     {
+      "type": "euvd",
+      "cveID": "CVE-2022-37434",
+      "title": "EUVD-2022-40062",
+      "summary": "zlib through 1.2.12 has a heap-based buffer over-read or buffer overflow in inflate in inflate.c via a large gzip header extra field. NOTE: only applications th",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 9.8,
+      "cvss3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cvss3Severity": "CRITICAL",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://euvd.enisa.europa.eu/vulnerability/EUVD-2022-40062",
+      "references": [
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2022/09/msg00012.html"
+       },
+       {
+        "link": "https://security.netapp.com/advisory/ntap-20220901-0005/"
+       }
+      ],
+      "published": "2022-08-05T00:00:00Z",
+      "lastModified": "2026-12-08T12:35:13Z",
+      "cpes": []
+     }
+    ],
+    "jvn": [
+     {
+      "type": "jvn",
+      "cveID": "CVE-2022-37434",
+      "title": "",
+      "summary": "",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 0,
+      "cvss3Vector": "",
+      "cvss3Severity": "",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://jvndb.jvn.jp/ja/contents/2022/JVNDB-2022-004335.html",
+      "published": "0001-01-01T00:00:00Z",
+      "lastModified": "0001-01-01T00:00:00Z",
+      "references": [],
+      "cpes": []
+     }
+    ],
+    "mitre": [
+     {
+      "type": "mitre",
+      "cveID": "CVE-2022-37434",
+      "title": "",
+      "summary": "zlib through 1.2.12 has a heap-based buffer over-read or buffer overflow in inflate in inflate.c via a large gzip header extra field. NOTE: only applications th",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 9.8,
+      "cvss3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cvss3Severity": "CRITICAL",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "ssvc": {
+       "exploitation": "poc",
+       "automatable": "no",
+       "technical_impact": "partial"
+      },
+      "sourceLink": "https://www.cve.org/CVERecord?id=CVE-2022-37434",
+      "references": [],
+      "cweIDs": [
+       "CWE-120"
+      ],
+      "published": "2022-08-05T00:00:00Z",
+      "lastModified": "2026-12-08T12:35:13.528Z",
+      "optional": {
+       "source": "ADP:CISA-ADP"
+      },
+      "cpes": []
+     },
+     {
+      "type": "mitre",
+      "cveID": "CVE-2022-37434",
+      "title": "",
+      "summary": "zlib through 1.2.12 has a heap-based buffer over-read or buffer overflow in inflate in inflate.c via a large gzip header extra field. NOTE: only applications th",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 0,
+      "cvss3Vector": "",
+      "cvss3Severity": "",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://www.cve.org/CVERecord?id=CVE-2022-37434",
+      "references": [
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2022/09/msg00012.html"
+       },
+       {
+        "link": "https://security.netapp.com/advisory/ntap-20220901-0005/"
+       }
+      ],
+      "published": "2022-08-05T00:00:00Z",
+      "lastModified": "2026-12-08T12:35:13.528Z",
+      "optional": {
+       "source": "ADP:CVE"
+      },
+      "cpes": []
+     }
+    ],
+    "nvd": [
+     {
+      "type": "nvd",
+      "cveID": "CVE-2022-37434",
+      "title": "",
+      "summary": "zlib through 1.2.12 has a heap-based buffer over-read or buffer overflow in inflate in inflate.c via a large gzip header extra field. NOTE: only applications th",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 9.8,
+      "cvss3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cvss3Severity": "CRITICAL",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://nvd.nist.gov/vuln/detail/CVE-2022-37434",
+      "references": [
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2022/09/msg00012.html"
+       },
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2022/09/msg00012.html"
+       }
+      ],
+      "cweIDs": [
+       "CWE-120"
+      ],
+      "published": "2022-08-05T07:15:07.24Z",
+      "lastModified": "2026-12-08T13:17:49Z",
+      "optional": {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0"
+      },
+      "cpes": []
+     },
+     {
+      "type": "nvd",
+      "cveID": "CVE-2022-37434",
+      "title": "",
+      "summary": "zlib through 1.2.12 has a heap-based buffer over-read or buffer overflow in inflate in inflate.c via a large gzip header extra field. NOTE: only applications th",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 9.8,
+      "cvss3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cvss3Severity": "CRITICAL",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://nvd.nist.gov/vuln/detail/CVE-2022-37434",
+      "references": [
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2022/09/msg00012.html"
+       },
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2022/09/msg00012.html"
+       }
+      ],
+      "cweIDs": [
+       "CWE-787"
+      ],
+      "published": "2022-08-05T07:15:07.24Z",
+      "lastModified": "2026-12-08T13:17:49Z",
+      "optional": {
+       "source": "nvd"
+      },
+      "cpes": []
+     }
+    ],
+    "redhat_api": [
+     {
+      "type": "redhat_api",
+      "cveID": "CVE-2022-37434",
+      "title": "zlib: heap-based buffer over-read and overflow in inflate() in inflate.c via a large gzip header extra field",
+      "summary": "zlib through 1.2.12 has a heap-based buffer over-read or buffer overflow in inflate in inflate.c via a large gzip header extra field. NOTE: only applications th",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 7,
+      "cvss3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:H",
+      "cvss3Severity": "Moderate",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://access.redhat.com/security/cve/CVE-2022-37434",
+      "references": [
+       {
+        "link": "https://nvd.nist.gov/vuln/detail/CVE-2022-37434",
+        "refID": "CVE-2022-37434"
+       }
+      ],
+      "cweIDs": [
+       "CWE-119"
+      ],
+      "published": "2022-08-05T00:00:00Z",
+      "lastModified": "1000-01-01T00:00:00Z",
+      "cpes": []
+     }
+    ],
+    "vulncheck": [
+     {
+      "type": "vulncheck",
+      "cveID": "CVE-2022-37434",
+      "title": "",
+      "summary": "zlib through 1.2.12 has a heap-based buffer over-read or buffer overflow in inflate in inflate.c via a large gzip header extra field. NOTE: only applications th",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 9.8,
+      "cvss3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cvss3Severity": "CRITICAL",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://console.vulncheck.com/cve/CVE-2022-37434",
+      "references": [
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2022/09/msg00012.html"
+       },
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2022/09/msg00012.html"
+       }
+      ],
+      "cweIDs": [
+       "CWE-120"
+      ],
+      "published": "2022-08-05T07:15:07.24Z",
+      "lastModified": "2026-12-08T13:17:49Z",
+      "optional": {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0"
+      },
+      "cpes": []
+     },
+     {
+      "type": "vulncheck",
+      "cveID": "CVE-2022-37434",
+      "title": "",
+      "summary": "zlib through 1.2.12 has a heap-based buffer over-read or buffer overflow in inflate in inflate.c via a large gzip header extra field. NOTE: only applications th",
+      "cvss2Score": 0,
+      "cvss2Vector": "",
+      "cvss2Severity": "",
+      "cvss3Score": 9.8,
+      "cvss3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cvss3Severity": "CRITICAL",
+      "cvss40Score": 0,
+      "cvss40Vector": "",
+      "cvss40Severity": "",
+      "sourceLink": "https://console.vulncheck.com/cve/CVE-2022-37434",
+      "references": [
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2022/09/msg00012.html"
+       },
+       {
+        "link": "https://lists.debian.org/debian-lts-announce/2022/09/msg00012.html"
+       }
+      ],
+      "cweIDs": [
+       "CWE-787"
+      ],
+      "published": "2022-08-05T07:15:07.24Z",
+      "lastModified": "2026-12-08T13:17:49Z",
+      "optional": {
+       "source": "nvd"
+      },
+      "cpes": []
+     }
+    ]
+   }
+  }
+ },
+ "runningKernel": {
+  "release": "7.0.0-44-generic",
+  "version": "",
+  "rebootRequired": false
+ },
+ "packages": {
+  "libcrypto1.1": {
+   "name": "libcrypto1.1",
+   "version": "1.1.1o-r0",
+   "release": "",
+   "newVersion": "1.1.1w-r1",
+   "newRelease": "",
+   "arch": "x86_64",
+   "repository": "",
+   "modularitylabel": ""
+  },
+  "libssl1.1": {
+   "name": "libssl1.1",
+   "version": "1.1.1o-r0",
+   "release": "",
+   "newVersion": "1.1.1w-r1",
+   "newRelease": "",
+   "arch": "x86_64",
+   "repository": "",
+   "modularitylabel": ""
+  },
+  "zlib": {
+   "name": "zlib",
+   "version": "1.2.12-r1",
+   "release": "",
+   "newVersion": "1.2.12-r3",
+   "newRelease": "",
+   "arch": "x86_64",
+   "repository": "",
+   "modularitylabel": ""
+  }
+ },
+ "SrcPackages": {
+  "alpine-baselayout": {
+   "name": "alpine-baselayout",
+   "version": "3.2.0-r20",
+   "arch": "",
+   "binaryNames": [
+    "alpine-baselayout",
+    "alpine-baselayout-data"
+   ]
+  },
+  "alpine-keys": {
+   "name": "alpine-keys",
+   "version": "2.4-r1",
+   "arch": "",
+   "binaryNames": [
+    "alpine-keys"
+   ]
+  }
+ },
+ "config": {
+  "scan": {
+   "logDir": "/var/log/vuls",
+   "logJSON": false,
+   "resultsDir": "/vuls/results",
+   "servers": {
+    "web-01": {
+     "serverName": "web-01",
+     "user": "root",
+     "host": "192.0.2.10",
+     "port": "22",
+     "keyPath": "/vuls/id",
+     "cpeNames": [
+      "cpe:/a:apache:http_server:2.4.49",
+      "cpe:/a:rubyonrails:ruby_on_rails"
+     ],
+     "scanMode": [
+      "fast-root"
+     ],
+     "containersIncluded": [
+      "shop"
+     ],
+     "lockfiles": [
+      "/srv/app/package-lock.json"
+     ],
+     "wordpress": {},
+     "portscan": {},
+     "windows": {}
+    },
+    "db-01": {
+     "serverName": "db-01",
+     "host": "192.0.2.11"
+    }
+   }
+  },
+  "report": {
+   "logToFile": true,
+   "logDir": "/vuls/log",
+   "logJSON": false,
+   "resultsDir": "/vuls/results",
+   "servers": {
+    "web-01": {
+     "serverName": "web-01",
+     "user": "root",
+     "host": "192.0.2.10",
+     "port": "22",
+     "keyPath": "/vuls/id",
+     "cpeNames": [
+      "cpe:/a:apache:http_server:2.4.49",
+      "cpe:/a:rubyonrails:ruby_on_rails"
+     ],
+     "scanMode": [
+      "fast-root"
+     ],
+     "containersIncluded": [
+      "shop"
+     ],
+     "lockfiles": [
+      "/srv/app/package-lock.json"
+     ],
+     "wordpress": {},
+     "portscan": {},
+     "windows": {}
+    }
+   },
+   "vuls2": {
+    "Repository": "",
+    "Digest": "sha256:be4a95b0a0982fbcf6c119fcfd67ce64d0142b9b6976f5c77e2bc9e75513ccec",
+    "Path": "",
+    "SkipUpdate": false
+   },
+   "confidenceScoreOver": 80,
+   "noProgress": true,
+   "lang": "en"
+  }
+ }
+}

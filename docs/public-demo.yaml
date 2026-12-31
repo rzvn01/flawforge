@@ -1,0 +1,91 @@
+# A public demo: made-up data, a private copy for every visitor, nothing stored, no way out of the pod.
+#   kubectl create namespace flawforge-demo
+#   kubectl apply -n flawforge-demo -f docs/public-demo.yaml
+# Change DEMO_ORIGIN, the image tag, TRUST_PROXY and the namespaces in the NetworkPolicy, and point the reverse proxy to the
+# Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flawforge-demo
+  labels: {app: flawforge-demo}
+spec:
+  # The copies are in the memory of one pod, so there is only ever one.
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: flawforge-demo}
+  template:
+    metadata:
+      labels: {app: flawforge-demo}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: flawforge
+          image: ghcr.io/rzvn01/flawforge/server:main # better a commit SHA: "main" is another program after each change
+          env:
+            - {name: MODE, value: demo}
+            - {name: DEMO_ORIGIN, value: "https://demo.flawforge.org"}
+            # How many proxies in front add an address to X-Forwarded-For: 1 for a reverse proxy alone, 2 when Cloudflare
+            # is in front of one that keeps what Cloudflare sent. When this is wrong, the limits per address count all
+            # visitors together (too low) or trust what a visitor claims (too high). With 2, nobody may reach the reverse
+            # proxy except through Cloudflare: use a tunnel, or let in the addresses of Cloudflare only.
+            # To check: ask for /api/v1/sync 700 times in a minute, until the answer is 429. The page must still open on a
+            # phone that is not in the same network.
+            - {name: TRUST_PROXY, value: "1"}
+          ports:
+            - {name: http, containerPort: 4317}
+            - {name: metrics, containerPort: 9464}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi} # it needs less than 400 MB when every copy is full
+          startupProbe:
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+            timeoutSeconds: 5
+          # Not through the port of the visitors: they could take all of its connections, and a restart takes their copies.
+          livenessProbe:
+            httpGet: {path: /metrics, port: metrics}
+            timeoutSeconds: 10
+            periodSeconds: 20
+            failureThreshold: 6
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flawforge-demo
+  labels: {app: flawforge-demo}
+spec:
+  selector: {app: flawforge-demo}
+  ports:
+    - {name: http, port: 80, targetPort: http}
+---
+# No connection out of the pod, not even to the DNS server. It needs a network plugin that enforces policies.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: flawforge-demo
+spec:
+  podSelector:
+    matchLabels: {app: flawforge-demo}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    # Only the proxy that sets X-Forwarded-For: whoever comes past it could choose the address that the limits count.
+    # Change the names to those of your proxy and of your monitoring.
+    - from: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ingress-nginx}}}]
+      ports: [{port: http}]
+    - from: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: monitoring}}}]
+      ports: [{port: metrics}]
+  egress: []

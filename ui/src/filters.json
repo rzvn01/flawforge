@@ -1,0 +1,670 @@
+{
+  "/configuration": {
+    "columns": [
+      "columns",
+      "check",
+      "compliance",
+      "failing",
+      "policy"
+    ],
+    "direction": [
+      "asc",
+      "desc"
+    ],
+    "policy": [],
+    "q": [],
+    "sort": [
+      "check",
+      "policy",
+      "failing",
+      "compliance"
+    ]
+  },
+  "/decisions": {
+    "approvable": [
+      "yes"
+    ],
+    "columns": [
+      "columns",
+      "cve",
+      "due",
+      "expires",
+      "hosts",
+      "note",
+      "owner",
+      "saved",
+      "scope",
+      "state"
+    ],
+    "covers": [
+      "nothing"
+    ],
+    "days": [
+      "number"
+    ],
+    "direction": [
+      "asc",
+      "desc"
+    ],
+    "history": [
+      "yes"
+    ],
+    "q": [],
+    "sort": [
+      "cve",
+      "scope",
+      "state",
+      "note",
+      "owner",
+      "saved",
+      "hosts",
+      "due",
+      "expires"
+    ],
+    "work": [
+      "open",
+      "overdue"
+    ]
+  },
+  "/decisions/approvals": {
+    "approvable": [
+      "yes"
+    ],
+    "columns": [
+      "columns",
+      "cve",
+      "due",
+      "expires",
+      "hosts",
+      "note",
+      "owner",
+      "saved",
+      "scope",
+      "state"
+    ],
+    "covers": [
+      "nothing"
+    ],
+    "days": [
+      "number"
+    ],
+    "direction": [
+      "asc",
+      "desc"
+    ],
+    "history": [
+      "yes"
+    ],
+    "q": [],
+    "sort": [
+      "cve",
+      "scope",
+      "state",
+      "note",
+      "owner",
+      "saved",
+      "hosts",
+      "due",
+      "expires"
+    ],
+    "work": [
+      "open",
+      "overdue"
+    ]
+  },
+  "/decisions/expiring": {
+    "approvable": [
+      "yes"
+    ],
+    "columns": [
+      "columns",
+      "cve",
+      "due",
+      "expires",
+      "hosts",
+      "note",
+      "owner",
+      "saved",
+      "scope",
+      "state"
+    ],
+    "covers": [
+      "nothing"
+    ],
+    "days": [
+      "number"
+    ],
+    "direction": [
+      "asc",
+      "desc"
+    ],
+    "history": [
+      "yes"
+    ],
+    "q": [],
+    "sort": [
+      "cve",
+      "scope",
+      "state",
+      "note",
+      "owner",
+      "saved",
+      "hosts",
+      "due",
+      "expires"
+    ],
+    "work": [
+      "open",
+      "overdue"
+    ]
+  },
+  "/decisions/many": {},
+  "/decisions/my-teams": {
+    "approvable": [
+      "yes"
+    ],
+    "columns": [
+      "columns",
+      "cve",
+      "due",
+      "expires",
+      "hosts",
+      "note",
+      "owner",
+      "saved",
+      "scope",
+      "state"
+    ],
+    "covers": [
+      "nothing"
+    ],
+    "days": [
+      "number"
+    ],
+    "direction": [
+      "asc",
+      "desc"
+    ],
+    "history": [
+      "yes"
+    ],
+    "q": [],
+    "sort": [
+      "cve",
+      "scope",
+      "state",
+      "note",
+      "owner",
+      "saved",
+      "hosts",
+      "due",
+      "expires"
+    ],
+    "work": [
+      "open",
+      "overdue"
+    ]
+  },
+  "/decisions/requests": {},
+  "/decisions/rules": {
+    "approvable": [
+      "yes"
+    ],
+    "columns": [
+      "columns",
+      "cve",
+      "due",
+      "expires",
+      "hosts",
+      "note",
+      "owner",
+      "saved",
+      "scope",
+      "state"
+    ],
+    "covers": [
+      "nothing"
+    ],
+    "days": [
+      "number"
+    ],
+    "direction": [
+      "asc",
+      "desc"
+    ],
+    "history": [
+      "yes"
+    ],
+    "q": [],
+    "sort": [
+      "cve",
+      "scope",
+      "state",
+      "note",
+      "owner",
+      "saved",
+      "hosts",
+      "due",
+      "expires"
+    ],
+    "work": [
+      "open",
+      "overdue"
+    ]
+  },
+  "/hosts": {
+    "agent": [
+      "active",
+      "disconnected",
+      "never-connected",
+      "pending",
+      "removed",
+      "stale",
+      "no-data",
+      "system-unchecked",
+      "list-incomplete",
+      "findings-old",
+      "not-judged",
+      "kernel-gap"
+    ],
+    "columns": [
+      "columns",
+      "agent",
+      "critical",
+      "group",
+      "kind",
+      "name",
+      "os",
+      "overdue",
+      "pending",
+      "reported",
+      "restart",
+      "scanner",
+      "seen",
+      "team",
+      "total",
+      "unreported"
+    ],
+    "context": [
+      "critical",
+      "control",
+      "window"
+    ],
+    "direction": [
+      "asc",
+      "desc"
+    ],
+    "group": [],
+    "kind": [
+      "host",
+      "image",
+      "app"
+    ],
+    "mine": [
+      "yes"
+    ],
+    "product": [],
+    "q": [],
+    "restart": [
+      "yes"
+    ],
+    "scan": [
+      "not",
+      "unknown"
+    ],
+    "scanner": [],
+    "software": [],
+    "sort": [
+      "name",
+      "group",
+      "os",
+      "kind",
+      "reported",
+      "team",
+      "agent",
+      "seen",
+      "total",
+      "critical",
+      "pending",
+      "overdue",
+      "unreported",
+      "scanner",
+      "restart"
+    ],
+    "support": [
+      "ended",
+      "soon",
+      "depends",
+      "paid",
+      "stays",
+      "unknown"
+    ],
+    "system": [],
+    "team": [],
+    "unreported": [
+      "yes"
+    ],
+    "version": [],
+    "versions": [
+      "newest"
+    ],
+    "window": []
+  },
+  "/packages": {
+    "columns": [
+      "columns",
+      "critical",
+      "cves",
+      "due",
+      "hosts",
+      "kev",
+      "overdue",
+      "pending",
+      "pkg",
+      "scanner",
+      "severity",
+      "version"
+    ],
+    "direction": [
+      "asc",
+      "desc"
+    ],
+    "kind": [
+      "host",
+      "image",
+      "app"
+    ],
+    "q": [],
+    "scanner": [],
+    "sort": [
+      "pkg",
+      "scanner",
+      "version",
+      "severity",
+      "overdue",
+      "pending",
+      "critical",
+      "hosts",
+      "cves",
+      "kev",
+      "due"
+    ],
+    "versions": [
+      "newest"
+    ]
+  },
+  "/reports/fixes": {
+    "change": [
+      "fixed",
+      "reopened"
+    ],
+    "columns": [
+      "columns",
+      "cve",
+      "day",
+      "days",
+      "host",
+      "kind",
+      "severity"
+    ],
+    "days": [
+      "30",
+      "90",
+      "365"
+    ],
+    "direction": [
+      "asc",
+      "desc"
+    ],
+    "sort": [
+      "day",
+      "kind",
+      "cve",
+      "host",
+      "severity",
+      "days"
+    ],
+    "team": []
+  },
+  "/scanners/reports": {
+    "columns": [
+      "columns",
+      "address",
+      "findings",
+      "joined",
+      "name",
+      "report",
+      "scanned",
+      "scanner"
+    ],
+    "connection": [],
+    "direction": [
+      "asc",
+      "desc"
+    ],
+    "handed": [
+      "yes"
+    ],
+    "kind": [
+      "host",
+      "image",
+      "app"
+    ],
+    "old": [
+      "yes"
+    ],
+    "perhaps": [
+      "yes"
+    ],
+    "q": [],
+    "scanner": [],
+    "sort": [
+      "name",
+      "address",
+      "scanner",
+      "joined",
+      "findings",
+      "scanned",
+      "report"
+    ]
+  },
+  "/tickets": {
+    "columns": [
+      "columns",
+      "by",
+      "created",
+      "cve",
+      "left",
+      "state",
+      "team",
+      "ticket",
+      "title"
+    ],
+    "direction": [
+      "asc",
+      "desc"
+    ],
+    "open": [
+      "yes"
+    ],
+    "q": [],
+    "sort": [
+      "ticket",
+      "cve",
+      "title",
+      "state",
+      "team",
+      "created",
+      "by",
+      "left"
+    ],
+    "update": []
+  },
+  "/vulnerabilities": {
+    "columns": [
+      "columns",
+      "critical",
+      "due",
+      "epss",
+      "high",
+      "hosts",
+      "id",
+      "low",
+      "medium",
+      "pkg",
+      "scanner",
+      "score",
+      "severity",
+      "unknown"
+    ],
+    "critical": [
+      "yes"
+    ],
+    "direction": [
+      "asc",
+      "desc"
+    ],
+    "find": [],
+    "first": [
+      "critical"
+    ],
+    "fix": [
+      "yes",
+      "no",
+      "unexplained",
+      "not-yet",
+      "under-investigation",
+      "deferred",
+      "end-of-support",
+      "will-not-fix"
+    ],
+    "group": [],
+    "host": [],
+    "kev": [
+      "yes"
+    ],
+    "kind": [
+      "host",
+      "image",
+      "app"
+    ],
+    "match": [
+      "any",
+      "all"
+    ],
+    "mine": [
+      "yes"
+    ],
+    "of": [
+      "programs",
+      "systems",
+      "ends",
+      "nofix"
+    ],
+    "overdue": [
+      "yes"
+    ],
+    "pkg": [],
+    "q": [],
+    "risk": [
+      "exploited",
+      "critical",
+      "late"
+    ],
+    "scanner": [],
+    "severity": [
+      "unknown",
+      "low",
+      "medium",
+      "high",
+      "critical"
+    ],
+    "sort": [
+      "id",
+      "pkg",
+      "scanner",
+      "severity",
+      "score",
+      "hosts",
+      "critical",
+      "high",
+      "medium",
+      "low",
+      "unknown",
+      "epss",
+      "due"
+    ],
+    "state": [
+      "needs-review",
+      "investigating",
+      "remediation-required",
+      "risk-accepted",
+      "not-affected",
+      "false-positive",
+      "fixed",
+      "duplicate",
+      "no-longer-reported",
+      "open",
+      "in-progress"
+    ],
+    "system": [],
+    "take": [],
+    "taken": [
+      "me",
+      "somebody",
+      "nobody"
+    ],
+    "team": [],
+    "unconfirmed": [
+      "yes"
+    ],
+    "unfixed": [],
+    "unreported": [
+      "yes"
+    ],
+    "update": [],
+    "versions": [
+      "newest"
+    ],
+    "why": [
+      "new-version",
+      "ignored",
+      "same-version",
+      "still-flawed",
+      "unclear",
+      "updated",
+      "perhaps-left-out",
+      "no-list-of-all",
+      "same-build",
+      "older-build",
+      "too-much-gone",
+      "other-platform",
+      "names-itself",
+      "other-build",
+      "other-machine",
+      "other-settings",
+      "check-unknown",
+      "port-closed",
+      "fewer-rights",
+      "not-looked",
+      "no-list",
+      "no-package",
+      "package-not-noted",
+      "versions-not-noted",
+      "list-in-part",
+      "list-of-wazuh-five",
+      "just-missing",
+      "only-while-signed-in",
+      "another-main-version",
+      "not-listed",
+      "earlier",
+      "settings",
+      "unproven",
+      "old-kernel-runs",
+      "kernel-not-seen",
+      "not-found-again",
+      "agent-gone"
+    ],
+    "window": []
+  }
+}

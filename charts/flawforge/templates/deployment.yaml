@@ -1,0 +1,373 @@
+{{- if gt (int .Values.decisions.defaultDays) (int .Values.decisions.maxDays) }}{{ fail "decisions.defaultDays cannot exceed decisions.maxDays" }}{{ end }}
+{{- if or (not .Values.image.tag) (has (toString .Values.image.tag) (list "main" "latest")) }}{{ fail "Set image.tag to a release or a commit SHA. main and latest are another program after each change" }}{{ end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "flawforge.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  progressDeadlineSeconds: 1800
+  minReadySeconds: 10
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels: &labels
+      {{- include "flawforge.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "flawforge.labels" . | nindent 8 }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9464"
+        prometheus.io/path: /metrics
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- if include "flawforge.readsCluster" . }}
+      serviceAccountName: {{ .Release.Name }}-connections
+      automountServiceAccountToken: true
+      {{- else }}
+      automountServiceAccountToken: false
+      {{- end }}
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      nodeSelector: {{ toJson .Values.nodeSelector }}
+      tolerations: {{ toJson .Values.tolerations }}
+      imagePullSecrets: {{ toJson .Values.imagePullSecrets }}
+      {{- with .Values.affinity }}
+      affinity: {{ toJson . }}
+      {{- end }}
+      {{- with .Values.priorityClassName }}
+      priorityClassName: {{ . | quote }}
+      {{- end }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: {{ ternary "DoNotSchedule" "ScheduleAnyway" .Values.requireSeparateNodes }}
+          labelSelector:
+            matchLabels: *labels
+          {{- with include "flawforge.ownRevision" . }}{{ . | nindent 10 }}{{ end }}
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: *labels
+          {{- with include "flawforge.ownRevision" . }}{{ . | nindent 10 }}{{ end }}
+      containers:
+        - name: flawforge
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: MODE
+              value: live
+            - name: APP_VERSION
+              value: {{ .Values.image.tag | toString | splitList "@" | first | quote }}
+            - name: METRICS_PORT
+              value: "9464"
+            - name: PORT
+              value: "4317"
+            - name: PUBLIC_ORIGIN
+              value: "https://{{ .Values.host }}"
+            - name: LISTEN_MINUTES
+              value: {{ .Values.listenMinutes | quote }}
+            - name: REFRESH_MINUTES
+              value: {{ .Values.refreshMinutes | quote }}
+            - name: ASSET_GROUPS
+              value: {{ .Values.hostGroups | toJson | quote }}
+            - name: HOST_GROUPS
+              value: {{ .Values.hostGroupRules | toJson | quote }}
+            - name: REPORT_DAYS
+              value: {{ .Values.reportDays | quote }}
+            - name: WAZUH_INDEX
+              value: {{ .Values.wazuh.index | quote }}
+            - name: WAZUH_MONITORING_INDEX
+              value: {{ .Values.wazuh.monitoringIndex | quote }}
+            - name: AGENT_STATUS
+              value: {{ ternary "on" "off" .Values.wazuh.agentStatus | quote }}
+            - name: STALE_DAYS
+              value: {{ .Values.wazuh.staleDays | quote }}
+            {{- with .Values.wazuh.dashboardUrl }}
+            - name: WAZUH_DASHBOARD_URL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.wazuh.api.url }}
+            - name: WAZUH_API_URL
+              value: {{ . | quote }}
+            - name: SCA_HOURS
+              value: {{ $.Values.wazuh.api.scaHours | quote }}
+            - name: WAZUH_API_RATE
+              value: {{ $.Values.wazuh.api.requestsPerMinute | quote }}
+            {{- with $.Values.wazuh.api.fingerprint }}
+            - name: WAZUH_API_FINGERPRINT
+              value: {{ . | quote }}
+            {{- end }}
+            - name: WAZUH_API_ALLOW_WRITE_USER
+              value: {{ ternary "yes" "no" $.Values.wazuh.api.allowWriteUser | quote }}
+            {{- end }}
+            - name: AUTH
+              value: {{ .Values.auth.mode | quote }}
+            {{- with .Values.auth.issuer }}
+            - name: OIDC_ISSUER
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.auth.entraTenant }}
+            - name: ENTRA_TENANT
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.auth.clientId }}
+            - name: OIDC_CLIENT_ID
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.auth.name }}
+            - name: OIDC_NAME
+              value: {{ . | quote }}
+            {{- end }}
+            - name: OIDC_SCOPES
+              value: {{ .Values.auth.scopes | quote }}
+            - name: OIDC_ROLES_CLAIM
+              value: {{ .Values.auth.rolesClaim | quote }}
+            - name: OIDC_GROUPS_CLAIM
+              value: {{ .Values.auth.groupsClaim | quote }}
+            {{- with .Values.auth.idClaim }}
+            - name: OIDC_ID_CLAIM
+              value: {{ . | quote }}
+            {{- end }}
+            - name: OIDC_DEFAULT_ROLE
+              value: {{ .Values.auth.defaultRole | quote }}
+            - name: SESSION_HOURS
+              value: {{ .Values.auth.sessionHours | quote }}
+            - name: TOKEN_MAKER_DAYS
+              value: {{ .Values.auth.tokenMakerDays | quote }}
+            # Proxies in front of the pods: the browser address is that many X-Forwarded-For entries from the right.
+            - name: TRUST_PROXY
+              value: {{ .Values.trustedProxies | quote }}
+            - name: ROLES_READER
+              value: {{ .Values.roles.reader | quote }}
+            - name: ROLES_ANALYST
+              value: {{ .Values.roles.analyst | quote }}
+            - name: ROLES_ADMIN
+              value: {{ .Values.roles.admin | quote }}
+            {{- with .Values.roles.teamReader }}
+            - name: ROLES_TEAM_READER
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.roles.teamAnalyst }}
+            - name: ROLES_TEAM_ANALYST
+              value: {{ . | quote }}
+            {{- end }}
+            {{- if eq .Values.teamReaderNotes "shown" }}
+            - name: TEAM_READER_NOTES
+              value: shown
+            {{- end }}
+            {{- if eq .Values.askExceptions "readers" }}
+            - name: ASK_EXCEPTIONS
+              value: readers
+            {{- end }}
+            - name: DEFAULT_EXPIRY_DAYS
+              value: {{ .Values.decisions.defaultDays | quote }}
+            - name: MAX_EXPIRY_DAYS
+              value: {{ .Values.decisions.maxDays | quote }}
+            - name: QUIET_DAYS
+              value: {{ .Values.quietDays | quote }}
+            - name: SCAN_DAYS
+              value: {{ .Values.scanDays | quote }}
+            - name: SUPPORT_MONTHS
+              value: {{ .Values.supportMonths | quote }}
+            - name: HOST_SUPPORT
+              value: {{ .Values.hostSupport | toJson | quote }}
+            - name: NOTICE
+              value: {{ .Values.notice | quote }}
+            - name: APPROVAL
+              value: {{ .Values.approval | quote }}
+            {{- with .Values.reasonRequired }}
+            - name: REASON_REQUIRED
+              value: {{ . | quote }}
+            {{- end }}
+            - name: APPEARANCE
+              value: {{ .Values.appearance | toJson | quote }}
+            - name: NOTIFY
+              value: {{ omit .Values.notify "from" "webhookFormat" | toJson | quote }}
+            {{- with .Values.notify.from }}
+            - name: SMTP_FROM
+              value: {{ . | quote }}
+            {{- end }}
+            - name: NOTIFY_WEBHOOK_FORMAT
+              value: {{ .Values.notify.webhookFormat | quote }}
+            {{- if .Values.events.url }}
+            - name: EVENTS
+              value: {{ .Values.events | toJson | quote }}
+            {{- end }}
+            - name: HISTORY_DAYS
+              value: {{ .Values.historyDays | quote }}
+            - name: HISTORY_LINES_A_DAY
+              value: {{ .Values.historyLinesADay | quote }}
+            - name: FIX_VERIFY_DAYS
+              value: {{ .Values.fixVerifyDays | quote }}
+            - name: FIX_CONFIRM_HOURS
+              value: {{ .Values.fixConfirmHours | quote }}
+            - name: HOST_OWNERS
+              value: {{ .Values.hostOwners | toJson | quote }}
+            - name: HOST_CONTEXT
+              value: {{ .Values.hostContext | toJson | quote }}
+            - name: OWNER_GROUPS
+              value: {{ .Values.ownerGroups | toJson | quote }}
+            - name: SLA
+              value: {{ .Values.sla | toJson | quote }}
+            - name: DEADLINE_RULES
+              value: {{ .Values.deadlineRules | toJson | quote }}
+            - name: FEEDS
+              value: {{ ternary "on" "off" .Values.feeds.enabled | quote }}
+            - name: FEED_HOURS
+              value: {{ .Values.feeds.hours | quote }}
+            - name: KEV_URL
+              value: {{ .Values.feeds.kevUrl | quote }}
+            - name: EU_KEV_URL
+              value: {{ .Values.feeds.euKevUrl | quote }}
+            - name: EPSS_URL
+              value: {{ .Values.feeds.epssUrl | quote }}
+            - name: WINDOWS_UPDATES
+              value: {{ ternary "on" "off" (eq (toString .Values.feeds.windowsUpdates) "true") | quote }}
+            - name: WINDOWS_UPDATES_URL
+              value: {{ .Values.feeds.windowsUpdatesUrl | default "" | quote }}
+            {{- if .Values.feeds.configMap }}
+            - name: FEEDS_DIR
+              value: /etc/flawforge-feeds
+            {{- end }}
+            {{- $list := list }}
+            {{- range $i, $c := .Values.connections.list }}
+            {{- if $c.passwordKey }}
+            - name: CONNECTION_{{ $i }}_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.existingSecret }}
+                  key: {{ $c.passwordKey }}
+            {{- $c = merge (dict "passwordEnv" (printf "CONNECTION_%d_PASSWORD" $i)) (omit $c "passwordKey") }}
+            {{- end }}
+            {{- $list = append $list $c }}
+            {{- end }}
+            {{- if $list }}
+            - name: CONNECTIONS
+              value: {{ $list | toJson | quote }}
+            {{- end }}
+            {{- $desks := list }}
+            {{- range $i, $c := .Values.tickets.systems }}
+            {{- if $c.passwordKey }}
+            - name: TICKET_SYSTEM_{{ $i }}_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.existingSecret }}
+                  key: {{ $c.passwordKey }}
+            {{- $c = merge (dict "passwordEnv" (printf "TICKET_SYSTEM_%d_TOKEN" $i)) (omit $c "passwordKey") }}
+            {{- end }}
+            {{- $desks = append $desks $c }}
+            {{- end }}
+            {{- if $desks }}
+            - name: TICKET_SYSTEMS
+              value: {{ $desks | toJson | quote }}
+            {{- end }}
+            {{- if not .Values.connections.edit }}
+            - name: CONNECTIONS_EDIT
+              value: "off"
+            {{- end }}
+            {{- with .Values.connections.allow }}
+            - name: CONNECTIONS_ALLOW
+              value: {{ join "," . | quote }}
+            {{- end }}
+            {{- $needed := list "DATABASE_URL" }}
+            {{- if .Values.wazuh.enabled }}
+            {{- $needed = concat $needed (list "INDEXER_URL" "INDEXER_USERNAME" "INDEXER_PASSWORD") }}
+            {{- end }}
+            {{- range $key := $needed }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.existingSecret }}
+                  key: {{ $key }}
+            {{- end }}
+            # Optional keys: the OIDC client secret (or the Entra trio), and the first local administrator.
+            {{- range $key := list "OIDC_CLIENT_SECRET" "ENTRA_TENANT" "ENTRA_CLIENT" "ENTRA_SECRET" "ADMIN_USERNAME" "ADMIN_PASSWORD" "WAZUH_API_USERNAME" "WAZUH_API_PASSWORD" "SMTP_URL" "NOTIFY_WEBHOOK_URL" "CONNECTIONS_KEY" "CONNECTIONS_KEY_OLD" "EVENTS_TOKEN" }}
+            {{- if not (and (eq $key "ENTRA_TENANT") $.Values.auth.entraTenant) }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.existingSecret }}
+                  key: {{ $key }}
+                  optional: true
+            {{- end }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- if .Values.caConfigMap }}
+            - name: EXTRA_CA_CERTS
+              value: /etc/flawforge/ca.pem
+            {{- end }}
+          {{- if or .Values.caConfigMap .Values.feeds.configMap }}
+          volumeMounts:
+            {{- if .Values.caConfigMap }}
+            - name: trust
+              mountPath: /etc/flawforge
+              readOnly: true
+            {{- end }}
+            {{- if .Values.feeds.configMap }}
+            - name: feeds
+              mountPath: /etc/flawforge-feeds
+              readOnly: true
+            {{- end }}
+          {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+          resources: {{ toJson .Values.resources }}
+          ports:
+            - name: http
+              containerPort: 4317
+            - name: metrics
+              containerPort: 9464
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+            timeoutSeconds: 6
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            timeoutSeconds: 5
+            periodSeconds: 20
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/usr/local/bin/flawforge", "sleep", "5"]
+      {{- if or .Values.caConfigMap .Values.feeds.configMap }}
+      volumes:
+        {{- if .Values.caConfigMap }}
+        - name: trust
+          configMap:
+            name: {{ .Values.caConfigMap }}
+        {{- end }}
+        {{- if .Values.feeds.configMap }}
+        - name: feeds
+          configMap:
+            name: {{ .Values.feeds.configMap }}
+            optional: true
+        {{- end }}
+      {{- end }}

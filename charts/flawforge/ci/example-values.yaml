@@ -1,0 +1,46 @@
+# Example install: Keycloak sign-in plus local accounts, ingress with TLS, the Wazuh root CA and host groups.
+# helm upgrade --install flawforge charts/flawforge -n flawforge -f my-values.yaml
+replicaCount: 2
+image:
+  repository: ghcr.io/example/flawforge
+  tag: 0123456789abcdef0123456789abcdef01234567
+existingSecret: flawforge-config
+caConfigMap: flawforge-ca
+host: flawforge.example.com
+ingress:
+  enabled: true
+  className: nginx
+  tlsSecret: flawforge-tls
+networkPolicy:
+  enabled: true
+  appFrom:
+    - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ingress-nginx}}
+  metricsFrom:
+    - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: monitoring}}
+auth:
+  mode: oidc,local
+  issuer: https://keycloak.example.com/realms/security
+  clientId: flawforge
+  name: Keycloak
+  rolesClaim: realm_access.roles
+roles:
+  reader: flawforge-reader
+  analyst: flawforge-analyst
+  admin: flawforge-admin
+  teamReader: flawforge-team-reader
+hostGroupRules:
+  - {match: "web-*", group: Web servers}
+  - {match: "db-*", group: Database servers}
+ownerGroups:
+  platform: Platform team
+hostOwners:
+  - {match: Web servers, team: platform}
+feeds:
+  enabled: true
+  configMap: flawforge-feeds
+extraEnv:
+  - {name: HTTPS_PROXY, value: "http://proxy.example.com:3128"}
+  - {name: NO_PROXY, value: "wazuh-indexer.wazuh.svc,.svc,.cluster.local"}
+resources:
+  requests: {cpu: 250m, memory: 768Mi}
+  limits: {cpu: "1", memory: 1536Mi}

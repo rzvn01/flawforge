@@ -1,0 +1,54 @@
+{
+ "application/vnd.security.vulnerability.report; version=1.1": {
+  "generated_at": "2026-12-23T12:13:46.618345497Z",
+  "scanner": {
+   "name": "Trivy",
+   "vendor": "Aqua Security",
+   "version": "v0.76.1"
+  },
+  "severity": "Critical",
+  "vulnerabilities": [
+   {
+    "id": "CVE-2022-37434",
+    "package": "zlib",
+    "version": "1.2.12-r0",
+    "fix_version": "1.2.12-r2",
+    "severity": "Critical",
+    "status": "fixed",
+    "description": "zlib through 1.2.12 has a heap-based buffer over-read or buffer overflow in inflate in inflate.c via a large gzip header extra field. NOTE: only applications that call inflateGetHeader are affected. Some common applications bundle the affected zlib source code but may be unable to call inflateGetHeader (e.g., see the nodejs/node reference).",
+    "links": [
+     "https://avd.aquasec.com/nvd/cve-2022-37434"
+    ],
+    "artifact_digests": [
+     "sha256:cb64bbe7fa613666c234e1090e91427314ee18ec6420e9426cf4e7f314056813"
+    ],
+    "preferred_cvss": {
+     "score_v3": 9.8,
+     "score_v2": null,
+     "vector_v3": "",
+     "vector_v2": ""
+    },
+    "cwe_ids": [
+     "CWE-787",
+     "CWE-120"
+    ],
+    "vendor_attributes": {
+     "CVSS": {
+      "julia": {
+       "V3Score": 9.8,
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "nvd": {
+       "V3Score": 9.8,
+       "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "redhat": {
+       "V3Score": 7,
+       "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:H"
+      }
+     }
+    }
+   }
+  ]
+ }
+}

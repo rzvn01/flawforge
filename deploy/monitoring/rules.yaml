@@ -1,0 +1,102 @@
+groups:
+  - name: flawforge
+    rules:
+      - alert: FlawForgeMetricsMissing
+        expr: |
+          group by (namespace, job) (last_over_time(flawforge_info[3d])) unless group by (namespace, job) (flawforge_info)
+          or
+          absent(flawforge_info) unless on () last_over_time(flawforge_info[3d])
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: Prometheus gets no metrics from FlawForge{{ with $labels.job }} ({{ . }}){{ end }}
+          description: >-
+            {{ with $labels.namespace }}Namespace {{ . }}: {{ end }}FlawForge is down, or Prometheus cannot reach port
+            9464. The other FlawForge alerts are silent now. Look whether the pods run and what the log says. If they run,
+            check the scrape configuration and networkPolicy.metricsFrom of the chart.
+
+      - alert: FlawForgeWazuhNotRead
+        expr: |
+          time() - max by (namespace, job) (flawforge_inventory_checked_timestamp_seconds)
+            > clamp_min(100 * max by (namespace, job) (flawforge_look_seconds > 0), 7200)
+          or
+          max by (namespace, job) (flawforge_inventory_checked_timestamp_seconds) == 0
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: FlawForge ({{ $labels.job }}) does not read Wazuh
+          description: >-
+            {{ with $labels.namespace }}Namespace {{ . }}: {{ end }}{{ if eq $value 0.0 }}Wazuh was not read once since
+            FlawForge started, so nobody can use it yet. Without an error in the log, the first read may still be
+            running.{{ else }}The last look at Wazuh was {{ humanizeDuration $value }} ago. New findings do not
+            appear.{{ end }} Search the log of FlawForge for "Refresh failed" to see the reason.
+            Check that the Wazuh indexer and PostgreSQL answer, and that the password of the indexer user is still right.
+
+      - alert: FlawForgeFullReadMissing
+        expr: |
+          (
+            time() - max by (namespace, job) (flawforge_inventory_full_read_timestamp_seconds > 0)
+              > 26 * 3600 + 50 * max by (namespace, job) (flawforge_look_seconds)
+            or
+            max by (namespace, job) (flawforge_inventory_full_read_timestamp_seconds) == 0
+          )
+          unless on (namespace, job) ALERTS{alertname=~"FlawForgeWazuhNotRead|FlawForgeDecisionsPaused"}
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: FlawForge ({{ $labels.job }}) misses the daily full read of Wazuh
+          description: >-
+            {{ with $labels.namespace }}Namespace {{ . }}: {{ end }}{{ if eq $value 0.0 }}No full read of Wazuh has
+            worked yet.{{ else }}The last full read of Wazuh was {{ humanizeDuration $value }} ago. New findings still
+            appear, but findings that are gone stay open until a full read works.{{ end }} Search the log of FlawForge for
+            "Refresh failed" to see the reason.
+
+      - alert: FlawForgeDecisionsPaused
+        expr: max by (namespace, job) (flawforge_inventory_stale) == 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: FlawForge ({{ $labels.job }}) takes no decisions about the findings of Wazuh
+          description: >-
+            {{ with $labels.namespace }}Namespace {{ . }}: {{ end }}Nobody can save a decision about the findings of Wazuh.
+            Either FlawForge could not read Wazuh for too long, or Wazuh has records that FlawForge does not understand.
+            The pages of FlawForge say which, and the log has the details: search it for "Refresh failed".
+            Decisions go on by themselves after the next read that works.
+
+      - alert: FlawForgeConnectionFailing
+        expr: |
+          max by (namespace, job, connection, kind) (flawforge_connection_up) == 0
+          or
+          time() - max by (namespace, job, connection, kind) (flawforge_connection_fetched_timestamp_seconds) > 2 * 86400
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: FlawForge ({{ $labels.job }}) gets nothing from the connection {{ $labels.connection }}
+          description: >-
+            {{ with $labels.namespace }}Namespace {{ . }}: {{ end }}The connection {{ $labels.connection }}
+            ({{ $labels.kind }}) has not worked for an hour or longer, or its settings cannot be used, such as after CONNECTIONS_KEY was
+            changed. What was fetched before stays, but new findings do
+            not appear. Open the page Scanners in FlawForge: it says what went wrong and what to do. If the scanner is
+            gone for good, pause or remove the connection there.
+
+      - alert: FlawForgeMemoryNearLimit
+        expr: |
+          max by (namespace, pod) (container_memory_working_set_bytes{container="flawforge"})
+            / (
+              max by (namespace, pod) (kube_pod_container_resource_limits{container="flawforge", resource="memory"})
+              or
+              max by (namespace, pod) (container_spec_memory_limit_bytes{container="flawforge"} > 0)
+            ) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: The FlawForge pod {{ $labels.pod }} uses {{ humanizePercentage $value }} of its memory limit
+          description: >-
+            Namespace {{ $labels.namespace }}: FlawForge tries to stay below 85% of the limit. Over the limit, Kubernetes
+            stops the pod. Set resources.limits.memory of the chart higher.

@@ -1,0 +1,46 @@
+package app
+
+import "github.com/rzvn01/flawforge/internal/triage"
+
+// whyTexts say why something that nobody reports any more does not count as fixed. The pages have the same words, see
+// ui/src/changes.ts.
+var whyTexts = map[string]string{
+	triage.WhyNewVersion:  "no longer found in the new version, which does not prove a fix",
+	triage.WhyIgnored:     "the scanner was told to leave it out",
+	triage.WhyStill:       "the package is there in the same version",
+	triage.WhyFlawed:      "the package is there in another version that has the flaw too",
+	triage.WhyUnclear:     "it is not known whether the version that is there now has the flaw",
+	triage.WhyUpdated:     "the package was updated, but it is not confirmed that the new version fixes it",
+	triage.WhyNotAll:      "no longer found in the new version, but nothing shows that the scan looked for all that it did before",
+	triage.WhyNoPackages:  "critical, known exploited or unrated, and no longer found in the new version. The last report has no list of all packages, so nothing proves a fix. A report of the same scanner with one helps (Trivy: --list-all-pkgs, OSV-Scanner: --all-packages), or a person who may close it",
+	triage.WhySameBuild:   "the image is the same",
+	triage.WhyOlder:       "what does not have it is older",
+	triage.WhyShrunk:      "so much is gone at once that the scanner may have left it out",
+	triage.WhyPlatform:    "the image is for another processor",
+	triage.WhyNamed:       "only the file itself says what was scanned",
+	triage.WhyOtherBuild:  "that report is about another build",
+	triage.WhyMachine:     "another machine may answer at this address",
+	triage.WhyMethod:      "the scan looked for other things than before",
+	triage.WhyCheck:       "nothing shows that the scanner still has the check that found it",
+	triage.WhyPort:        "the service in which it was found did not answer, or the report does not say so",
+	triage.WhyRights:      "the scan could see less than before",
+	triage.WhyNotLooked:   "the scan did not finish, did not reach the host, or does not say so",
+	triage.WhyNoList:      "there is no list of the packages",
+	triage.WhyNoPackage:   "the finding does not say in which package it is",
+	triage.WhyNotNoted:    "an earlier version of FlawForge did not note its package, or whether it had one. So nothing in the list of this host proves a fix, and someone has to check it",
+	triage.WhyNotAllNoted: "not all versions that had it were noted, so it is not known whether the installed one is among them",
+	triage.WhyAway:        "its earlier version is missing in the list of this host, and has to be for a day before that proves something",
+	triage.WhySignedIn:    "That does not show that it was removed: Wazuh can lose a part of a list, and it sees programs of a Windows user only while that user is signed in",
+	triage.WhyOtherMain:   "its program is no longer in the list, but another main version of it is",
+	triage.WhyPart:        "the list of installed programs of this host may not be complete, so what is missing in it proves nothing. Someone who has looked at the host can mark it as checked",
+	triage.WhyWazuh5:      "Wazuh 5 lists the program differently, not at all, or in several versions, and FlawForge does not count that as a fix yet",
+	triage.WhyNotListed:   "the package is not in the list, which may not have all. Someone who has looked can mark it as checked",
+	triage.WhyEarlier:     "the report is from before it was missing",
+	triage.WhySettings:    "the connection reads less than before, so its reports cannot show a fix",
+	triage.WhyUnproven:    "nothing shows that anything has changed",
+	triage.WhyQuiet:       "several complete scans over a long time did not find it again",
+	triage.WhyKernel:      "the fixed kernel is installed, and the host still runs the one before",
+	triage.WhyNoAgent:     "the agent that was reported with it has left its Wazuh server, and only that server could show a fix. The machine goes on at another one",
+	triage.WhyKernelSeen:  "the fixed kernel is installed, but FlawForge cannot see whether the host runs it",
+	triage.WhyBefore:      "from before the app asked for a proof",
+}

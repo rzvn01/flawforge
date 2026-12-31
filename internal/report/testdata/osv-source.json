@@ -1,0 +1,1038 @@
+{
+  "results": [
+    {
+      "source": {
+        "path": "/work/calls/go.mod",
+        "type": "lockfile"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "golang.org/x/text",
+            "version": "0.3.5",
+            "ecosystem": "Go",
+            "purl": "pkg:golang/golang.org/x/text@0.3.5"
+          },
+          "groups": [
+            {
+              "ids": [
+                "GO-2021-0113",
+                "GHSA-ppp9-7jff-5vj2"
+              ],
+              "aliases": [
+                "CVE-2021-38561",
+                "GHSA-ppp9-7jff-5vj2",
+                "GO-2021-0113"
+              ],
+              "experimental_analysis": {
+                "GO-2021-0113": {
+                  "called": false,
+                  "unimportant": false
+                }
+              },
+              "max_severity": "7.5"
+            },
+            {
+              "ids": [
+                "GO-2026-5970"
+              ],
+              "aliases": [
+                "CVE-2026-56852",
+                "GO-2026-5970"
+              ],
+              "experimental_analysis": {
+                "GO-2026-5970": {
+                  "called": false,
+                  "unimportant": false
+                }
+              },
+              "max_severity": ""
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "golang.org/x/text"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "0.3.7"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2021-38561",
+                "GHSA-ppp9-7jff-5vj2"
+              ],
+              "details": "Due to improper index calculation, an",
+              "id": "GO-2021-0113",
+              "published": "2021-10-06T17:51:21Z",
+              "references": [],
+              "summary": "Out-of-bounds read in golang.org/x/text/language"
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "golang.org/x/text"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "0.39.0"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2026-56852"
+              ],
+              "details": "A norm.Iter can enter an infinite loop when",
+              "id": "GO-2026-5970",
+              "published": "2026-07-14T17:29:56Z",
+              "references": [],
+              "summary": "Infinite loop on invalid input in golang.org/x/text"
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Go",
+                    "name": "golang.org/x/text"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "0.3.7"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2021-38561",
+                "GO-2021-0113"
+              ],
+              "database_specific": {
+                "severity": "HIGH"
+              },
+              "details": "golang.org/x/text/language in",
+              "id": "GHSA-ppp9-7jff-5vj2",
+              "published": "2022-12-26T06:30:22Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-38561"
+                }
+              ],
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "golang.org/x/text/language Out-of-bounds Read vulnerability"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/work/shop/composer.lock",
+        "type": "lockfile"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "guzzlehttp/guzzle",
+            "version": "6.5.5",
+            "ecosystem": "Packagist",
+            "purl": "pkg:composer/guzzlehttp/guzzle@6.5.5",
+            "commit": "9d4290de1cfd701f38099ef7e183b64b4b7b0c5e"
+          },
+          "groups": [
+            {
+              "ids": [
+                "GHSA-f2wf-25xc-69c9",
+                "GHSA-w248-ffj2-4v5q"
+              ],
+              "aliases": [
+                "BIT-drupal-2022-31042",
+                "BIT-drupal-2022-31043",
+                "CVE-2022-31042",
+                "CVE-2022-31043",
+                "DRUPAL-CORE-2022-011",
+                "GHSA-f2wf-25xc-69c9",
+                "GHSA-w248-ffj2-4v5q"
+              ],
+              "max_severity": "7.5"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Packagist",
+                    "name": "guzzlehttp/guzzle"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "4.0.0"
+                        },
+                        {
+                          "fixed": "6.5.7"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "4.0.0"
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "Packagist",
+                    "name": "guzzlehttp/guzzle"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "7.0.0"
+                        },
+                        {
+                          "fixed": "7.4.4"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "7.0.0"
+                  ]
+                }
+              ],
+              "aliases": [
+                "BIT-drupal-2022-31042",
+                "BIT-drupal-2022-31043",
+                "CVE-2022-31042",
+                "CVE-2022-31043",
+                "DRUPAL-CORE-2022-011",
+                "GHSA-w248-ffj2-4v5q"
+              ],
+              "database_specific": {
+                "severity": "HIGH"
+              },
+              "details": "### Impact\n\n`Cookie` headers on requests",
+              "id": "GHSA-f2wf-25xc-69c9",
+              "published": "2022-06-09T23:47:25Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-31042"
+                }
+              ],
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "Failure to strip the Cookie header on change in host or HTTP downgrade"
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "Packagist",
+                    "name": "guzzlehttp/guzzle"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "4.0.0"
+                        },
+                        {
+                          "fixed": "6.5.7"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "4.0.0"
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "Packagist",
+                    "name": "guzzlehttp/guzzle"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "7.0.0"
+                        },
+                        {
+                          "fixed": "7.4.4"
+                        }
+                      ],
+                      "type": "ECOSYSTEM"
+                    }
+                  ],
+                  "versions": [
+                    "7.0.0"
+                  ]
+                }
+              ],
+              "aliases": [
+                "BIT-drupal-2022-31042",
+                "BIT-drupal-2022-31043",
+                "CVE-2022-31042",
+                "CVE-2022-31043",
+                "DRUPAL-CORE-2022-011",
+                "GHSA-f2wf-25xc-69c9"
+              ],
+              "database_specific": {
+                "severity": "HIGH"
+              },
+              "details": "### Impact\n\n`Authorization` headers on",
+              "id": "GHSA-w248-ffj2-4v5q",
+              "published": "2022-06-09T23:47:23Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-31043"
+                }
+              ],
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "Fix failure to strip Authorization header on HTTP downgrade"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/work/shop/yarn.lock",
+        "type": "lockfile"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "qs",
+            "version": "6.5.2",
+            "ecosystem": "npm",
+            "purl": "pkg:npm/qs@6.5.2"
+          },
+          "groups": [
+            {
+              "ids": [
+                "GHSA-hrpp-h998-j3pp"
+              ],
+              "aliases": [
+                "CVE-2022-24999",
+                "GHSA-hrpp-h998-j3pp"
+              ],
+              "max_severity": "7.5"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "qs"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "6.10.0"
+                        },
+                        {
+                          "fixed": "6.10.3"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "qs"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "6.9.0"
+                        },
+                        {
+                          "fixed": "6.9.7"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "qs"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "6.8.0"
+                        },
+                        {
+                          "fixed": "6.8.3"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "qs"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "6.7.0"
+                        },
+                        {
+                          "fixed": "6.7.3"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2022-24999"
+              ],
+              "database_specific": {
+                "severity": "HIGH"
+              },
+              "details": "qs before 6.10.3 allows attackers to cause",
+              "id": "GHSA-hrpp-h998-j3pp",
+              "published": "2022-11-27T00:30:50Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-24999"
+                }
+              ],
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "qs vulnerable to Prototype Pollution"
+            }
+          ]
+        },
+        {
+          "package": {
+            "name": "qs",
+            "version": "6.7.0",
+            "ecosystem": "npm",
+            "purl": "pkg:npm/qs@6.7.0"
+          },
+          "groups": [
+            {
+              "ids": [
+                "GHSA-hrpp-h998-j3pp"
+              ],
+              "aliases": [
+                "CVE-2022-24999",
+                "GHSA-hrpp-h998-j3pp"
+              ],
+              "max_severity": "7.5"
+            },
+            {
+              "ids": [
+                "GHSA-w7fw-mjwx-w883"
+              ],
+              "aliases": [
+                "CVE-2026-2391",
+                "GHSA-w7fw-mjwx-w883"
+              ],
+              "max_severity": "3.7"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "qs"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "6.10.0"
+                        },
+                        {
+                          "fixed": "6.10.3"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "qs"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "6.9.0"
+                        },
+                        {
+                          "fixed": "6.9.7"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "qs"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "6.8.0"
+                        },
+                        {
+                          "fixed": "6.8.3"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                },
+                {
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "qs"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "6.7.0"
+                        },
+                        {
+                          "fixed": "6.7.3"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2022-24999"
+              ],
+              "database_specific": {
+                "severity": "HIGH"
+              },
+              "details": "qs before 6.10.3 allows attackers to cause",
+              "id": "GHSA-hrpp-h998-j3pp",
+              "published": "2022-11-27T00:30:50Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-24999"
+                }
+              ],
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "qs vulnerable to Prototype Pollution"
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "qs"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "6.7.0"
+                        },
+                        {
+                          "fixed": "6.14.2"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2026-2391"
+              ],
+              "database_specific": {
+                "severity": "LOW"
+              },
+              "details": "### Summary\nThe `arrayLimit` option in qs",
+              "id": "GHSA-w7fw-mjwx-w883",
+              "published": "2026-02-12T17:04:39Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-2391"
+                }
+              ],
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "qs's arrayLimit bypass in comma parsing allows denial of service"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/work/ripgrep/Cargo.lock",
+        "type": "lockfile"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "atty",
+            "version": "0.2.14",
+            "ecosystem": "crates.io",
+            "purl": "pkg:cargo/atty@0.2.14"
+          },
+          "groups": [
+            {
+              "ids": [
+                "RUSTSEC-2021-0145",
+                "GHSA-g98v-hv3f-hcfr"
+              ],
+              "aliases": [
+                "GHSA-g98v-hv3f-hcfr",
+                "RUSTSEC-2021-0145"
+              ],
+              "max_severity": ""
+            },
+            {
+              "ids": [
+                "RUSTSEC-2024-0375"
+              ],
+              "aliases": [
+                "RUSTSEC-2024-0375"
+              ],
+              "max_severity": ""
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "crates.io",
+                    "name": "atty"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0.0.0-0"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "GHSA-g98v-hv3f-hcfr"
+              ],
+              "details": "On windows, `atty` dereferences a",
+              "id": "RUSTSEC-2021-0145",
+              "published": "2021-07-04T12:00:00Z",
+              "references": [],
+              "summary": "Potential unaligned read"
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "crates.io",
+                    "name": "atty"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0.0.0-0"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "details": "An update for the package.",
+              "id": "RUSTSEC-2024-0375",
+              "published": "2024-09-25T12:00:00Z",
+              "references": [],
+              "summary": "`atty` is unmaintained"
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "crates.io",
+                    "name": "atty"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "last_affected": "0.2.14"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "RUSTSEC-2021-0145"
+              ],
+              "database_specific": {
+                "severity": "LOW"
+              },
+              "details": "On windows, `atty` dereferences a",
+              "id": "GHSA-g98v-hv3f-hcfr",
+              "published": "2023-06-30T20:21:59Z",
+              "references": [],
+              "summary": "atty potential unaligned read"
+            }
+          ]
+        },
+        {
+          "package": {
+            "name": "regex",
+            "version": "1.3.7",
+            "ecosystem": "crates.io",
+            "purl": "pkg:cargo/regex@1.3.7"
+          },
+          "groups": [
+            {
+              "ids": [
+                "RUSTSEC-2022-0013",
+                "GHSA-m5pq-gvj9-9vr8"
+              ],
+              "aliases": [
+                "CVE-2022-24713",
+                "GHSA-m5pq-gvj9-9vr8",
+                "RUSTSEC-2022-0013"
+              ],
+              "max_severity": "7.5"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "crates.io",
+                    "name": "regex"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0.0.0-0"
+                        },
+                        {
+                          "fixed": "1.5.5"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2022-24713",
+                "GHSA-m5pq-gvj9-9vr8"
+              ],
+              "details": "The Rust Security Response WG was notified",
+              "id": "RUSTSEC-2022-0013",
+              "published": "2022-03-08T12:00:00Z",
+              "references": [],
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "Regexes with large repetitions on empty sub-expressions take a very long time to parse"
+            },
+            {
+              "affected": [
+                {
+                  "package": {
+                    "ecosystem": "crates.io",
+                    "name": "regex"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "1.5.5"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2022-24713",
+                "RUSTSEC-2022-0013"
+              ],
+              "database_specific": {
+                "severity": "HIGH"
+              },
+              "details": "> This is a cross-post of [the official",
+              "id": "GHSA-m5pq-gvj9-9vr8",
+              "published": "2022-03-08T20:00:36Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-24713"
+                }
+              ],
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "Rust's regex crate vulnerable to regular expression denial of service"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/work/zlib/.git",
+        "type": "git"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "",
+            "version": "",
+            "ecosystem": "GIT",
+            "commit": "cacf7f1d4e3d44d871b605da3b647f07d718623f"
+          },
+          "groups": [
+            {
+              "ids": [
+                "CVE-2018-25032"
+              ],
+              "aliases": [
+                "CVE-2018-25032",
+                "GHSA-jc36-42cf-vqwj",
+                "PSF-2022-3"
+              ],
+              "max_severity": "7.5"
+            },
+            {
+              "ids": [
+                "CVE-2026-22184"
+              ],
+              "aliases": [
+                "CVE-2026-22184"
+              ],
+              "max_severity": "4.6"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0484693e1723bbab791c56f95597bd7dbe867d03"
+                        },
+                        {
+                          "fixed": "21767c654d31d2dccdde4330529775c6c5fd5389"
+                        },
+                        {
+                          "fixed": "5c44459c3b28a9bd3283aaceab7c615f8020c531"
+                        }
+                      ],
+                      "repo": "https://github.com/madler/zlib",
+                      "type": "GIT"
+                    }
+                  ],
+                  "versions": [
+                    "v1.2.11"
+                  ]
+                }
+              ],
+              "aliases": [
+                "GHSA-jc36-42cf-vqwj",
+                "PSF-2022-3"
+              ],
+              "details": "zlib before 1.2.12 allows memory corruption",
+              "id": "CVE-2018-25032",
+              "published": "2022-03-25T09:15:08.187Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://lists.debian.org/debian-lts-announce/2022/04/msg00000.html"
+                }
+              ],
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+                  "type": "CVSS_V3"
+                }
+              ]
+            },
+            {
+              "affected": [
+                {
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "last_affected": "570720b0c24f9686c33f35a1b3165c1f568b96be"
+                        }
+                      ],
+                      "repo": "https://github.com/madler/zlib",
+                      "type": "GIT"
+                    }
+                  ],
+                  "versions": [
+                    "v1.3.1.2"
+                  ]
+                }
+              ],
+              "details": "zlib versions up to and including 1.3.1.2",
+              "id": "CVE-2026-22184",
+              "published": "2026-01-07T20:25:19.892Z",
+              "references": [
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-22184"
+                }
+              ],
+              "severity": [
+                {
+                  "score": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:A/VC:L/VI:N/VA:L/SC:N/SI:N/SA:N",
+                  "type": "CVSS_V4"
+                }
+              ],
+              "summary": "zlib <= 1.3.1.2 untgz Global Buffer Overflow in TGZfname()"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "experimental_config": {
+    "licenses": {
+      "summary": false,
+      "allowlist": [
+        "MIT"
+      ]
+    }
+  },
+  "license_summary": [
+    {
+      "name": "MIT",
+      "count": 5
+    }
+  ]
+}

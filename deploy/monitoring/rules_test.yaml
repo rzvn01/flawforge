@@ -1,0 +1,424 @@
+rule_files:
+  - rules.yaml
+evaluation_interval: 1m
+tests:
+  - name: a healthy installation with two replicas, Wazuh and a connection is silent
+    interval: 1m
+    input_series:
+      - series: flawforge_info{namespace="security", job="flawforge", pod="a", version="1"}
+        values: 1x4000
+      - series: flawforge_info{namespace="security", job="flawforge", pod="b", version="1"}
+        values: 1x4000
+      - series: flawforge_inventory_checked_timestamp_seconds{namespace="security", job="flawforge", pod="a"}
+        values: 0+60x4000
+      - series: flawforge_inventory_checked_timestamp_seconds{namespace="security", job="flawforge", pod="b"}
+        values: 0x5 0+60x3994
+      - series: flawforge_look_seconds{namespace="security", job="flawforge", pod="a"}
+        values: 2x4000
+      - series: flawforge_look_seconds{namespace="security", job="flawforge", pod="b"}
+        values: 2x4000
+      - series: flawforge_inventory_stale{namespace="security", job="flawforge", pod="a"}
+        values: 0x4000
+      - series: flawforge_connection_up{namespace="security", job="flawforge", pod="a", connection="Registry", kind="harbor"}
+        values: 1x4000
+      - series: flawforge_connection_fetched_timestamp_seconds{namespace="security", job="flawforge", pod="a", connection="Registry", kind="harbor"}
+        values: 0+60x4000
+      - series: container_memory_working_set_bytes{namespace="security", pod="a", container="flawforge"}
+        values: 850x4000
+      - series: container_spec_memory_limit_bytes{namespace="security", pod="a", container="flawforge"}
+        values: 1000x4000
+    promql_expr_test:
+      - expr: ALERTS
+        eval_time: 10m
+        exp_samples: []
+      - expr: ALERTS
+        eval_time: 3h
+        exp_samples: []
+      - expr: ALERTS
+        eval_time: 60h
+        exp_samples: []
+
+  - name: without Wazuh, connections and container metrics nothing fires, also when the last report is old
+    interval: 1m
+    input_series:
+      - series: flawforge_info{job="flawforge"}
+        values: 1x4000
+      - series: flawforge_inventory_checked_timestamp_seconds{job="flawforge"}
+        values: 60x4000
+      - series: flawforge_look_seconds{job="flawforge"}
+        values: 0x4000
+      - series: flawforge_inventory_stale{job="flawforge"}
+        values: 0x4000
+    promql_expr_test:
+      - expr: ALERTS
+        eval_time: 60h
+        exp_samples: []
+
+  - name: the metrics of one installation disappear
+    interval: 1m
+    input_series:
+      - series: flawforge_info{namespace="security", job="flawforge", pod="a", version="1"}
+        values: 1x60 _x8000
+      - series: flawforge_info{namespace="other", job="flawforge", pod="c", version="1"}
+        values: 1x8000
+    alert_rule_test:
+      - alertname: FlawForgeMetricsMissing
+        eval_time: 70m
+        exp_alerts: []
+      - alertname: FlawForgeMetricsMissing
+        eval_time: 77m
+        exp_alerts: &missing
+          - exp_labels: {severity: critical, namespace: security, job: flawforge}
+            exp_annotations:
+              summary: Prometheus gets no metrics from FlawForge (flawforge)
+              description: "Namespace security: FlawForge is down, or Prometheus cannot reach port 9464. The other FlawForge alerts are silent now. Look whether the pods run and what the log says. If they run, check the scrape configuration and networkPolicy.metricsFrom of the chart."
+      - alertname: FlawForgeMetricsMissing
+        eval_time: 72h
+        exp_alerts: *missing
+      - alertname: FlawForgeMetricsMissing
+        eval_time: 74h
+        exp_alerts: []
+
+  - name: the only installation disappears and stays away
+    interval: 1m
+    input_series:
+      - series: flawforge_info{namespace="security", job="flawforge", pod="a", version="1"}
+        values: 1x60 _x8000
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="FlawForgeMetricsMissing", alertstate="firing"})
+        eval_time: 80m
+        exp_samples: [{value: 1}]
+      - expr: count(ALERTS{alertname="FlawForgeMetricsMissing", alertstate="firing"})
+        eval_time: 75h
+        exp_samples: [{value: 1}]
+
+  - name: the metrics never come
+    interval: 1m
+    input_series: []
+    alert_rule_test:
+      - alertname: FlawForgeMetricsMissing
+        eval_time: 5m
+        exp_alerts: []
+      - alertname: FlawForgeMetricsMissing
+        eval_time: 11m
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: Prometheus gets no metrics from FlawForge
+              description: "FlawForge is down, or Prometheus cannot reach port 9464. The other FlawForge alerts are silent now. Look whether the pods run and what the log says. If they run, check the scrape configuration and networkPolicy.metricsFrom of the chart."
+
+  - name: one of two replicas goes, and an update brings another version
+    interval: 1m
+    input_series:
+      - series: flawforge_info{namespace="security", job="flawforge", pod="a", version="1"}
+        values: 1x60 _x200
+      - series: flawforge_info{namespace="security", job="flawforge", pod="b", version="2"}
+        values: _x50 1x200
+    alert_rule_test:
+      - alertname: FlawForgeMetricsMissing
+        eval_time: 100m
+        exp_alerts: []
+
+  - name: Wazuh is not read for two hours
+    interval: 1m
+    input_series:
+      - series: flawforge_inventory_checked_timestamp_seconds{namespace="security", job="flawforge", pod="a"}
+        values: 0+60x60 3600x300
+      - series: flawforge_inventory_checked_timestamp_seconds{namespace="security", job="flawforge", pod="b"}
+        values: 0+60x50 3000x300
+      - series: flawforge_look_seconds{namespace="security", job="flawforge", pod="a"}
+        values: 2x400
+      - series: flawforge_look_seconds{namespace="security", job="flawforge", pod="b"}
+        values: 2x400
+    alert_rule_test:
+      - alertname: FlawForgeWazuhNotRead
+        eval_time: 209m
+        exp_alerts: []
+      - alertname: FlawForgeWazuhNotRead
+        eval_time: 220m
+        exp_alerts:
+          - exp_labels: {severity: warning, namespace: security, job: flawforge}
+            exp_annotations:
+              summary: FlawForge (flawforge) does not read Wazuh
+              description: "Namespace security: The last look at Wazuh was 2h 40m 0s ago. New findings do not appear. Search the log of FlawForge for \"Refresh failed\" to see the reason. Check that the Wazuh indexer and PostgreSQL answer, and that the password of the indexer user is still right."
+
+  - name: a large index where one look takes two minutes has longer pauses
+    interval: 1m
+    input_series:
+      - series: flawforge_inventory_checked_timestamp_seconds{job="flawforge"}
+        values: 60x400
+      - series: flawforge_look_seconds{job="flawforge"}
+        values: 120x400
+    alert_rule_test:
+      - alertname: FlawForgeWazuhNotRead
+        eval_time: 200m
+        exp_alerts: []
+      - alertname: FlawForgeWazuhNotRead
+        eval_time: 235m
+        exp_alerts:
+          - exp_labels: {severity: warning, job: flawforge}
+            exp_annotations:
+              summary: FlawForge (flawforge) does not read Wazuh
+              description: "The last look at Wazuh was 3h 54m 0s ago. New findings do not appear. Search the log of FlawForge for \"Refresh failed\" to see the reason. Check that the Wazuh indexer and PostgreSQL answer, and that the password of the indexer user is still right."
+
+  - name: Wazuh was never read
+    interval: 1m
+    input_series:
+      - series: flawforge_inventory_checked_timestamp_seconds{namespace="security", job="flawforge", pod="a"}
+        values: 0x100
+      - series: flawforge_look_seconds{namespace="security", job="flawforge", pod="a"}
+        values: 0x100
+    alert_rule_test:
+      - alertname: FlawForgeWazuhNotRead
+        eval_time: 29m
+        exp_alerts: []
+      - alertname: FlawForgeWazuhNotRead
+        eval_time: 31m
+        exp_alerts:
+          - exp_labels: {severity: warning, namespace: security, job: flawforge}
+            exp_annotations:
+              summary: FlawForge (flawforge) does not read Wazuh
+              description: "Namespace security: Wazuh was not read once since FlawForge started, so nobody can use it yet. Without an error in the log, the first read may still be running. Search the log of FlawForge for \"Refresh failed\" to see the reason. Check that the Wazuh indexer and PostgreSQL answer, and that the password of the indexer user is still right."
+
+  - name: decisions are paused on one of two replicas
+    interval: 1m
+    input_series:
+      - series: flawforge_inventory_stale{namespace="security", job="flawforge", pod="a"}
+        values: 0x10 1x30 0x30
+      - series: flawforge_inventory_stale{namespace="security", job="flawforge", pod="b"}
+        values: 0x100
+    alert_rule_test:
+      - alertname: FlawForgeDecisionsPaused
+        eval_time: 14m
+        exp_alerts: []
+      - alertname: FlawForgeDecisionsPaused
+        eval_time: 17m
+        exp_alerts:
+          - exp_labels: {severity: critical, namespace: security, job: flawforge}
+            exp_annotations:
+              summary: FlawForge (flawforge) takes no decisions about the findings of Wazuh
+              description: "Namespace security: Nobody can save a decision about the findings of Wazuh. Either FlawForge could not read Wazuh for too long, or Wazuh has records that FlawForge does not understand. The pages of FlawForge say which, and the log has the details: search it for \"Refresh failed\". Decisions go on by themselves after the next read that works."
+      - alertname: FlawForgeDecisionsPaused
+        eval_time: 45m
+        exp_alerts: []
+
+  - name: one connection fails, the other works, and a new replica does not know the state yet
+    interval: 1m
+    input_series:
+      - series: flawforge_connection_up{namespace="security", job="flawforge", pod="a", connection="Registry", kind="harbor"}
+        values: 1x10 0x300
+      - series: flawforge_connection_up{namespace="security", job="flawforge", pod="b", connection="Registry", kind="harbor"}
+        values: 1x11 0x300
+      - series: flawforge_connection_up{namespace="security", job="flawforge", pod="a", connection="Scans", kind="greenbone"}
+        values: 1x300
+      - series: flawforge_connection_up{namespace="security", job="flawforge", pod="b", connection="Scans", kind="greenbone"}
+        values: 0x300
+    alert_rule_test:
+      - alertname: FlawForgeConnectionFailing
+        eval_time: 70m
+        exp_alerts: []
+      - alertname: FlawForgeConnectionFailing
+        eval_time: 75m
+        exp_alerts:
+          - exp_labels: {severity: warning, namespace: security, job: flawforge, connection: Registry, kind: harbor}
+            exp_annotations: &failing
+              summary: FlawForge (flawforge) gets nothing from the connection Registry
+              description: "Namespace security: The connection Registry (harbor) has not worked for an hour or longer, or its settings cannot be used, such as after CONNECTIONS_KEY was changed. What was fetched before stays, but new findings do not appear. Open the page Scanners in FlawForge: it says what went wrong and what to do. If the scanner is gone for good, pause or remove the connection there."
+
+  - name: a connection says that it works, but nothing was fetched for two days
+    interval: 1m
+    input_series:
+      - series: flawforge_connection_up{namespace="security", job="flawforge", pod="a", connection="Registry", kind="harbor"}
+        values: 1x4000
+      - series: flawforge_connection_fetched_timestamp_seconds{namespace="security", job="flawforge", pod="a", connection="Registry", kind="harbor"}
+        values: 60x4000
+    alert_rule_test:
+      - alertname: FlawForgeConnectionFailing
+        eval_time: 47h
+        exp_alerts: []
+      - alertname: FlawForgeConnectionFailing
+        eval_time: 50h
+        exp_alerts:
+          - exp_labels: {severity: warning, namespace: security, job: flawforge, connection: Registry, kind: harbor}
+            exp_annotations: *failing
+
+  - name: a connection that is paused or removed loses its series and its alert
+    interval: 1m
+    input_series:
+      - series: flawforge_connection_up{job="flawforge", connection="Registry", kind="harbor"}
+        values: 0x100 _x100
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="FlawForgeConnectionFailing", alertstate="firing"})
+        eval_time: 90m
+        exp_samples: [{value: 1}]
+      - expr: ALERTS{alertname="FlawForgeConnectionFailing"}
+        eval_time: 110m
+        exp_samples: []
+
+  - name: memory near the limit, which cAdvisor or kube-state-metrics gives, also after a restart of the container
+    interval: 1m
+    input_series:
+      - series: container_memory_working_set_bytes{namespace="security", pod="a", container="flawforge", id="1"}
+        values: 950x30
+      - series: container_memory_working_set_bytes{namespace="security", pod="a", container="flawforge", id="2"}
+        values: 100x30
+      - series: container_spec_memory_limit_bytes{namespace="security", pod="a", container="flawforge", id="1"}
+        values: 1000x30
+      - series: container_spec_memory_limit_bytes{namespace="security", pod="a", container="flawforge", id="2"}
+        values: 1000x30
+      - series: container_memory_working_set_bytes{namespace="security", pod="b", container="flawforge"}
+        values: 920x30
+      - series: kube_pod_container_resource_limits{namespace="security", pod="b", container="flawforge", resource="memory", unit="byte"}
+        values: 1000x30
+      - series: container_memory_working_set_bytes{namespace="security", pod="c", container="flawforge"}
+        values: 890x30
+      - series: kube_pod_container_resource_limits{namespace="security", pod="c", container="flawforge", resource="memory", unit="byte"}
+        values: 1000x30
+      - series: container_memory_working_set_bytes{namespace="security", pod="no-limit", container="flawforge"}
+        values: 990x30
+      - series: container_spec_memory_limit_bytes{namespace="security", pod="no-limit", container="flawforge"}
+        values: 0x30
+      - series: container_memory_working_set_bytes{namespace="security", pod="database", container="postgres"}
+        values: 990x30
+      - series: container_spec_memory_limit_bytes{namespace="security", pod="database", container="postgres"}
+        values: 1000x30
+    alert_rule_test:
+      - alertname: FlawForgeMemoryNearLimit
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: FlawForgeMemoryNearLimit
+        eval_time: 6m
+        exp_alerts:
+          - exp_labels: {severity: warning, namespace: security, pod: a}
+            exp_annotations:
+              summary: The FlawForge pod a uses 95% of its memory limit
+              description: &memory "Namespace security: FlawForge tries to stay below 85% of the limit. Over the limit, Kubernetes stops the pod. Set resources.limits.memory of the chart higher."
+          - exp_labels: {severity: warning, namespace: security, pod: b}
+            exp_annotations:
+              summary: The FlawForge pod b uses 92% of its memory limit
+              description: *memory
+
+  - name: the full read comes every day, also after a restart and on a pod that has not loaded the inventory yet
+    interval: 5m
+    input_series:
+      - series: flawforge_inventory_full_read_timestamp_seconds{namespace="security", job="flawforge", pod="a"}
+        values: 0x5 1800x287 86400x288 172800x200
+      - series: flawforge_inventory_full_read_timestamp_seconds{namespace="security", job="flawforge", pod="b"}
+        values: _x300 0x5 1800x500
+      - series: flawforge_inventory_checked_timestamp_seconds{namespace="security", job="flawforge", pod="a"}
+        values: 0x5 1800+300x780
+      - series: flawforge_look_seconds{namespace="security", job="flawforge", pod="a"}
+        values: 0x5 2x780
+    promql_expr_test: &silent
+      - expr: count_over_time(ALERTS{job="flawforge", alertstate="firing"}[60h])
+        eval_time: 60h
+        exp_samples: []
+
+  - name: looks work, but the full read does not, and another installation in the same namespace does not hide it
+    interval: 5m
+    input_series:
+      - series: flawforge_inventory_full_read_timestamp_seconds{namespace="security", job="one", pod="a"}
+        values: 60x400
+      - series: flawforge_inventory_checked_timestamp_seconds{namespace="security", job="one", pod="a"}
+        values: 60+300x400
+      - series: flawforge_look_seconds{namespace="security", job="one", pod="a"}
+        values: 2x400
+      - series: flawforge_inventory_full_read_timestamp_seconds{namespace="security", job="two", pod="b"}
+        values: 60+300x400
+      - series: flawforge_look_seconds{namespace="security", job="two", pod="b"}
+        values: 2x400
+    alert_rule_test:
+      - alertname: FlawForgeFullReadMissing
+        eval_time: 26h
+        exp_alerts: []
+      - alertname: FlawForgeFullReadMissing
+        eval_time: 27h10m
+        exp_alerts:
+          - exp_labels: {severity: warning, namespace: security, job: one}
+            exp_annotations:
+              summary: FlawForge (one) misses the daily full read of Wazuh
+              description: "Namespace security: The last full read of Wazuh was 1d 3h 9m 0s ago. New findings still appear, but findings that are gone stay open until a full read works. Search the log of FlawForge for \"Refresh failed\" to see the reason."
+
+  - name: Wazuh was read, but the first full read does not work
+    interval: 5m
+    input_series:
+      - series: flawforge_inventory_full_read_timestamp_seconds{job="flawforge"}
+        values: 0x100
+      - series: flawforge_inventory_checked_timestamp_seconds{job="flawforge"}
+        values: 60x100
+      - series: flawforge_look_seconds{job="flawforge"}
+        values: 0x100
+    alert_rule_test:
+      - alertname: FlawForgeFullReadMissing
+        eval_time: 50m
+        exp_alerts: []
+      - alertname: FlawForgeFullReadMissing
+        eval_time: 65m
+        exp_alerts:
+          - exp_labels: {severity: warning, job: flawforge}
+            exp_annotations:
+              summary: FlawForge (flawforge) misses the daily full read of Wazuh
+              description: "No full read of Wazuh has worked yet. Search the log of FlawForge for \"Refresh failed\" to see the reason."
+
+  - name: Wazuh never answers, and only one alert says so
+    interval: 5m
+    input_series:
+      - series: flawforge_inventory_full_read_timestamp_seconds{job="flawforge"}
+        values: 0x500
+      - series: flawforge_inventory_checked_timestamp_seconds{job="flawforge"}
+        values: 0x500
+      - series: flawforge_look_seconds{job="flawforge"}
+        values: 0x500
+    promql_expr_test: &once
+      - expr: count by (alertname) (ALERTS{job="flawforge", alertstate="firing"})
+        eval_time: 32h
+        exp_samples: [{labels: '{alertname="FlawForgeWazuhNotRead"}', value: 1}]
+
+  - name: Wazuh stops answering, and the missing full read is not a second alert
+    interval: 5m
+    input_series:
+      - series: flawforge_inventory_full_read_timestamp_seconds{job="flawforge"}
+        values: 60x500
+      - series: flawforge_inventory_checked_timestamp_seconds{job="flawforge"}
+        values: 60+300x276 82860x230
+      - series: flawforge_look_seconds{job="flawforge"}
+        values: 2x500
+    promql_expr_test: *once
+
+  - name: a clock that is ahead or behind for a while is no alert
+    interval: 1m
+    input_series:
+      - series: flawforge_inventory_checked_timestamp_seconds{job="flawforge"}
+        values: 0+60x100 13000+60x100 9000+60x100
+      - series: flawforge_inventory_full_read_timestamp_seconds{job="flawforge"}
+        values: 60x100 90000x200
+      - series: flawforge_look_seconds{job="flawforge"}
+        values: 2x300
+    promql_expr_test: *silent
+
+  - name: the settings of a connection cannot be used on any replica, and a replica that was not told yet is no alert
+    interval: 1m
+    input_series:
+      - series: flawforge_connection_up{job="flawforge", pod="a", connection="Registry", kind="harbor"}
+        values: 0x200
+      - series: flawforge_connection_up{job="flawforge", pod="b", connection="Registry", kind="harbor"}
+        values: 0x200
+      - series: flawforge_connection_fetched_timestamp_seconds{job="flawforge", pod="a", connection="Registry", kind="harbor"}
+        values: 0x200
+      - series: flawforge_connection_up{job="flawforge", pod="a", connection="Scans", kind="greenbone"}
+        values: 1x200
+      - series: flawforge_connection_up{job="flawforge", pod="b", connection="Scans", kind="greenbone"}
+        values: 0x200
+    promql_expr_test:
+      - expr: count by (alertname, connection) (ALERTS{job="flawforge", alertstate="firing"})
+        eval_time: 90m
+        exp_samples: [{labels: '{alertname="FlawForgeConnectionFailing", connection="Registry"}', value: 1}]
+
+  - name: a connection gets another name while it fails and works again soon after
+    interval: 1m
+    input_series:
+      - series: flawforge_connection_up{job="flawforge", connection="Old", kind="harbor"}
+        values: 0x50 _x200
+      - series: flawforge_connection_up{job="flawforge", connection="New", kind="harbor"}
+        values: _x50 0x40 1x160
+    promql_expr_test: *silent

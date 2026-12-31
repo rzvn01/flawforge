@@ -1,0 +1,71 @@
+{
+  "matches": [
+    {
+      "vulnerability": {
+        "id": "CVE-2022-0001",
+        "dataSource": "https://security-tracker.example.org/CVE-2022-0001",
+        "namespace": "debian:distro:debian:11",
+        "severity": "Negligible",
+        "urls": [],
+        "description": "An example.",
+        "cvss": [],
+        "fix": { "versions": ["1.1.1n-1"], "state": "fixed" },
+        "advisories": [],
+        "risk": 0.1
+      },
+      "relatedVulnerabilities": [
+        {
+          "id": "CVE-2022-0001",
+          "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2022-0001",
+          "namespace": "nvd:cpe",
+          "severity": "High",
+          "urls": ["https://example.org/a"],
+          "description": "The text of the NVD.",
+          "cvss": [
+            { "type": "Primary", "version": "2.0", "vector": "AV:N", "metrics": { "baseScore": 5 }, "vendorMetadata": {} },
+            { "type": "Secondary", "version": "3.1", "vector": "CVSS:3.1/AV:N", "metrics": { "baseScore": 6.1 }, "vendorMetadata": {} },
+            { "type": "Primary", "version": "3.1", "vector": "CVSS:3.1/AV:N", "metrics": { "baseScore": 7.5 }, "vendorMetadata": {} }
+          ]
+        }
+      ],
+      "matchDetails": [{ "type": "exact-direct-match", "matcher": "dpkg-matcher", "searchedBy": {}, "found": {} }],
+      "artifact": { "id": "a1", "name": "libssl1.1", "version": "1.1.1n-0", "type": "deb", "locations": [{ "path": "/var/lib/dpkg/status", "layerID": "sha256:aaaabbbbccccdddd" }], "language": "", "purl": "pkg:deb/debian/libssl1.1@1.1.1n-0" }
+    },
+    {
+      "vulnerability": {
+        "id": "GHSA-aaaa-bbbb-cccc",
+        "dataSource": "https://github.com/advisories/GHSA-aaaa-bbbb-cccc",
+        "namespace": "github:language:javascript",
+        "severity": "Critical",
+        "urls": [],
+        "description": "Left is not right.",
+        "cvss": [{ "version": "4.0", "vector": "CVSS:4.0/AV:N", "metrics": { "baseScore": 9.3 }, "vendorMetadata": {} }, { "version": "3.1", "vector": "CVSS:3.1/AV:N", "metrics": { "baseScore": 9.8 }, "vendorMetadata": {} }],
+        "fix": { "versions": ["1.0.1", "2.0.0"], "state": "fixed" }
+      },
+      "relatedVulnerabilities": [{ "id": "CVE-2023-10001", "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2023-10001", "namespace": "nvd:cpe", "severity": "Medium", "urls": [], "cvss": [] }],
+      "matchDetails": [{ "type": "exact-direct-match", "matcher": "javascript-matcher", "fix": { "suggestedVersion": "1.0.1" } }],
+      "artifact": { "name": "left", "version": "1.0.0", "type": "npm", "locations": [{ "path": "/app/node_modules/left/package.json", "layerID": "sha256:ffff" }] }
+    },
+    {
+      "vulnerability": { "id": "GHSA-dddd-eeee-ffff", "severity": "High", "fix": { "versions": [], "state": "unknown" } },
+      "relatedVulnerabilities": [],
+      "matchDetails": [],
+      "artifact": { "name": "right", "version": "3.0.0", "type": "npm", "locations": [] }
+    }
+  ],
+  "ignoredMatches": [{ "vulnerability": { "id": "CVE-2022-9999" } }],
+  "source": {
+    "type": "image",
+    "target": {
+      "userInput": "shop:1.20",
+      "imageID": "sha256:c000000000000000000000000000000000000000000000000000000000000000",
+      "manifestDigest": "sha256:9999",
+      "tags": ["shop:1.20"],
+      "repoDigests": ["shop@sha256:2222222222222222222222222222222222222222222222222222222222222222"],
+      "manifest": "e30=",
+      "config": "eyJjcmVhdGVkIjoiMjAyNi0xMS0zMFQwNzowMDowMFoifQ=="
+    }
+  },
+  "distro": { "name": "debian", "version": "11", "idLike": [] },
+  "descriptor": { "name": "grype", "version": "0.124.0", "timestamp": "2026-12-01T09:30:00.5+01:00", "db": { "status": {} } }
+}

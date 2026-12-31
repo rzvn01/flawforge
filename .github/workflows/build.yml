@@ -1,0 +1,243 @@
+name: Build FlawForge
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      # The built pages are in the repository, so that the program needs only Go. Tests and image use a fresh build.
+      - working-directory: ui
+        run: |
+          npm ci --ignore-scripts
+          npm run check
+          npm test
+          npm run build
+      - run: test -z "$(gofmt -l cmd internal web)"
+      - run: go vet ./cmd/... ./internal/... ./web/...
+      - run: go build -o "$RUNNER_TEMP/flawforge" ./cmd/flawforge
+      - working-directory: tests
+        run: FLAWFORGE_BIN="$RUNNER_TEMP/flawforge" node --test --test-concurrency=1
+      - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4.3.1
+        with:
+          version: v3.19.0
+      - run: |
+          helm lint --strict charts/flawforge --set image.tag="$GITHUB_SHA"
+          helm template flawforge charts/flawforge --set image.tag="$GITHUB_SHA" --set ingress.enabled=true --set caConfigMap=trust > /dev/null
+          helm lint --strict charts/flawforge -f charts/flawforge/ci/example-values.yaml
+          helm template flawforge charts/flawforge -f charts/flawforge/ci/example-values.yaml > /dev/null
+          sh charts/flawforge/ci/check.sh
+          helm package charts/flawforge --app-version "$GITHUB_SHA" --destination dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: flawforge-chart
+          path: dist/*.tgz
+  # The race detector makes everything many times slower and larger. So the large packages are split into shards, which run
+  # side by side, and some tests run only without it: MEASURED measure memory and time, LONG are long histories of the
+  # server, and DAYS play weeks of it. Of the random ones among LONG, a part runs with it too. SHORTER play fewer cases
+  # with it and all of them without; a test in internal/testrace compares that list with the code.
+  go:
+    runs-on: ubuntu-latest
+    env:
+      LONG: TestRandomHistories|TestRandomClusters|TestRandomTasks|TestSeveralScanners|TestVisitorsAreAlone|TestAHistoryPlaysTheSame|TestStrangeInput|TestManyHistories
+      # Of LONG: with two servers, with Wazuh 5 and with the update to it. They take as long as all the others together.
+      SERVERS: TestRandomHistoriesOf|TestRandomHistoriesWith|TestManyHistories
+      DAYS: TestAFixWaitsLongerThanAMonth|TestAKernelIsFixedAfterTheRestart|TestAHighThatWaitsBesideAMedium|TestAnOldKernelIsRemoved|TestARemovedProgramThatIsBack$
+      MEASURED: TestHostileReports|TestOSVLimits$|TestJoinOfManyPackages$|TestManyPackagesOfOneFinding$|TestMemoryOfOneReport|TestHostsWithOneName|TestStoredReportTooLarge|TestLimitsOfOneReport|TestXMLKeepsLittle|TestTime$|TestPlanTableHasALimit|TestPlanOfManyPackages|TestListOfManyPackages|TestNoFlawCountsAsFixed|TestListsOfNothing|TestEverythingCounts
+      SHORTER: TestAHostThatIsOff$|TestAnAdvisoryForTheKernelOfRedHat9$|TestAPartOfTheListProvesNothing$|TestAProgramThatIsMissingForAMoment$
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: packages
+            run: go test -race -timeout 30m -skip "$MEASURED" $(go list ./cmd/... ./internal/... ./web/... | grep -vE '/internal/(app|server)$')
+          - name: app 1
+            run: .github/shard.sh ./internal/app 0 3 "$MEASURED"
+          - name: app 2
+            run: .github/shard.sh ./internal/app 1 3 "$MEASURED"
+          - name: app 3
+            run: .github/shard.sh ./internal/app 2 3 "$MEASURED"
+          - name: measured
+            run: go test -timeout 30m -run "$MEASURED" ./internal/...
+          - name: shorter, whole
+            run: go test -timeout 15m -run "$SHORTER" ./internal/...
+          - name: server 1
+            run: .github/shard.sh ./internal/server 0 6 "$LONG|$DAYS"
+          - name: server 2
+            run: .github/shard.sh ./internal/server 1 6 "$LONG|$DAYS"
+          - name: server 3
+            run: .github/shard.sh ./internal/server 2 6 "$LONG|$DAYS"
+          - name: server 4
+            run: .github/shard.sh ./internal/server 3 6 "$LONG|$DAYS"
+          - name: server 5
+            run: .github/shard.sh ./internal/server 4 6 "$LONG|$DAYS"
+          - name: server 6
+            run: .github/shard.sh ./internal/server 5 6 "$LONG|$DAYS"
+          - name: histories
+            run: go test -timeout 30m -run "$LONG" -skip "$SERVERS" ./internal/server
+          - name: histories of servers
+            run: go test -timeout 30m -run "$SERVERS" ./internal/server
+          - name: days
+            run: go test -timeout 30m -run "$DAYS" ./internal/server
+          - name: histories, race
+            run: go test -race -timeout 30m -run 'TestRandom|TestSeveralScanners' ./internal/server -seeds 12 -mixes 10
+    name: go (${{ matrix.name }})
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: local_test_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: go.mod
+      - run: ${{ matrix.run }}
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:local_test_only@127.0.0.1:5432/postgres
+  pages:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: # each about as long as the others; looks chooses those of axe
+          - suites: browser actions first connections versions
+          - suites: flow menu scroll frame evidence misfit support
+          - suites: axe
+            looks: flawforge,blue
+          - suites: axe
+            looks: contrast,quiet
+          - suites: widths addresses unreported
+          - suites: real same wishes
+          - suites: looks layouts
+          - suites: tour public scanners tickets messages many servers teamreader slow
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      # The built pages are in the repository, so that the program needs only Go. Tests and image use a fresh build.
+      - working-directory: ui
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+      - run: |
+          go build -o "$RUNNER_TEMP/flawforge" ./cmd/flawforge
+          go test -c -o "$RUNNER_TEMP/pages" ./internal/server
+      - working-directory: ui
+        run: |
+          export FLAWFORGE_BIN="$RUNNER_TEMP/flawforge" FLAWFORGE_PAGES="$RUNNER_TEMP/pages" PAGES=server BROWSER_CHANNEL=chrome
+          for suite in ${{ matrix.suites }}; do LOOKS="${{ matrix.looks }}" node "tests/$suite.js"; done
+  # An update, when the old and the new version answer side by side. The test makes both out of this build, with other names
+  # for the files of one, so it needs no published version. Firefox is the one that package-lock.json names: each version of
+  # playwright-core belongs to one build of it.
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      # The built pages are in the repository, so that the program needs only Go. Tests and image use a fresh build.
+      - working-directory: ui
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+      - run: go build -o "$RUNNER_TEMP/flawforge" ./cmd/flawforge
+      - working-directory: ui
+        run: |
+          npx --no-install playwright-core install --with-deps firefox
+          FLAWFORGE_BIN="$RUNNER_TEMP/flawforge" PAGES=server BROWSER_CHANNEL=chrome BROWSERS=all node tests/upgrade.js
+  # The image of a commit is there early, for trying it out. The tag "main" moves only when the tests have passed.
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          pull: true
+          provenance: false
+          push: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+          tags: ghcr.io/${{ github.repository }}/server:${{ github.sha }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+  # The installation from the README: it starts, serves the sign-in page over HTTPS and takes the first administrator.
+  compose:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: |
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=test -keyout /dev/null -out root-ca.pem 2> /dev/null
+          printf '%s\n' POSTGRES_PASSWORD=onlyfortests INDEXER_URL=https://indexer.invalid:9200 INDEXER_USERNAME=u INDEXER_PASSWORD=p \
+            WAZUH_ROOT_CA=./root-ca.pem ADMIN_PASSWORD=quiet-river-lamp-42 FLAWFORGE_HOST=localhost > .env
+          docker compose up -d --build
+          for i in $(seq 60); do curl -fsk https://localhost:8443/health > /dev/null && break; sleep 2; done
+          curl -fsk https://localhost:8443/ | grep -q 'name="username"'
+          curl -sk -o /dev/null -w '%{http_code}' -H 'Origin: https://localhost:8443' --data 'username=admin&password=quiet-river-lamp-42' https://localhost:8443/login | grep -qx 302
+      - if: failure()
+        run: docker compose ps && docker compose logs --tail 40
+  release:
+    needs: [verify, go, pages, upgrade, image, compose]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/$GITHUB_REPOSITORY/server"
+          docker buildx imagetools create -t "$image:main" "$image:$GITHUB_SHA"

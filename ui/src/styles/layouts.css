@@ -1,0 +1,261 @@
+/* The layouts, for windows with room for the menu beside the page. Everything narrower, and paper, looks as in Classic. */
+@media screen and (min-width: 1281px) {
+  /* Workbench: menu, list and the open finding beside it. */
+  [data-layout='workbench'] {
+    --dock: clamp(580px, 45vw, 960px);
+  }
+  /* A finding has room for either the short rows or for all the columns, and never for something between. */
+  @media (max-width: 1780px) {
+    [data-layout='workbench'] {
+      --dock: clamp(580px, 45vw, 700px);
+    }
+  }
+  [data-layout='workbench'] [data-slot='facets']:not([data-folded]) {
+    width: 236px;
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  [data-layout='workbench'] :is(main, #drawer) {
+    --edge: 14px;
+  }
+  #drawer[data-beside] {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: var(--dock);
+    max-width: none;
+    margin: 0;
+  }
+  [data-layout='workbench'] tr[data-open] {
+    background: var(--action-soft);
+  }
+  [data-layout='workbench'] tr[data-open] > td:first-child {
+    box-shadow: inset 3px 0 var(--action);
+  }
+  /* Windows takes the background and the shadow away in its contrast themes. */
+  @media (forced-colors: active) {
+    [data-layout='workbench'] tr[data-open] > td:first-child {
+      border-left: 4px solid Highlight;
+    }
+  }
+  /* Beside an open finding, a table takes the columns that its own room allows, and not those of the window. */
+  [data-layout='workbench'] :is(main[data-beside], #drawer, [data-slot='vulnerabilities']) [data-slot='table-scroll'],
+  [data-slot='overview'] [data-narrow] [data-slot='table-scroll'] {
+    container: table / inline-size;
+  }
+  @container table (max-width: 1100px) {
+    .max-wide\:hidden,
+    .max-mid\:hidden,
+    .max-full\:hidden,
+    .max-\[1500px\]\:hidden {
+      display: none;
+    }
+    .max-wide\:sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    [data-column='high'] {
+      display: none;
+    }
+    /* The last column that there is room for ends on the edge, as in app.css. */
+    tr > :not([colspan], .max-wide\:hidden, .max-mid\:hidden, .max-full\:hidden, [data-column='high']):not(:has(~ :not(.max-wide\:hidden, .max-mid\:hidden, .max-full\:hidden, [data-column='high']))) {
+      padding-right: var(--edge);
+    }
+    th {
+      white-space: normal;
+      text-overflow: clip;
+    }
+    th > span {
+      margin-right: 0;
+    }
+    tr > .wide\:w-56,
+    tr > .wide\:w-46 {
+      width: 7.6rem;
+    }
+    /* The hosts of the finding: the room goes to their names. */
+    [data-slot='cve-hosts'] tr > .wide\:w-33 {
+      width: 5rem;
+    }
+    [data-slot='cve-hosts'] tr > .wide\:w-44 {
+      width: 7rem;
+    }
+    [data-slot='cve-hosts'] tr > .wide\:w-52 {
+      width: 9.4rem;
+    }
+    [data-slot='cve-hosts'] tr > .wide\:w-24 {
+      width: 6.2rem;
+    }
+  }
+  @container table (max-width: 700px) {
+    tr > .max-sm\:hidden,
+    tr > .max-desk\:hidden {
+      display: none;
+    }
+    tr > :not([colspan], .max-sm\:hidden, .max-desk\:hidden, .max-wide\:hidden, .max-mid\:hidden, .max-full\:hidden, [data-column='high']):not(:has(~ :not(.max-sm\:hidden, .max-desk\:hidden, .max-wide\:hidden, .max-mid\:hidden, .max-full\:hidden, [data-column='high']))) {
+      padding-right: var(--edge);
+    }
+    td > .sm\:hidden,
+    td > [data-lines] > .sm\:hidden {
+      display: block;
+    }
+    /* The second line names the group already. */
+    [data-slot='host'] small {
+      display: none;
+    }
+    #drawer[data-beside] [data-slot='decided'] {
+      display: inline;
+    }
+    td {
+      height: 46px;
+    }
+    tr > .sm\:w-56,
+    tr > .sm\:w-58,
+    tr > .sm\:w-52 {
+      width: auto;
+    }
+    tr > .sm\:w-21,
+    tr > .sm\:w-19,
+    tr > .wide\:w-20 {
+      width: 4.2rem;
+    }
+    tr > th[data-column='hosts'] {
+      width: 5rem;
+    }
+    .max-sm\:sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  /* The finding in one column: what it is, its hosts, then the rest that is known. */
+  #drawer[data-beside] [data-slot='cve-panel'] {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  #drawer[data-beside] [data-slot='cve-parts'] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: auto;
+  }
+  #drawer[data-beside] [data-slot='cve-about'] {
+    display: contents;
+  }
+  #drawer[data-beside] [data-slot='cve-about'] > * {
+    margin-inline: var(--edge);
+  }
+  #drawer[data-beside] [data-slot='cve-about'] > h2 {
+    margin-top: 14px;
+  }
+  #drawer[data-beside] [data-slot='cve-about'] > dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  #drawer[data-beside] [data-slot='cve-about'] dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #drawer[data-beside] [data-slot='cve-hosts'] {
+    order: 1;
+    flex-shrink: 0;
+    border-block: 1px solid var(--line);
+  }
+  #drawer[data-beside] [data-slot='cve-hosts'] [data-slot='table-scroll'] {
+    max-height: 36dvh;
+  }
+  #drawer[data-beside] [data-slot='cve-more'] {
+    order: 2;
+    padding-block: 12px;
+  }
+  #drawer[data-beside] [data-action='close'] {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+  /* A narrow block of Overview: the number of the CVE, its mark and its severity are always whole. The hosts go first. */
+  @container table (max-width: 480px) {
+    [data-block='next'] th:nth-child(3) {
+      width: 6rem;
+    }
+    [data-block='next'] th:nth-child(5) {
+      width: 4.8rem;
+    }
+  }
+  @container table (max-width: 400px) {
+    [data-block='next'] :is(th, td):nth-child(5) {
+      display: none;
+    }
+    [data-block='next'] :is(th, td):nth-child(3) {
+      padding-right: var(--edge);
+    }
+    [data-block='next'] th:nth-child(3) {
+      width: 6.4rem;
+    }
+  }
+
+  /* Dashboard: a bar on top, the full width for data. */
+  [data-layout='dashboard'] [data-slot='facets'],
+  [data-layout='dashboard'] [data-slot='from'] {
+    display: none;
+  }
+  [data-layout='dashboard'] main {
+    --edge: 16px;
+  }
+  /* Half of a page that is not very wide: the room goes to the names of the packages. */
+  @media (max-width: 1750px) {
+    [data-layout='dashboard'] [data-block='next'] th:nth-child(1) {
+      width: 12.5rem;
+    }
+    [data-layout='dashboard'] [data-block='next'] th:nth-child(3) {
+      width: 6.4rem;
+    }
+    [data-layout='dashboard'] [data-block='next'] th:nth-child(6) {
+      width: 7rem;
+    }
+  }
+  /* EPSS goes before the severity does, and of how many hosts it is stands in the title of the cell. */
+  @media (max-width: 1500px) {
+    [data-layout='dashboard'] [data-block='next'] :is(th, td):nth-child(4) {
+      display: none;
+    }
+    [data-layout='dashboard'] [data-block='next'] th:nth-child(5) {
+      width: 5rem;
+    }
+    [data-layout='dashboard'] [data-block='next'] td:nth-child(5) small {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  /* A quarter of such a page has room for the names of the hosts and for what is past due. */
+  @media (max-width: 1750px) {
+    [data-layout='dashboard'] [data-block='hosts'] :is(th, td):nth-child(4) {
+      display: none;
+    }
+    [data-layout='dashboard'] [data-block='hosts'] :is(th, td):nth-child(3) {
+      padding-right: var(--edge);
+    }
+  }
+  /* A quarter of the page has room for the names of the hosts or for their groups. */
+  [data-layout='dashboard'] [data-block='hosts'] .max-wide\:hidden {
+    display: none;
+  }
+  /* With a width of its own, the room that is left goes to every column and not to one. */
+  @media (min-width: 1601px) {
+    [data-layout='dashboard'] [data-slot='vulnerabilities'] th[data-column='pkg'] {
+      width: 24rem;
+    }
+  }
+  [data-layout='dashboard'] main > header,
+  [data-layout='dashboard'] [data-slot='vulnerabilities'] header {
+    padding-block: 8px;
+  }
+}

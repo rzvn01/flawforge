@@ -1,0 +1,266 @@
+@import 'tailwindcss';
+@import '../../public/looks.css' layer(base);
+@import './fonts.css';
+@import './boot.css';
+@import './looks.css';
+@import './layouts.css';
+@import './print.css';
+
+/* The look, light or dark, and the density are attributes of <html>, set by public/theme.js before the page is drawn. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* The names the components use. Their values are in public/looks.css. */
+@theme inline {
+  --breakpoint-*: initial;
+  --breakpoint-sm: 761px;
+  --breakpoint-desk: 1281px;
+  --breakpoint-mid: 1421px;
+  --breakpoint-wide: 1751px;
+  --breakpoint-full: 1851px;
+  --color-*: initial;
+  --color-pane: var(--pane);
+  --color-menu: var(--menu);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-action-soft: var(--action-soft);
+  --color-late: var(--late);
+  --color-late-soft: var(--late-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-ok: var(--ok);
+  --color-critical: var(--s4);
+  --color-high: var(--s3);
+  --color-medium: var(--s2);
+  --color-low: var(--s1);
+  --color-unknown: var(--s0);
+  --color-area-medium: var(--area-2);
+  --color-area-low: var(--area-1);
+  --color-area-unknown: var(--area-0);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --font-text: Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-title: var(--font-text);
+  --font-figures: var(--font-text);
+  --radius-control: 4px;
+}
+
+/* The widths of columns.ts: on screen only. While they are measured, each column is as narrow as it can be. */
+@media screen {
+  table[data-w],
+  th[data-w] {
+    width: var(--w) !important;
+  }
+  /* No room for the columns of a wide window, as beside open filters: the table takes those of a narrower one, in the
+     steps of fitColumns. The last column that is left ends on the edge of the page. */
+  table[data-tight] tr > .max-full\:hidden,
+  table[data-tight='2'] tr > .max-wide\:hidden {
+    display: none;
+  }
+  table[data-tight='2'] .max-wide\:sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table[data-tight='2'] th > span:not([data-resize]) {
+    margin-right: 0;
+  }
+  table[data-tight='1'] tr > :not([colspan]):not(.max-full\:hidden):not(:has(~ :not(.max-full\:hidden))),
+  table[data-tight='2'] tr > :not([colspan]):not(.max-wide\:hidden, .max-full\:hidden):not(:has(~ :not(.max-wide\:hidden, .max-full\:hidden))) {
+    padding-right: var(--edge);
+  }
+  table[data-measure] {
+    width: 1px !important;
+  }
+  table[data-measure] th {
+    width: 1px !important;
+  }
+  /* A text that is cut measures only what is left of it. */
+  table[data-measure] :is(td, th),
+  table[data-measure] :is(td, th) * {
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+  table[data-measure] th * {
+    min-width: min-content !important;
+    max-width: none !important;
+  }
+  /* What only a screen reader says takes no room. */
+  table[data-measure] td :not(.sr-only) {
+    min-width: max-content !important;
+    max-width: none !important;
+  }
+  /* Some looks write a day that is past in bold, see looks.css. It has the room for that in every look, so that a look
+     never moves a column. */
+  table[data-measure] [data-late] {
+    font-weight: 600 !important;
+  }
+  /* The second line of a short row is cut to the width of the first, so it asks for no room of its own. */
+  table[data-measure] td [data-second] {
+    width: 0 !important;
+    min-width: 0 !important;
+  }
+}
+tr[hidden] + tr:not([data-place]) {
+  display: none;
+}
+
+@layer base {
+  /* The edge of the page, the space beside a cell, and the height of a row. */
+  :root {
+    --edge: 24px;
+    --cell: 10px;
+    --row: 34px;
+  }
+  @media (max-width: 1750px) {
+    :root {
+      --cell: 7px;
+    }
+  }
+  @media (max-width: 1280px) {
+    :root {
+      --edge: 14px;
+    }
+  }
+  html {
+    background: var(--pane);
+    font-size: 16px;
+  }
+  body {
+    @apply bg-pane text-ink font-text text-sm;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.005em;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-title;
+  }
+  * {
+    @apply border-line;
+    scrollbar-color: var(--line-strong) transparent;
+    scrollbar-width: thin;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--action);
+    outline-offset: 1px;
+  }
+  main:focus {
+    outline: none;
+  }
+  dialog::backdrop,
+  [popover]#side::backdrop {
+    background: rgb(8 12 16 / 0.5);
+  }
+  /* The page behind the open menu stays where it is. */
+  html:has(#side:popover-open) {
+    overflow: hidden;
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* While the next page or list is on its way the old one stays. The hints wait a moment, so quick answers do not flicker. */
+#results > * {
+  transition: opacity 0.15s;
+}
+main[aria-busy='true'] #results > * {
+  opacity: 0.55;
+  transition-delay: 0.25s;
+}
+body:has(main[aria-busy='true'])::after {
+  content: '';
+  position: fixed;
+  z-index: 40;
+  inset: 0 auto auto 0;
+  width: 40%;
+  height: 2px;
+  background: var(--action);
+  animation:
+    pass 1.1s linear infinite,
+    appear 0.15s 0.25s backwards;
+}
+@keyframes tour-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes pass {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+/* The bars of the mark, when the mouse is over it. */
+@keyframes bar-grows {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* The narrowest phones have just enough room for a CVE with its mark. */
+@media (max-width: 379px) {
+  tr[data-cve] > td:first-child:not(:has(small)) {
+    padding-right: 2px;
+    font-size: 13px;
+    [data-slot='kev'] {
+      margin-left: 2px;
+      padding-inline: 1px;
+    }
+  }
+}
+/* The last column that a window has room for ends on the edge of the page, as the first one begins on it. */
+@media (max-width: 1750px) and (min-width: 1281px) {
+  tr > :not([colspan]):not(.max-wide\:hidden):not(:has(~ :not(.max-wide\:hidden))) {
+    padding-right: var(--edge);
+  }
+}
+@media (max-width: 1280px) and (min-width: 761px) {
+  tr > :not([colspan]):not(.max-desk\:hidden, .max-wide\:hidden):not(:has(~ :not(.max-desk\:hidden, .max-wide\:hidden))) {
+    padding-right: var(--edge);
+  }
+}
+/* Some columns are left out on a small phone only. */
+@media (max-width: 419.98px) {
+  tr > :not([colspan]):not(.max-\[420px\]\:hidden, .max-sm\:hidden, .max-desk\:hidden, .max-wide\:hidden):not(:has(~ :not(.max-\[420px\]\:hidden, .max-sm\:hidden, .max-desk\:hidden, .max-wide\:hidden))) {
+    padding-right: var(--edge);
+  }
+}
+@media (max-width: 760px) {
+  tr > :not([colspan]):not(.max-sm\:hidden, .max-desk\:hidden, .max-wide\:hidden):not(:has(~ :not(.max-sm\:hidden, .max-desk\:hidden, .max-wide\:hidden))) {
+    padding-right: var(--edge);
+  }
+}

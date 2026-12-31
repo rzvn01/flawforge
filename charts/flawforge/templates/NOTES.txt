@@ -1,0 +1,14 @@
+FlawForge {{ .Values.image.tag }} is installed as {{ .Release.Name }} in {{ .Release.Namespace }}.
+
+Open https://{{ .Values.host }} once the pods are ready:
+  kubectl -n {{ .Release.Namespace }} rollout status deployment/{{ .Release.Name }}
+
+A pod that does not start logs one JSON line with level "fatal" that names the problem:
+  kubectl -n {{ .Release.Namespace }} logs deployment/{{ .Release.Name }} | grep fatal
+
+Without such a line, the container has not started yet, for example because a key is missing in the Secret:
+  kubectl -n {{ .Release.Namespace }} get events --field-selector type=Warning
+{{- if not .Values.networkPolicy.enabled }}
+
+Every pod of the cluster can reach the app and its metrics past the ingress. networkPolicy in the values says who may.
+{{- end }}

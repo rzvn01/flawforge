@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to FlawForge are documented in this file. Back up the PostgreSQL database before you update.
+
+## 1.0.0 - first release
+
+This is a beta release. It is complete and in daily use with Wazuh, but several other integrations have only been tested against simulated servers (see *Known limitations*). Please [report](https://github.com/rzvn01/flawforge/issues/new/choose) any problems. The `latest` image tag will be available with 1.0.0; until then, use the version number.
+
+### Features
+
+- **Scanners:** Wazuh 4 and 5, Trivy, Grype, Greenbone, Nessus, Harbor, Dependency-Track and others, through a connection or an imported report. Findings of several scanners on the same host are merged.
+- **Updates:** prioritized list of software and operating system updates with affected hosts, removed findings and commands, plus end-of-life systems, findings without a fix and maintenance windows.
+- **Triage:** risk acceptance, false positives, rules and bulk decisions with an owner, a reason and an expiry date. Optional approval by a second person and exception requests.
+- **Deadlines:** by severity, shorter for known exploited vulnerabilities, with EPSS scores and a calendar feed.
+- **Verified fixes:** findings are closed only when there is evidence that they are fixed.
+- **Configuration checks:** insecure settings from the Wazuh security configuration assessment.
+- **Access control:** administrator, analyst and reader roles, for all hosts or the own teams only, with single sign-on or local accounts.
+- **Reports:** web page, PDF, Excel and CSV, audit evidence, OpenVEX and CycloneDX export.
+- **Integrations:** Jira, GitHub, GitLab, Azure DevOps, ServiceNow and other ticket systems, mail and chat notifications, SIEM events and a REST API.
+- **AI assistant (optional):** read-only access through the `flawforge assistant` command.
+
+### Known limitations
+
+- **Tested against simulated servers only,** not against the real product: the connections to Nessus, Tenable, Microsoft Defender, InsightVM, Qualys, GitHub Dependabot, AWS Inspector, Fleet, CrowdStrike and version 5 of Dependency-Track; the tickets in Jira Cloud, Jira Data Center, GitHub, GitLab, Azure DevOps, ServiceNow, Gitea, Forgejo and YouTrack; the messages to Discord, Google Chat, ntfy, Gotify and Telegram; and the events for a SIEM.
+- **Several Wazuh servers** were never tried with two real installations side by side. Wazuh 5 was tried with a release candidate and Linux hosts only.
+- **A FlawForge account whose username is a mail address** keeps it as the ID of the account, and the API and the files name that ID to everybody. The pages show the domain to administrators only. Choose usernames that are not mail addresses.
+- **The lists of known exploited vulnerabilities and EPSS** are downloaded from the internet. Behind a proxy that does not let them through, upload them under *About*, *Exploit data*, or turn them off with `FEEDS=off`; deadlines for known exploited findings need the list.
+- **Commands and the Ansible playbook** for an update were checked as text only, not run against real hosts.
+- **Tables fit their columns to what they show,** so a column can stand in another place on the next page of a list or after a filter.

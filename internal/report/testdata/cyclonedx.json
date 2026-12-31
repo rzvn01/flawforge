@@ -1,0 +1,44 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-01T08:30:00+00:00",
+    "tools": { "components": [{ "type": "application", "manufacturer": { "name": "Example" }, "name": "trivy", "version": "0.77.0" }] },
+    "component": { "bom-ref": "root", "type": "container", "name": "shop:1.20", "purl": "pkg:oci/shop@sha256%3A2222?arch=amd64&repository_url=index.docker.io%2Flibrary%2Fshop" }
+  },
+  "components": [
+    { "bom-ref": "os", "type": "operating-system", "name": "debian", "version": "11.3" },
+    { "bom-ref": "pkg:deb/debian/libssl1.1@1.1.1n-0?arch=amd64", "type": "library", "name": "libssl1.1", "version": "1.1.1n-0", "purl": "pkg:deb/debian/libssl1.1@1.1.1n-0?arch=amd64" },
+    { "bom-ref": "bundle", "type": "application", "name": "app", "components": [
+      { "bom-ref": "inner", "type": "library", "group": "org.example", "name": "core", "version": "2.0", "purl": "pkg:maven/org.example/core@2.0", "properties": [{ "name": "aquasecurity:trivy:FilePath", "value": "app/core.jar" }] }
+    ] }
+  ],
+  "dependencies": [{ "ref": "root", "dependsOn": ["os"] }],
+  "vulnerabilities": [
+    {
+      "id": "CVE-2022-0001",
+      "source": { "name": "debian", "url": "https://security-tracker.example.org" },
+      "ratings": [
+        { "source": { "name": "nvd" }, "score": 7.5, "severity": "high", "method": "CVSSv31", "vector": "CVSS:3.1/AV:N" },
+        { "source": { "name": "nvd" }, "score": 5, "severity": "medium", "method": "CVSSv2", "vector": "AV:N" },
+        { "source": { "name": "debian" }, "severity": "low" },
+        { "source": { "name": "FIRST" }, "score": 0.9, "method": "EPSS" }
+      ],
+      "description": "An example.",
+      "recommendation": "Upgrade openssl to version 9; Upgrade libssl1.1 to version 1.1.1n-1",
+      "advisories": [{ "url": "https://example.org/a" }],
+      "published": "2022-05-03T16:15:18+00:00",
+      "affects": [{ "ref": "pkg:deb/debian/libssl1.1@1.1.1n-0?arch=amd64", "versions": [{ "version": "1.1.1n-0", "status": "affected" }] }]
+    },
+    { "id": "GHSA-aaaa-bbbb-cccc", "references": [{ "id": "CVE-2023-10001", "source": { "name": "NVD" } }], "ratings": [{ "score": 9.8, "method": "CVSSv31" }], "affects": [{ "ref": "inner" }] },
+    { "id": "CVE-2023-10002", "ratings": [{ "severity": "critical" }], "analysis": { "state": "not_affected" }, "affects": [{ "ref": "inner" }] },
+    { "id": "CVE-2023-10003", "ratings": [{ "severity": "critical" }], "analysis": { "state": "false_positive" }, "affects": [{ "ref": "inner" }] },
+    { "id": "CVE-2023-10004", "ratings": [{ "severity": "critical" }], "analysis": { "state": "resolved" }, "affects": [{ "ref": "inner" }] },
+    { "id": "CVE-2023-10005", "ratings": [{ "severity": "medium" }], "analysis": { "state": "in_triage" }, "affects": [{ "ref": "urn:cdx:3e671687-395b-41f5-a30f-a58921a69b79/1#inner" }] },
+    { "id": "CVE-2023-10006", "affects": [{ "ref": "inner", "versions": [{ "version": "2.0", "status": "unaffected" }] }] },
+    { "id": "SNYK-1", "affects": [{ "ref": "inner" }] }
+  ]
+}

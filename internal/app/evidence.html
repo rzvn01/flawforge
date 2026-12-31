@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Evidence, {{.Period.First}} to {{.Period.Last}}</title>
+<style>
+body { font: 14px/1.5 system-ui, sans-serif; color: #1a1c21; background: #fff; margin: 0 auto; max-width: 1100px; padding: 24px }
+h1 { font-size: 24px; margin: 0 0 4px } h2 { font-size: 17px; margin: 30px 0 6px; border-top: 1px solid #c9cfda; padding-top: 14px }
+p { margin: 6px 0; max-width: 95ch } .quiet { color: #5a6270 } .note { background: #f4f6fa; padding: 8px 12px; max-width: none }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 13px } th, td { text-align: left; vertical-align: top; padding: 4px 8px; border-bottom: 1px solid #dde2ea; overflow-wrap: anywhere }
+th { font-weight: 600; white-space: nowrap } .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums } code { font-size: 12px; overflow-wrap: anywhere } ol { padding-left: 20px } li { margin: 3px 0 }
+@media (max-width: 900px) { table { display: block; overflow-x: auto } }
+@media print { body { padding: 0; font-size: 11px } table { font-size: 10px } h2 { break-after: avoid } tr { break-inside: avoid } }
+</style>
+</head>
+<body>
+<h1>Evidence about vulnerabilities</h1>
+<p>{{.Period.First}} to {{.Period.Last}}, all times in UTC. Made on {{.Made}} by {{.By}} with FlawForge {{.Version}}.</p>
+<p class="note">This package shows what was found, what was done and who decided. It does not say whether that is enough for a law, a standard or a contract: that is for the reader to judge. The figures are those of the page Reports, Summary, for the same days.</p>
+{{with .Since}}<p class="note">The history here begins on {{.}}. What happened before that day is not known.</p>{{end}}
+
+<h2>1. What was scanned</h2>
+{{if .Complete}}<p>Since {{.Complete}}, FlawForge notes on which days each host was scanned. {{if .Early}}For the days before, only the scans show that it happened to know; the others count as "not known".{{end}}</p>
+{{else}}<p>The days of the scans are not known for this period.</p>{{end}}
+<p>{{.Hosts}} hosts, images and apps were there in the period. {{.Idle}} of them were not scanned on any day{{if .Unsure}}, and of {{.Unsure}} more it is not known{{end}}.</p>
+<table><tr><th>Scanner</th><th class="n">Knows</th><th class="n">Scanned at least once</th><th class="n">Not scanned</th><th class="n">Not known</th></tr>
+{{range .Looks}}<tr><td>{{.Scanner}}</td><td class="n">{{.Hosts}}</td><td class="n">{{.Scanned}}</td><td class="n">{{.Idle}}</td><td class="n">{{.Unsure}}</td></tr>
+{{else}}<tr><td colspan="5">No scanner knew a host in this time.</td></tr>{{end}}</table>
+{{range .Sources}}<p>{{.}}</p>
+{{end}}{{with .Unchecked}}<p>A scan does not always look at everything. Today: {{.}}.</p>{{end}}
+{{if .Unscanned}}<p>Not scanned: {{range $i, $n := .Unscanned}}{{if $i}}, {{end}}{{$n}}{{end}}{{if .MoreUnscanned}} and {{.MoreUnscanned}} more, see scans.csv{{end}}.</p>{{end}}
+<p class="quiet">For Wazuh, a day counts when the agent was connected to it: Wazuh compares the installed programs with its list of vulnerabilities by itself. For the other scanners it is the day of the scan. On a day on which FlawForge did not run, it is not known.</p>
+
+<h2>2. What was found and what became of it</h2>
+<table><tr><th>Severity</th><th class="n">Deadline now</th><th class="n">{{.Then}}</th><th class="n">New</th><th class="n">Came back</th><th class="n">Fixed</th><th class="n">within the deadline</th><th class="n">later</th><th class="n">Gone without proof</th><th class="n">{{.Now}}</th></tr>
+{{range .Levels}}<tr><td>{{.Name}}</td><td class="n">{{.Deadline}}</td><td class="n">{{.Then}}</td><td class="n">{{.New}}</td><td class="n">{{.Back}}</td><td class="n">{{.Fixed}}</td><td class="n">{{.OnTime}}</td><td class="n">{{.Late}}</td><td class="n">{{.Gone}}</td><td class="n">{{.Now}}</td></tr>
+{{end}}</table>
+<p>The first and the last column count all findings, also those that a decision closed. The rest does not always add up to the last column: hosts leave, a scanner can change a severity, and some fixes do not count.</p>
+<p>Open, without those that a decision closed: {{.OpenThen}} at the start, {{.OpenNow}} at the end. Past their deadline: {{.LateThen}} at the start, {{.LateNow}} at the end.</p>
+<p>Today {{.Accepted}} findings are accepted as a risk, and {{.OtherDecisions}} are closed by another decision.</p>
+<p>Fixed are only those with a proof whose finding did not come back in the period: findings-closed.csv says of each what was seen.{{with .NotFixed}} Not counted as fixed: {{.}}.{{end}}</p>
+<p class="quiet">The time counts from the day on which a scanner first reported the finding here, not from the day on which an update came out. "Fixed" means: the package is gone, has another version, or a new scan with the same settings did not find it. Without one, a finding is "gone without proof" and never counts as fixed. Known exploited vulnerabilities have {{.Exploited}} days, and business-critical hosts have {{.Share}}% of the time.</p>
+{{if .OwnDeadlines}}<p class="quiet">Some hosts have other deadlines than those of the column "Deadline now".{{range .DeadlineRules}} {{.}}.{{end}}</p>{{end}}
+
+<h2>3. What was closed by a decision</h2>
+<p>{{.Decided}} decisions that closed something were made or in force in the period.{{if .Claimed}} {{.Claimed}} of them say "Marked as fixed": a person says so, and no scan has confirmed it. They do not count as fixed anywhere in this package.{{end}} decisions.csv has every decision with all details, also those that leave a finding open, and decision-hosts.csv the findings that each of them covers.</p>
+{{if .Closing}}<table><tr><th>CVE</th><th>Decision</th><th>Reason</th><th>Applies to</th><th>Saved by</th><th>Approved by</th><th>End date</th><th>Result</th><th class="n">Covers now</th></tr>
+{{range .Closing}}<tr><td>{{.CVE}}</td><td>{{.State}}</td><td>{{.Why}}</td><td>{{.Applies}}</td><td>{{.Who}} {{.At}}</td><td>{{.Approved}}</td><td>{{.Until}}</td><td>{{.End}}</td><td class="n">{{.Covers}}</td></tr>
+{{end}}</table>{{if .Unclosed}}<p>These cover the most hosts. {{.Unclosed}} more are in decisions.csv.</p>{{end}}{{end}}
+
+<h2>4. Rules</h2>
+{{if .Admin}}<p>Approval of decisions that close something without a fix: {{.Approval}}. A reason in writing is needed {{.Reason}}.</p>
+{{if .Ruled}}<table><tr><th>Day</th><th>Who</th><th>What</th><th>Change</th></tr>
+{{range .Ruled}}<tr><td>{{.At}}</td><td>{{.Who}}</td><td>{{.Name}}</td><td>{{.Text}}</td></tr>
+{{end}}</table>{{if .MoreRuled}}<p>And {{.MoreRuled}} more in rules.csv.</p>{{end}}{{else}}<p>No rule changed in the period.</p>{{end}}
+<p>rules.csv has all rules at the start of the period, every change with the earlier and the later value, and those in force now.</p>
+{{else}}<p>Left out: only the package of an administrator has the rules and their changes.</p>{{end}}
+
+<h2>5. Who had access</h2>
+{{if .Admin}}<p>{{.SignIn}}</p>
+{{if .Accounts}}<table><tr><th>Name</th><th>User name</th><th>Role now</th><th>Last sign-in</th></tr>
+{{range .Accounts}}<tr><td>{{.Name}}</td><td>{{.User}}</td><td>{{.Role}}</td><td>{{.Last}}</td></tr>
+{{end}}</table>{{end}}<p>{{.Accessed}} changes of accounts and API tokens in the period are in access.csv.</p>
+{{else}}<p>Left out: only the package of an administrator has the accounts and their changes.</p>{{end}}
+
+<h2>6. How to follow a finding</h2>
+<ol>
+<li>Choose any rows of findings-closed.csv and findings-now.csv, or a CVE and a host that you know. The first column, <i>Finding</i>, is the same in all files: the CVE and the ID of the host.</li>
+<li><i>First detected</i> says when a scanner reported it here for the first time. scans.csv says when the host was scanned before and after.</li>
+<li>In findings-closed.csv, <i>What</i>, <i>Day</i> and <i>Proof</i> say how it ended, and whether that was within the deadline. When it came back, it has one row for each time. <i>Open again</i> says that its fix was taken back, and why.</li>
+<li>audit-trail.csv says who brought the reports that opened or closed something on the host: a person, an API token or a connection. What was read from Wazuh has no line there.</li>
+<li>In findings-now.csv it is still there. <i>Decision ID</i> leads to decisions.csv: what was decided, who did it, when, why, until when, and who approved that. <i>Closes findings</i> there says whether it is closed. When it is open, <i>Due</i> says until when it should be fixed.</li>
+<li>For an image, all versions have one history, so the ID in <i>Finding</i> is that of the image without its version.</li>
+</ol>
+
+<h2>7. How to check this package</h2>
+<p>Each file has a checksum (SHA-256), here and in SHA256SUMS.txt. "sha256sum -c SHA256SUMS.txt" compares them. They show that no file changed after this page was made, and not who made it: keep the package where only few people can write.</p>
+<table><tr><th>File</th><th>What it has</th><th class="n">Rows</th><th>SHA-256</th></tr>
+{{range .Files}}<tr><td>{{.Name}}</td><td>{{.About}}</td><td class="n">{{.Rows}}</td><td><code>{{.Sum}}</code></td></tr>
+{{end}}</table>
+<ul>
+<li>findings-closed.csv has {{.Later}} rows from after the period, marked in the column <i>In the period</i>.</li>
+<li>findings-now.csv shows the state when this package was made, not at the end of the period.</li>
+<li>The files are for spreadsheets: a cell that such a program would run as a formula begins with a quote sign.</li>
+<li>Changes, and the lines about reports in the audit trail, are kept for {{.KeepDays}} days. Decisions, rules and the other lines are never deleted by FlawForge.</li>
+{{if not .Admin}}<li>Left out for you: rules.csv and access.csv, and the entries about them in audit-trail.csv.</li>{{end}}
+</ul>
+</body>
+</html>

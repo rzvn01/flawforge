@@ -1,0 +1,111 @@
+/* Paper: light colours, no menu and no controls, the whole page instead of the part in the window. */
+@page {
+  size: A4;
+  margin: 14mm 12mm 16mm;
+  @bottom-left {
+    content: 'FlawForge';
+    font: 8pt Inter, sans-serif;
+    color: #5f6673;
+  }
+  @bottom-right {
+    content: 'Page ' counter(page) ' of ' counter(pages);
+    font: 8pt Inter, sans-serif;
+    color: #5f6673;
+  }
+}
+@media print {
+  :root {
+    --edge: 12px;
+    --cell: 7px;
+    --row: 29px;
+  }
+  html {
+    print-color-adjust: exact;
+  }
+  main {
+    zoom: 0.82;
+  }
+  #rail,
+  #toast,
+  #boot,
+  [data-slot='demo'],
+  [data-slot='notice'],
+  [data-slot='news'],
+  [data-action='skip'] {
+    display: none !important;
+  }
+  body *,
+  html,
+  body {
+    overflow: visible;
+  }
+  main,
+  main *,
+  main div:has(> main) {
+    max-height: none;
+  }
+  div:has(> main) {
+    display: block !important;
+    height: auto !important;
+  }
+  main {
+    display: block !important;
+  }
+  td [data-cut],
+  td small,
+  td {
+    overflow: hidden;
+  }
+  thead {
+    position: static;
+  }
+  tr,
+  p,
+  [data-slot='figure'],
+  [data-slot='report-line'] {
+    break-inside: avoid;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  /* An open CVE is printed instead of the page behind it, on as many pages as it needs. */
+  body:has(#drawer[open]) main,
+  #drawer [data-action],
+  #drawer #host-search {
+    display: none !important;
+  }
+  #drawer::backdrop {
+    display: none;
+  }
+  #drawer {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: auto;
+    border: 0;
+    zoom: 0.82;
+  }
+  #drawer :is([data-slot='cve-panel'], section, #hosts) {
+    display: block;
+    height: auto;
+  }
+  #drawer * {
+    max-height: none;
+  }
+  #drawer #hosts [data-slot='host'] * {
+    height: auto;
+    max-width: none;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* The chart was drawn for the window. */
+  [data-slot='plot'] svg {
+    width: 100%;
+    height: auto;
+  }
+  [data-slot='plot'] {
+    min-height: 0 !important;
+  }
+}

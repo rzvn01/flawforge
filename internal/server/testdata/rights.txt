@@ -1,0 +1,224 @@
+# Who may call each address, for TestNobodyMayDoMore. An address without a line fails there.
+#
+# readers              everybody who is signed in with a role that sees all hosts; for GET also tokens that read or decide
+# people               the same without the tokens, and also with a temporary password: the pages
+# analysts             analysts and administrators
+# administrators       administrators
+# anyone               also strangers
+# temporary password   also somebody who has to choose a new password first
+# report token         also a token that uploads reports
+# decision token       also a token that decides
+# calendar token       nobody but the token of a calendar
+# not in the demo      visitors of the public demo may not; without this they may what an administrator may
+#
+# What team readers and team analysts get is in team_readers_test.go. DELETE /api/v1/demo/copy says itself that there is
+# no copy outside of the public demo.
+
+GET /api/v1/calendar.ics: calendar token
+GET /api/v1/summary: readers, temporary password
+GET /api/v1/me: readers, temporary password
+PUT /api/v1/me/password: readers, temporary password, not in the demo
+PUT /api/v1/me/start-page: readers
+GET /api/v1/me/appearance: readers, temporary password
+PUT /api/v1/me/appearance: readers
+GET /api/v1/about: readers
+GET /api/v1/sync: readers
+POST /api/v1/sync: analysts
+GET /api/v1/vulnerabilities: readers
+GET /api/v1/vulnerabilities/{cve}: readers
+GET /api/v1/vulnerabilities/{cve}/details: readers
+GET /api/v1/vulnerabilities/{cve}/hosts: readers
+GET /api/v1/vulnerabilities/{cve}/hosts/{id}: readers
+GET /api/v1/vulnerabilities/{cve}/changes: readers
+GET /api/v1/vulnerabilities/{cve}/comments: readers
+POST /api/v1/vulnerabilities/{cve}/comments: analysts
+GET /api/v1/vulnerabilities/{cve}/comments/{id}: readers
+DELETE /api/v1/vulnerabilities/{cve}/comments/{id}: analysts
+PUT /api/v1/vulnerabilities/{cve}/taken: analysts
+DELETE /api/v1/vulnerabilities/{cve}/taken: analysts
+POST /api/v1/vulnerabilities/{cve}/ratings: analysts, not in the demo
+DELETE /api/v1/vulnerabilities/{cve}/ratings/{id}: analysts, not in the demo
+GET /api/v1/vulnerabilities/{cve}/tickets: readers
+POST /api/v1/vulnerabilities/{cve}/tickets: analysts
+GET /api/v1/hosts: readers
+GET /api/v1/hosts/{id}: readers
+GET /api/v1/hosts/{id}/installed: readers
+GET /api/v1/hosts/{id}/changes: readers
+GET /api/v1/hosts/{id}/report-changes: readers
+POST /api/v1/hosts/{id}/decisions/preview: analysts
+POST /api/v1/hosts/{id}/decisions: analysts
+GET /api/v1/packages: readers
+GET /api/v1/checks: readers
+GET /api/v1/checks/unread: administrators
+GET /api/v1/checks/accepted: readers
+PUT /api/v1/checks/{key}/accepted: analysts, not in the demo
+DELETE /api/v1/checks/{key}/accepted: analysts, not in the demo
+GET /api/v1/checks/{key}: readers
+GET /api/v1/plan: readers
+GET /api/v1/plan/hosts: readers
+GET /api/v1/plan/commands: readers
+POST /api/v1/plan/decisions/preview: analysts
+POST /api/v1/plan/decisions: analysts
+POST /api/v1/plan/tickets: analysts
+GET /api/v1/decisions: readers
+POST /api/v1/vex: analysts, not in the demo
+POST /api/v1/decisions/preview: analysts, decision token
+POST /api/v1/decisions: analysts, decision token
+POST /api/v1/decisions/unreported/preview: analysts
+POST /api/v1/decisions/unreported: analysts
+POST /api/v1/decisions/approve: analysts
+POST /api/v1/decisions/undo: analysts
+GET /api/v1/decisions/{id}: readers
+PATCH /api/v1/decisions/{id}: analysts, decision token
+DELETE /api/v1/decisions/{id}: analysts, decision token
+POST /api/v1/decisions/{id}/approve: analysts
+POST /api/v1/decisions/{id}/undo: analysts
+GET /api/v1/decision-sets: readers
+POST /api/v1/decision-sets/preview: analysts
+POST /api/v1/decision-sets: analysts
+GET /api/v1/decision-sets/{id}: readers
+DELETE /api/v1/decision-sets/{id}: analysts
+POST /api/v1/decision-sets/{id}/approve: analysts
+POST /api/v1/decision-sets/{id}/undo: analysts
+POST /api/v1/vulnerabilities/{cve}/requests: readers
+GET /api/v1/requests: readers
+POST /api/v1/requests/{id}/answer: analysts
+GET /api/v1/tickets: readers
+GET /api/v1/tickets/{id}: readers
+GET /api/v1/ticket-systems: administrators
+POST /api/v1/ticket-systems: administrators, not in the demo
+POST /api/v1/ticket-systems/check: administrators, not in the demo
+GET /api/v1/ticket-systems/{id}: administrators
+PATCH /api/v1/ticket-systems/{id}: administrators, not in the demo
+DELETE /api/v1/ticket-systems/{id}: administrators, not in the demo
+POST /api/v1/ticket-systems/{id}/check: administrators, not in the demo
+GET /api/v1/scanners: readers
+POST /api/v1/reports: analysts, report token, not in the demo
+GET /api/v1/assets: readers
+DELETE /api/v1/assets: administrators, not in the demo
+GET /api/v1/assets/{id}: readers
+DELETE /api/v1/assets/{id}: administrators, not in the demo
+PUT /api/v1/assets/{id}/host: administrators, not in the demo
+DELETE /api/v1/assets/{id}/host: administrators, not in the demo
+GET /api/v1/connections: readers
+POST /api/v1/connections: administrators, not in the demo
+POST /api/v1/connections/check: administrators, not in the demo
+GET /api/v1/connections/{id}: administrators
+PATCH /api/v1/connections/{id}: administrators, not in the demo
+DELETE /api/v1/connections/{id}: administrators, not in the demo
+POST /api/v1/connections/{id}/check: administrators, not in the demo
+POST /api/v1/connections/{id}/confirm: administrators, not in the demo
+POST /api/v1/connections/{id}/fetch: administrators, not in the demo
+GET /api/v1/teams: readers
+GET /api/v1/teams/{id}: readers
+GET /api/v1/remediation: readers
+GET /api/v1/remediation/changes: readers
+GET /api/v1/comparison: readers
+GET /api/v1/views: readers
+POST /api/v1/views: readers
+GET /api/v1/views/{id}: readers
+PATCH /api/v1/views/{id}: readers
+DELETE /api/v1/views/{id}: readers
+GET /api/v1/tokens: administrators
+POST /api/v1/tokens: administrators, not in the demo
+GET /api/v1/tokens/{id}: administrators
+DELETE /api/v1/tokens/{id}: administrators, not in the demo
+GET /api/v1/users: administrators, not in the demo
+POST /api/v1/users: administrators, not in the demo
+GET /api/v1/users/{username}: administrators, not in the demo
+PATCH /api/v1/users/{username}: administrators, not in the demo
+DELETE /api/v1/users/{username}: administrators, not in the demo
+POST /api/v1/users/{username}/password: administrators, not in the demo
+GET /api/v1/settings: administrators
+PATCH /api/v1/settings: administrators
+PUT /api/v1/settings/logo: administrators, not in the demo
+DELETE /api/v1/settings/logo: administrators, not in the demo
+POST /api/v1/settings/test-message: administrators
+PUT /api/v1/exploit-data: administrators, not in the demo
+DELETE /api/v1/demo/copy: analysts
+GET /api/v1/openapi.json: anyone
+GET /api/v1/settings/teams: administrators
+POST /api/v1/settings/teams/check: administrators
+GET /api/v1/columns/vulnerabilities: readers
+GET /api/v1/columns/hosts: readers
+GET /api/v1/columns/packages: readers
+GET /api/v1/columns/checks: readers
+GET /api/v1/columns/decisions: readers
+GET /api/v1/columns/tickets: readers
+GET /api/v1/columns/assets: readers
+GET /api/v1/columns/remediation: readers
+GET /api/v1/exports/findings.csv: readers
+GET /api/v1/exports/findings.xlsx: readers
+GET /api/v1/exports/vulnerabilities.csv: readers
+GET /api/v1/exports/vulnerabilities.xlsx: readers
+GET /api/v1/exports/hosts.csv: readers
+GET /api/v1/exports/hosts.xlsx: readers
+GET /api/v1/exports/vulnerability-hosts.csv: readers
+GET /api/v1/exports/vulnerability-hosts.xlsx: readers
+GET /api/v1/exports/packages.csv: readers
+GET /api/v1/exports/packages.xlsx: readers
+GET /api/v1/exports/checks.csv: readers
+GET /api/v1/exports/checks.xlsx: readers
+GET /api/v1/exports/decisions.csv: readers
+GET /api/v1/exports/decisions.xlsx: readers
+GET /api/v1/exports/decision-set.csv: readers
+GET /api/v1/exports/decision-set.xlsx: readers
+GET /api/v1/exports/findings-to-accept.csv: readers
+GET /api/v1/exports/findings-to-accept.xlsx: readers
+GET /api/v1/exports/tickets.csv: readers
+GET /api/v1/exports/tickets.xlsx: readers
+GET /api/v1/exports/plan.csv: readers
+GET /api/v1/exports/plan.xlsx: readers
+GET /api/v1/exports/remediation.csv: readers
+GET /api/v1/exports/remediation.xlsx: readers
+GET /api/v1/exports/comparison.csv: readers
+GET /api/v1/exports/comparison.xlsx: readers
+GET /api/v1/exports/comparison.pdf: readers
+GET /api/v1/exports/evidence.zip: readers
+GET /api/v1/exports/audit-trail.csv: readers
+GET /api/v1/exports/audit-trail.xlsx: readers
+GET /api/v1/exports/openvex.json: readers
+GET /api/v1/exports/cyclonedx.json: readers
+GET /: people
+GET /overview: people
+GET /vulnerabilities: people
+GET /vulnerabilities/{cve}: people
+GET /packages: people
+GET /hosts: people
+GET /hosts/{id}: people
+GET /configuration: people
+GET /scanners: people
+GET /scanners/reports: people
+GET /scanners/hand-in: people
+GET /plan: people
+GET /updates/systems: people
+GET /updates/end-of-life: people
+GET /updates/no-fix: people
+GET /updates/maintenance: people
+GET /decisions: people
+GET /decisions/rules: people
+GET /decisions/expiring: people
+GET /decisions/approvals: people
+GET /decisions/my-teams: people
+GET /decisions/many: people
+GET /decisions/many/{id}: people
+GET /decisions/requests: people
+GET /tickets: people
+GET /reports: people
+GET /reports/summary: people
+GET /reports/fixes: people
+GET /reports/evidence: people
+GET /teams: people
+GET /teams/{id}: people
+GET /settings: people
+GET /settings/teams: people
+GET /settings/host-facts: people
+GET /settings/notifications: people
+GET /settings/ticket-systems: people
+GET /settings/appearance: people
+GET /settings/access: people
+GET /settings/history: people
+GET /profile: people
+GET /profile/appearance: people
+GET /profile/password: people
+GET /about: people

@@ -1,0 +1,70 @@
+// Who finds what: Wazuh and other scanners, whose reports FlawForge reads by itself or takes as files.
+import type { Params } from './address'
+import type { AssetKind, Kinds, Summary } from './types'
+import { nameOf, num, plural } from './words'
+
+type Known = Pick<Summary, 'wazuh' | 'scanners'>
+export const wazuh = 'Wazuh'
+/** The scanners that this installation has, also Wazuh before its first read. */
+const all = ({ wazuh: read, scanners }: Known) => [...(read ? [wazuh] : []), ...scanners.filter((name) => name !== wazuh)]
+/** With one scanner only, who found something says nothing: no column, filter or text names it then. */
+export const hasSeveral = (data: Known) => all(data).length > 1
+export const onlyWazuh = (data: Known) => data.wazuh && !hasSeveral(data)
+/** The only scanner by its name, or else "a scanner". */
+export const aScanner = (data: Known) => (all(data).length === 1 ? (all(data)[0] ?? '') : 'a scanner')
+export const theScanners = (data: Known) => (all(data).length === 1 ? (all(data)[0] ?? '') : 'the scanners')
+/** Nothing is connected and nobody has handed in a report: there is nothing to show on any page. */
+export const isEmpty = (data: Known & Pick<Summary, 'hosts'>) => !data.wazuh && !data.hosts
+
+/** Two names, or the first one and how many more. The full list belongs in the title. */
+export const shortNames = (names: string[]) => (names.length > 2 ? `${names[0] ?? ''} +${names.length - 1}` : names.join(', '))
+/** "Wazuh", "Wazuh and Trivy", "Wazuh, Trivy and Grype" */
+export const listed = (names: string[]) => (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' : '') + (names.at(-1) ?? '')
+
+export const kindNames: Record<AssetKind, [one: string, many: string]> = { host: ['Host', 'Hosts'], image: ['Image', 'Images'], app: ['App', 'Apps'] }
+const kindOrder: AssetKind[] = ['host', 'image', 'app']
+export const kindsOf = (kinds: Kinds = {}) => kindOrder.filter((kind) => kinds[kind])
+/** "60 hosts and 3 images" */
+export const kindsText = (kinds: Kinds = {}) => listed(kindsOf(kinds).map((kind) => plural(kinds[kind] ?? 0, kind)))
+/** The same, also when there are none. */
+export const placesText = (kinds: Kinds = {}) => kindsText(kinds) || plural(0, 'host')
+const orderedOr = (names: string[]) => (names.length > 1 ? names.slice(0, -1).join(', ') + ' or ' : '') + (names.at(-1) ?? '')
+/** The kinds as words, "host" when there are none. */
+const wordsFor = (kinds?: Kinds): string[] => (kindsOf(kinds).length ? kindsOf(kinds) : ['host'])
+/** What something can be: "host", or "host or image" where there are both. More words come behind them. */
+export const oneOf = (kinds?: Kinds, ...more: string[]) => orderedOr([...wordsFor(kinds), ...more])
+export const aOneOf = (kinds?: Kinds, ...more: string[]) => (oneOf(kinds).startsWith('h') ? 'a ' : 'an ') + oneOf(kinds, ...more)
+/** The same for many: "hosts and images". */
+export const manyOf = (kinds?: Kinds) => listed(wordsFor(kinds).map((kind) => kind + 's'))
+/** The name of the page that lists them all. */
+export const listName = (kinds?: Kinds) => nameOf(manyOf(kinds))
+/** A number of them when only the sum is known: "1 host or image", "240 hosts and images". */
+export const countOf = (n: number, kinds?: Kinds, before = '') => `${num(n)} ${before}${n === 1 ? oneOf(kinds) : manyOf(kinds)}`
+/** The head of a column that counts them, or that names each of them. */
+export const headOf = (kinds?: Kinds) => nameOf(wordsFor(kinds).map((kind) => kind + 's').join(', '))
+export const headOfOne = (kinds?: Kinds) => nameOf(wordsFor(kinds).join(', '))
+/** "Install at least", or for what is built and not updated: "Build with at least". */
+export const updateHead = (kinds?: Kinds) => (wordsFor(kinds).includes('host') ? 'Install at least' : 'Build with at least')
+/** What a list can hold: the kind it is narrowed to, or all that there are. */
+export const kindsIn = ({ kinds }: Pick<Summary, 'kinds'>, { kind }: Params): Kinds => (kindsOf({ [kind ?? '']: 1 }).length ? { [kind ?? '']: 1 } : kinds)
+/** Only the ID is left of what is gone; that of an image or an app begins with the kind. */
+export const kindOfId = (id: string): AssetKind => (/^(image|app):/.exec(id)?.[1] as AssetKind | undefined) ?? 'host'
+export function countKinds(rows: { kind?: AssetKind }[]) {
+  const kinds: Kinds = {}
+  for (const { kind = 'host' } of rows) kinds[kind] = (kinds[kind] ?? 0) + 1
+  return kinds
+}
+
+// Some texts of the server end with advice for a script. The page has a button or a field for the same instead.
+const scriptAdvice = / ?(Add \?name= to the address to give it a name|Add \?name= to say which image it is, or \?complete=yes|Add \?name= to say what it is(, or \?complete=yes)?|Upload all of them, or add \?complete=yes if they are really gone)\.?/g
+export const withoutAdvice = (text: string) => text.replace(scriptAdvice, '').trim()
+export const asksForName = (text = '') => text.includes('?name=')
+/** Findings are missing in a way that looks like a filter; the person can say that they are really gone. */
+export const asksIfComplete = (text = '') => text.includes('?complete=yes') && !asksForName(text)
+
+/** When something that is gone counts as fixed. */
+export function whenFixed(data: Known, hours: number) {
+  if (!data.wazuh) return 'A fix counts with the next complete report that proves a fix.'
+  const wait = `once ${onlyWazuh(data) ? 'Wazuh' : 'it'} has not reported the finding for ${plural(hours, 'hour')} and its package is there in a fixed version`
+  return onlyWazuh(data) ? `A fix counts ${wait}.` : `A fix in Wazuh counts ${wait}, in other scanners with the next complete report that proves a fix.`
+}
