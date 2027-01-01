@@ -673,10 +673,6 @@ select:hover {
   border-color: var(--action);
   color: var(--panel);
 }
-.primary:hover:not(:disabled) {
-  background: var(--action-strong);
-  border-color: var(--action-strong);
-}
 input::placeholder,
 textarea::placeholder {
   color: var(--faint);
@@ -754,7 +750,6 @@ textarea {
   --panel: var(--pane);
   --fg: var(--ink);
   --s4-fg: var(--late);
-  --action-strong: var(--action);
   --din: var(--body);
   .sky,
   .radar,
