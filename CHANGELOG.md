@@ -7,6 +7,13 @@ All notable changes to FlawForge are documented in this file. Back up the Postgr
 ### Changed
 
 - Reading Wazuh 5 was tested with the official images of Wazuh 5.0.0: Linux hosts, and records of Windows hosts. The page Scanners and the documentation say so.
+- A decision for one host without an earlier decision, rule or approval is saved at the first press. Everything else shows the impact first, as before.
+- The CVE panel names the severity, and *Create rule* is no longer the highlighted button.
+- *Decisions* shows the whole scope on a laptop. The note needs a wide window, and a narrow one shows the end date instead of who saved it.
+- On narrow screens the filters above a list take less height.
+- The question before unsaved input is lost starts on *Cancel*.
+- The filter buttons in column headings are larger, and enlarged text no longer hides the names of hosts.
+- The sign-in page and the page for a wrong address have the colours of the app.
 
 ## 1.0.0 - first release
 
