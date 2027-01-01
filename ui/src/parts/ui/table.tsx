@@ -246,7 +246,7 @@ export const TableHead = ({ children }: ComponentProps<'thead'>) => (
 )
 /** Always in sight, pale while nothing is filtered. A phone has no room for it: the filters above a list are there. */
 export const FilterButton = ({ name, filtered, off, onClick }: { name: string; filtered: boolean; off?: string; onClick: (e: MouseEvent<HTMLButtonElement>) => void }) => (
-  <button type="button" data-column-filter disabled={!!off} aria-haspopup="dialog" aria-label={`Filter ${name}`} title={off ?? `Sort or filter by ${name}`} className={cn('shrink-0 rounded-xs p-0.5 max-sm:hidden print:hidden', off ? 'cursor-not-allowed opacity-25' : 'hover:bg-hover hover:text-action focus-visible:opacity-100', !off && (filtered ? 'text-action' : 'opacity-50 group-hover/th:opacity-80'))} onClick={onClick}>
+  <button type="button" data-column-filter disabled={!!off} aria-haspopup="dialog" aria-label={`Filter ${name}`} title={off ?? `Sort or filter by ${name}`} className={cn('-mx-1.25 -my-1 shrink-0 rounded-xs p-1.5 max-sm:hidden print:hidden', off ? 'cursor-not-allowed opacity-25' : 'hover:bg-hover hover:text-action focus-visible:opacity-100', !off && (filtered ? 'text-action' : 'opacity-50 group-hover/th:opacity-80'))} onClick={onClick}>
     <ListFilter aria-hidden="true" className="size-3" />
   </button>
 )
@@ -278,7 +278,7 @@ export function HeadCell({ numeric, tail, called, byList, ofList, className, chi
   // A heading over numbers ends where they end. When it has too little room, its sign leaves the cell on the left and the
   // word stays whole: in a row that runs from the right, what does not fit goes out on the left.
   const inner = control && words ? (
-    <span className={cn('group/sort inline-flex max-w-full items-center gap-0.5 align-middle', numeric && 'flex-row-reverse', numeric && !tail && 'flex max-w-none')}>
+    <span className={cn('group/sort inline-flex max-w-full items-center gap-1 align-middle', numeric && 'flex-row-reverse', numeric && !tail && 'flex max-w-none')}>
       {called || !control.whole ? children : <button type="button" data-column-sort className={cn('inline-flex items-center gap-0.5 hover:text-action', !(numeric && !tail) && 'min-w-0', side(numeric))} onClick={() => control.sort(at, numeric)}>
         {children}
         {order && <Arrow aria-hidden="true" className="size-3 shrink-0" />}

@@ -57,7 +57,7 @@ export function ListHead({ name, order, filtered, largestFirst = false, onSort, 
   const next = !order ? largestFirst : order.down === largestFirst ? !largestFirst : undefined
   return (
     <HeadCell numeric={numeric} tail={tail} className={className} aria-sort={order && (order.down ? 'descending' : 'ascending')}>
-      <span className={cn('inline-flex max-w-full items-center gap-0.5 align-middle', numeric && 'flex-row-reverse', numeric && !tail && 'flex max-w-none')}>
+      <span className={cn('inline-flex max-w-full items-center gap-1 align-middle', numeric && 'flex-row-reverse', numeric && !tail && 'flex max-w-none')}>
         <button type="button" data-column-sort className={cn('inline-flex items-center gap-0.5 hover:text-action', numeric ? 'text-right' : 'text-left', !(numeric && !tail) && 'min-w-0')} onClick={() => onSort(next)}>
           {name}
           {order && <Arrow aria-hidden="true" className="size-3 shrink-0" />}
