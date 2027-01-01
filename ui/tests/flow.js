@@ -70,11 +70,9 @@ await withDemo(4388, false, async (origin) => {
         await p.locator(`#drawer [data-review="${ids[i]}"]`).focus()
         await p.keyboard.press('Enter')
         await p.locator('#modal [name=reason]').focus()
-        // Note, Cancel, Preview
+        // Note, Cancel, Save
         await p.keyboard.press('Tab')
         await p.keyboard.press('Tab')
-        await p.keyboard.press('Enter')
-        await p.locator('#impact').waitFor()
         await p.keyboard.press('Enter')
         await p.locator(`#drawer [data-review="${ids[i]}"]`).waitFor({ state: 'detached' })
         await p.waitForTimeout(100)
@@ -123,7 +121,8 @@ await withDemo(4388, false, async (origin) => {
     async 'the button keeps the keyboard while the server works on the preview'() {
       await open('/vulnerabilities?state=needs-review&kev=yes')
       await p.locator('#results tr[data-cve] a[data-row]').first().click()
-      await p.locator('#drawer [data-review]').first().click()
+      await p.locator('#drawer [data-pick-page]').check()
+      await p.locator('#drawer [data-action=bulk]').click()
       let asked = 0
       await p.route('**/api/v1/decisions/preview', async (r) => {
         asked++
@@ -171,8 +170,8 @@ await withDemo(4388, false, async (origin) => {
     await colleague.locator('#drawer [data-pick-page]').check()
     await colleague.locator('#drawer [data-action=bulk]').click()
     await colleague.locator('#modal button[type=submit]').click()
-    await colleague.locator('#impact').waitFor()
-    await colleague.locator('#modal button[type=submit]').click()
+    await colleague.locator('#impact, #toast:not([hidden])').first().waitFor()
+    if (await colleague.locator('#impact').count()) await colleague.locator('#modal button[type=submit]').click()
     await colleague.locator('#toast:not([hidden])').waitFor()
   }
   const summary = () => fetch(origin + '/api/v1/summary').then((r) => r.json())
@@ -300,7 +299,8 @@ await withDemo(4388, false, async (origin) => {
     async 'the end of a session can be read and clicked in a form, and signing in elsewhere goes on with it'() {
       await open('/vulnerabilities?state=needs-review')
       await p.locator('#results tr[data-cve] a[data-row]').first().click()
-      await p.locator('#drawer [data-review]').first().click()
+      await p.locator('#drawer [data-pick-page]').check()
+      await p.locator('#drawer [data-action=bulk]').click()
       await p.locator('#modal [name=reason]').fill('typed at the end')
       await p.route('**/api/**', (r) => r.fulfill({ status: 401, json: { detail: 'Sign in again' } }))
       await p.locator('#modal button[type=submit]').click()
@@ -319,8 +319,6 @@ await withDemo(4388, false, async (origin) => {
       await p.locator('#results tr[data-cve] a[data-row]').first().click()
       const cve = await p.locator('#drawer h2').innerText()
       await p.locator('#drawer [data-review]').first().click()
-      await p.locator('#modal button[type=submit]').click()
-      await p.locator('#impact').waitFor()
       await p.locator('#modal button[type=submit]').click()
       await p.locator('#toast', { hasText: `Decision on ${cve} saved` }).waitFor()
       await p.locator('#drawer [data-review]').first().click()
@@ -575,7 +573,9 @@ await withDemo(4388, false, async (origin) => {
       await p.locator('#modal [name=reason]').fill('a reason')
       await p.keyboard.press('Escape')
       const question = p.getByRole('dialog', { name: 'Close this form?' })
-      await question.getByRole('button', { name: 'Cancel' }).click()
+      await question.waitFor()
+      await p.keyboard.press('Enter')
+      await question.waitFor({ state: 'detached' })
       assert.equal(await p.locator('#modal [name=reason]').inputValue(), 'a reason')
       await p.keyboard.press('Escape')
       await question.getByRole('button', { name: 'Close without saving' }).click()
