@@ -29,15 +29,15 @@ export function DecisionTable({ rows, page }: { rows: DecisionRow[]; page: PageN
     <Part value={use(Part) === 'page' ? 'page' : 'choice'}><Table>
       <TableHead>
         <SortCell column="cve" name="Vulnerability" className="sm:w-40 desk:w-43 wide:w-44" />
-        <SortCell column="scope" name="Scope" className="max-desk:hidden mid:w-41 wide:w-auto" />
+        <SortCell column="scope" name="Scope" className={cn('max-desk:hidden', empty && 'mid:w-41 wide:w-auto')} />
         <SortCell column="state" name="Decision" className="w-36 max-sm:hidden desk:w-41 wide:w-65" />
-        <SortCell column="note" name={empty ? 'Why it covers nothing' : 'Note'} className="max-mid:hidden" />
+        <SortCell column="note" name={empty ? 'Why it covers nothing' : 'Note'} className={empty ? 'max-mid:hidden' : 'max-wide:hidden'} />
         <SortCell column="owner" name="Owner" className={cn('w-34 full:w-48', ending ? 'max-full:hidden' : 'max-desk:hidden')} />
-        <SortCell column="saved" name="Saved by" className={cn('w-26 max-sm:hidden full:w-58', ending || empty ? 'desk:w-43 mid:w-50 wide:w-46' : 'desk:w-34 mid:w-46')} />
+        <SortCell column="saved" name="Saved by" className={cn('w-26 full:w-58', ending ? 'max-sm:hidden' : 'max-desk:hidden', ending || empty ? 'desk:w-43 mid:w-50 wide:w-46' : 'desk:w-34 mid:w-46')} />
         {/* Without a finding there are no hosts and no deadline, and the reason needs the room. */}
         {!empty && <SortCell column="hosts" name={headOf(data.kinds)} numeric className="w-17 max-sm:hidden wide:w-27 wide:whitespace-normal" />}
         {!empty && <SortCell column="due" name="Due" numeric tail className={cn(dueHead, ending && 'max-desk:hidden')} />}
-        <SortCell column="expires" name="Expires (UTC)" className={cn('w-29 wide:w-35', ending ? 'max-sm:hidden' : 'max-desk:hidden')} />
+        <SortCell column="expires" name="Expires (UTC)" className="w-29 max-sm:hidden wide:w-35" />
         <HeadCell className={ending ? 'w-46' : 'w-40'}>
           <span className="sr-only">Actions</span>
         </HeadCell>
@@ -113,17 +113,17 @@ function DecisionLine({ decision: e, ending, empty, children }: { decision: Deci
       {why ? (
         <Cell data-slot="empty" data-cut className="max-mid:hidden" title={[why, e.reason && 'Note: ' + e.reason].filter(Boolean).join('. ')}>{why}</Cell>
       ) : (
-        <Cell data-cut className="text-muted max-mid:hidden" title={e.reason}>{e.reason}</Cell>
+        <Cell data-cut className={cn('text-muted', empty ? 'max-mid:hidden' : 'max-wide:hidden')} title={e.reason}>{e.reason}</Cell>
       )}
       <Cell data-cut className={ending ? 'max-full:hidden' : 'max-desk:hidden'} title={e.owner}>{e.owner}</Cell>
-      <Cell data-cut data-slot="saved-by" className="max-sm:hidden" title={who + (e.owner ? `. Owner: ${e.owner}` : '')}>
+      <Cell data-cut data-slot="saved-by" className={ending ? 'max-sm:hidden' : 'max-desk:hidden'} title={who + (e.owner ? `. Owner: ${e.owner}` : '')}>
         {personOf(e)}
         <small className={cn('ml-2 text-xs text-muted full:hidden', !ending && !empty && !history && 'max-mid:hidden')}>{history ? momentWithYear(e.at) : day}</small>
         <small className="ml-2 text-xs text-muted max-full:hidden">{momentWithYear(e.at)}</small>
       </Cell>
       {!empty && <Cell numeric className="max-sm:hidden">{covered}</Cell>}
       {!empty && <DueCell due={e.due} overdue={e.overdue} className={cn(ending && 'max-desk:hidden')} />}
-      <Cell className={cn(ending ? 'max-sm:hidden' : 'max-desk:hidden', e.expires ? 'font-figures' : 'text-muted')}>{e.expires ? shortDate(e.expires) : own ? 'No end date' : '–'}</Cell>
+      <Cell className={cn('max-sm:hidden', e.expires ? 'font-figures' : 'text-muted')}>{e.expires ? shortDate(e.expires) : own ? 'No end date' : '–'}</Cell>
       <Cell>
         <span className="flex justify-end gap-3">{children}</span>
       </Cell>

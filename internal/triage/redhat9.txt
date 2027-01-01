@@ -1,5 +1,5 @@
 # The version of the package kernel-core that repairs a CVE in Red Hat Enterprise Linux 9, CVEs of 2024 and later.
-# Source: Red Hat CSAF VEX, https://security.access.redhat.com/data/csaf/v2/vex/, csaf_vex_2026-12-20.tar.zst and its changes until 2026-12-24.
+# Source: Red Hat CSAF VEX, https://security.access.redhat.com/data/csaf/v2/vex/, csaf_vex_2026-12-27.tar.zst and its changes until 2027-01-01.
 # (c) Red Hat, Inc., licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: only the versions of this
 # package are here, those of the main line. Made with redhat9.mjs.
 # Columns: CVE, the version, and when the repair came in several minor releases, the lowest one.

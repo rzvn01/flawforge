@@ -383,7 +383,7 @@ What can stop a pod at the start: unknown or wrongly typed Helm values are refus
 
 ## Decisions
 
-Open a CVE to see all hosts, or click a severity count for the filtered list. **Review** applies to the checked hosts only. **Decide for a group or all** selects the current membership of a group, operating system or all hosts at one severity. **Create rule** explicitly covers future matches. Check the preview before saving. Group and rule scope can exceed the current table filter.
+Open a CVE to see all hosts, or click a severity count for the filtered list. **Review** applies to the checked hosts only. **Decide for a group or all** selects the current membership of a group, operating system or all hosts at one severity. **Create rule** explicitly covers future matches. Check the preview before saving. One host that nobody has decided on is saved at once. Group and rule scope can exceed the current table filter.
 
 Host and selected-host decisions take precedence over those for any version of an image, then group, OS and global decisions, in that order. At equal scope a fixed assessment wins over a rule, then the latest record wins. When the latest one is revoked or runs out, the one before counts again. While decisions need approval, this is not so for one that closes findings: they come back to review, and another person has to agree again, to a new decision or to an edit of the old one. An undo within ten minutes by the same person, with nothing else done to the CVE in between, is as if the newer decision had never been there. The rule goes by the setting of today, so switching approval on can bring findings back to review, and switching it off can close them again. A fixed cohort still requires current group membership. A decision covers findings up to its severity; a higher rating returns the host to review. A risk that was accepted without knowing that the CVE is exploited returns to review too, once: the CVE came onto the list later, or the list was not loaded then. Each decision notes whether it was known; for decisions of earlier versions the day counts on which the CVE came onto the list, and on the same day it returns. Decisions as not affected or false positive stay, and one daily message names them. A finding without a severity can turn out to be of any: only a decision for all severities, up to critical, or for such findings alone covers it. Several people can decide at the same time. A preview, or what someone sees on the page, is void only when a finding that the decision is about was rated anew, or when something about these findings was decided, asked for, approved or revoked since, by a rule too. Expiry is at midnight UTC. Revoking or expiring a decision can expose an earlier matching rule. Decision history does not provide tamper-proof storage.
 
@@ -595,7 +595,7 @@ Each day keeps the figures it ended with, after every round and every report, al
     "flawforge": {
       "command": "docker",
       "args": ["run", "-i", "--rm", "-e", "FLAWFORGE_URL", "-e", "FLAWFORGE_TOKEN",
-               "ghcr.io/rzvn01/flawforge/server:1.0.0-beta.1", "/usr/local/bin/flawforge", "assistant"],
+               "ghcr.io/rzvn01/flawforge/server:1.0.0-beta.2", "/usr/local/bin/flawforge", "assistant"],
       "env": {
         "FLAWFORGE_URL": "https://flawforge.example.org",
         "FLAWFORGE_TOKEN": "<the token>"

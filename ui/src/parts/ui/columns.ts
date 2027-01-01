@@ -42,8 +42,8 @@ const signs = (th: Element) => {
   if (marginOf(th)) return 0 // this heading ends at a margin and cannot push its signs out on the left
   const filter = th.querySelector('[data-column-filter]')
   const alone = [...th.querySelectorAll('svg')].filter((x) => !filter?.contains(x))
-  // The button of the filter has an edge around its sign, and a gap before it.
-  return [...alone, ...(filter ? [filter] : [])].reduce((sum, x) => sum + x.getBoundingClientRect().width, 0) + (filter?.getBoundingClientRect().width ? 2 : 0)
+  // The edge of the filter button lies in the gap before it and in the space beside the heading.
+  return [...alone, ...(filter ? [filter] : [])].reduce((sum, x) => sum + x.getBoundingClientRect().width, 0) + (filter?.getBoundingClientRect().width ? -6 : 0)
 }
 /** The boxes of what a cell shows: its letters and the boxes around them, like the frame of a mark. What only a screen reader
  * says has letters too, but nobody sees them, so they take no room.

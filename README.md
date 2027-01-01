@@ -44,7 +44,7 @@ PostgreSQL and HTTPS are included in the Docker Compose file.
 ```sh
 git clone https://github.com/rzvn01/flawforge.git && cd flawforge
 cat > .env <<EOF
-FLAWFORGE_IMAGE=ghcr.io/rzvn01/flawforge/server:1.0.0-beta.1
+FLAWFORGE_IMAGE=ghcr.io/rzvn01/flawforge/server:1.0.0-beta.2
 POSTGRES_PASSWORD=$(openssl rand -hex 16)
 ADMIN_PASSWORD=$(openssl rand -hex 12)
 CONNECTIONS_KEY=$(openssl rand -base64 32)

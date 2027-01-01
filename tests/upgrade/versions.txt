@@ -1,2 +1,3 @@
 # The versions of which somebody can have the data, the oldest first: the commit of each release.
 4c0232a07002d7fa526a4f97df0a5f4627f9a097 # 1.0.0-beta.1
+9c15f1711a3eb99ac2535242775d39e5c60465b3 # 1.0.0-beta.2

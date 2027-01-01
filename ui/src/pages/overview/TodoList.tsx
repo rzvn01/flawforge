@@ -58,7 +58,7 @@ export function TodoList() {
     <section data-slot="todo" className="min-w-0 overflow-hidden rounded-control border">
       <h2 className="bg-raised px-(--edge) py-2.5 text-base leading-6 font-semibold">Needs attention</h2>
       {lines.map(({ href, text, n, late }) => (
-        <a key={text} data-slot="todo-line" href={href} className="group/line flex h-(--row) items-center gap-3 border-t px-(--edge) hover:bg-hover">
+        <a key={text} data-slot="todo-line" href={href} className="group/line flex min-h-(--row) items-center gap-3 border-t px-(--edge) hover:bg-hover">
           <b className={cn('min-w-9 shrink-0 text-right font-semibold', late && 'text-late')}>{n ? num(n) : <TriangleAlert className="ml-auto size-4 text-warn" />}</b>
           <span className="min-w-0 flex-1 truncate" title={text}>{text}</span>
           <ChevronRight className="size-4 shrink-0 text-faint group-hover/line:text-ink" />

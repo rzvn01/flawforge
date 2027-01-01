@@ -66,7 +66,7 @@ const leave = (link?: string) => step.place && rememberSpot(step.place, link)
 export const unsaved = createStore<{ page: PageName; title: string } | null>(null)
 /** A small form on a page has text in it that was not sent. It is empty again after sending and when it goes away. */
 export const unsent = createStore<{ page: PageName; title: string } | null>(null)
-const mayLose = async (title: string, text: string, ok: string) => !!(await ask({ title, text, ok }))
+const mayLose = async (title: string, text: string, ok: string) => !!(await ask({ title, text, ok, loses: true }))
 /** Asks before a comment or a ticket note in the open CVE is lost. */
 export const mayLeaveCve = async () => !halfWritten() || (await mayLose('Leave this CVE?', 'What you typed is not saved.', 'Leave without saving'))
 
