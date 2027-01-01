@@ -76,7 +76,7 @@ export function HostTable({ cve, list, installed }: Props) {
             <Checkbox data-pick-page aria-label="Select all on this page" disabled={!!off || !ids.length} title={off ?? 'Select or clear this page'} checked={ids.length > 0 && ids.every((id) => chosen.has(id))} onChange={(e) => list.tick(ids, e.target.checked)} />
           </HeadCell>
           <ListHead {...head('name')} name={headOfOne(countKinds(list.listed))} />
-          <ListHead {...head('severity')} name="Severity" className="w-19 wide:w-33" />
+          <ListHead {...head('severity')} name="Severity" className="w-23 max-sm:w-19 wide:w-33" />
           <ListHead {...head('installed')} name="Installed" className="w-36 max-sm:hidden wide:w-44" />
           {several ? <ListHead {...head('scanner')} name="Scanner" className="w-34 max-full:hidden" /> : <ListHead {...head('seen')} name="First seen" numeric className="w-30 max-full:hidden" />}
           <ListHead {...head('due')} name="Due" numeric tail="short" className={dueHeadShort} />
@@ -92,7 +92,7 @@ export function HostTable({ cve, list, installed }: Props) {
               </Cell>
               <Cell data-slot="host" title={[h.name, h.group, h.os].join(', ')}>
                 {/* The group gives way before the name does: without room it wraps out of sight. */}
-                <span className="flex h-5 flex-wrap items-baseline overflow-hidden">
+                <span className="flex h-lh flex-wrap items-baseline overflow-hidden">
                   <KindTag kind={h.kind} />
                   <strong className={cn('min-w-0 font-figures font-semibold', h.kind !== 'host' ? 'max-w-[calc(100%-54px)]' : 'max-w-full')}>
                     <a href={linkTo('Host', { id: h.id })} className="hover:text-action hover:underline"><HostName name={h.name} title={[h.name, h.group, h.os].join(', ')} /></a>
