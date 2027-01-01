@@ -1,6 +1,6 @@
 # FlawForge
 
-Open-source vulnerability management for Wazuh, Trivy, Greenbone and other scanners.
+Open-source vulnerability management for the scanners you already have.
 
 PostgreSQL is not included. You need a database and a Secret with its address and the passwords. See the [installation guide](https://flawforge.org/docs/kubernetes) for all steps.
 
@@ -25,7 +25,7 @@ ingress:
   tlsSecret: flawforge-tls
 ```
 
-Without Wazuh, add `wazuh: {enabled: false}`. All values are documented in `values.yaml`; unknown values are rejected.
+Without the Wazuh connector, add `wazuh: {enabled: false}`. All values are documented in `values.yaml`; unknown values are rejected.
 
 - `replicaCount` is 2 for high availability. Set it to 1 on a single-node cluster.
 - `networkPolicy.enabled` is off by default. To enable it, set your ingress controller in `networkPolicy.appFrom`.

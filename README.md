@@ -1,6 +1,6 @@
 # FlawForge
 
-Open-source vulnerability management for Wazuh, Trivy, Greenbone and other scanners. FlawForge combines their findings in one place, shows which updates to install first, and tracks each finding until it is fixed.
+Open-source vulnerability management for the scanners you already have. FlawForge has connectors for 18 of them, from Trivy and Greenbone to Nessus, Defender and Wazuh. It combines their findings in one place, shows which updates to install first, and tracks each finding until it is fixed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/updates-dark.webp">
@@ -14,7 +14,7 @@ Open-source vulnerability management for Wazuh, Trivy, Greenbone and other scann
 
 ## Features
 
-- **One list for all scanners,** with duplicates removed. Filter by severity, status, scanner, team, due date and known exploited vulnerabilities.
+- **One list for all scanners,** with duplicates removed. Use one connector or many. Filter by severity, status, scanner, team, due date and known exploited vulnerabilities.
 - **Prioritized updates:** what to update, on which hosts, and how many findings each update removes. End-of-life systems, findings without a fix and maintenance windows are listed separately.
 - **Triage:** accept a risk, mark a false positive or plan a fix, for one host, a group or all hosts. Decisions have an owner, a reason and an expiry date, and can require a second approver.
 - **Remediation deadlines** by severity, shorter for known exploited vulnerabilities (CISA KEV or the EU list), with EPSS scores.
@@ -69,24 +69,26 @@ go run ./cmd/flawforge
 
 Then open http://127.0.0.1:4317. The demo uses sample data and needs no sign-in.
 
-## Supported scanners
+## Connectors
+
+Each scanner is a connector of its own, and none of them is required.
 
 | Scanner | Connection | File import |
 | --- | --- | --- |
-| Wazuh 4.8 or later | yes | |
-| Wazuh 5 | yes, tested with Linux hosts and with records of Windows hosts | |
-| Trivy | Trivy Operator, Harbor | JSON |
-| Greenbone (OpenVAS) | yes, over GMP | XML |
-| Dependency-Track | yes | |
-| Nessus, Tenable Vulnerability Management | yes¹ | `.nessus` |
-| Microsoft Defender Vulnerability Management | yes¹ | |
-| Rapid7 InsightVM | yes¹ | |
-| Qualys VMDR | yes¹ | |
-| GitHub Dependabot | yes¹ | |
 | AWS Inspector (EC2, ECR) | yes¹ | |
-| Fleet | yes¹ | |
 | CrowdStrike Falcon Spotlight | yes¹ | |
-| Grype, Vuls, OSV-Scanner 2 | | JSON |
+| Dependency-Track | yes | |
+| Fleet | yes¹ | |
+| GitHub Dependabot | yes¹ | |
+| Greenbone (OpenVAS) | yes, over GMP | XML |
+| Grype, OSV-Scanner 2, Vuls | | JSON |
+| Harbor | yes | |
+| Microsoft Defender Vulnerability Management | yes¹ | |
+| Nessus, Tenable Vulnerability Management | yes¹ | `.nessus` |
+| Qualys VMDR | yes¹ | |
+| Rapid7 InsightVM | yes¹ | |
+| Trivy | Trivy Operator, Harbor | JSON |
+| Wazuh 4.8 or later, Wazuh 5 | yes, version 5 tested with Linux hosts and with records of Windows hosts | |
 | Others | | CycloneDX, SARIF 2.1.0 |
 
 ¹ Tested against a simulated server only. Feedback from real installations is welcome.
@@ -129,4 +131,4 @@ Please report security vulnerabilities as described in the [security policy](SEC
 
 [Apache License 2.0](LICENSE). Licenses of the included libraries and fonts are in [web/licenses](web/licenses) and [web/public/licenses.txt](web/public/licenses.txt). The kernel list in `internal/triage/redhat9.txt` is based on security data of Red Hat, Inc., licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-FlawForge is an independent project and is not affiliated with Wazuh, Inc. or any other scanner vendor.
+FlawForge is an independent project and is not affiliated with any scanner vendor.

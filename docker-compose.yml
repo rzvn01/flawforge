@@ -1,5 +1,5 @@
-# The app, PostgreSQL, and Caddy for HTTPS. It reads an existing Wazuh 4.8+ installation, takes reports of other
-# scanners, or both. Without Wazuh, leave INDEXER_URL, INDEXER_USERNAME, INDEXER_PASSWORD and WAZUH_ROOT_CA out.
+# The app, PostgreSQL, and Caddy for HTTPS. Scanners are connected on the page Scanners once it runs. Only the Wazuh
+# connector is set here, with INDEXER_URL, INDEXER_USERNAME, INDEXER_PASSWORD and WAZUH_ROOT_CA.
 # Set the required variables in a .env file next to this file (see https://flawforge.org/docs/docker), then:
 #   docker compose up -d
 name: flawforge
