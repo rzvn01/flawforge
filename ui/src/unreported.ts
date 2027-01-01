@@ -1,5 +1,5 @@
 // What nobody reports any more, although nothing proves that it was fixed.
-import { tr } from '@/lang'
+import { tr, capital } from '@/lang'
 import type { Params } from './address'
 import { whyText } from './changes'
 import type { HostDetail, Summary } from './types'
@@ -14,8 +14,7 @@ export const signedOut = 'only-while-signed-in'
 /** The reasons that a list can be narrowed to, in a few words. */
 const whyNames: Partial<Record<string, string>> = { [tooMuch]: tr('Gone all at once'), [signedOut]: tr('Program not in the list') }
 export const whyTitle = (why?: string) => whyNames[why ?? ''] ?? tr('No longer reported')
-export const whyName = (why: string) => whyNames[why] ?? (upperFirst(whyText(why)) || whyTitle())
-const upperFirst = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1)
+export const whyName = (why: string) => whyNames[why] ?? (capital(whyText(why)) || whyTitle())
 
 /** The same words as on the page Scanners. */
 export const noListsText = (admin: boolean, why?: string) =>

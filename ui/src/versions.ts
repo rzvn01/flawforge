@@ -14,7 +14,7 @@ export const isRepeated = ({ image }: Pick<Host, 'image'>) => !!image && (image.
 export const versionMark = ({ image }: Pick<Host, 'image'>) => (image?.older ? tr('older version') : image && !image.newest ? (image.runs ? tr('older version, still runs') : tr('older version, with findings not confirmed as fixed')) : image?.as ? tr('same build as another tag') : '')
 
 export function stateOfVersion({ newest, runs, same, unproven }: Pick<ImageVersion, 'newest' | 'runs' | 'same' | 'unproven'>) {
-  const states = [newest ? tr('Newest') : tr('Older'), runs && 'runs', same && tr('same build'), unproven && tr('{unproven} not confirmed as fixed', { unproven: num(unproven) })]
+  const states = [newest ? tr('Newest') : tr('Older'), runs && tr('runs'), same && tr('same build'), unproven && tr('{unproven} not confirmed as fixed', { unproven: num(unproven) })]
   return states.filter(Boolean).join(', ')
 }
 

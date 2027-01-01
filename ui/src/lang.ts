@@ -49,3 +49,9 @@ export const inside = (name: string) => (code === 'de' || /^\p{Lu}{2}/u.test(nam
 /** The best language for somebody who has not chosen one: the first of the browser that there is. */
 export const ofBrowser = (wanted: readonly string[], there: readonly string[]) =>
   wanted.map((w) => there.find((l) => l.toLowerCase() === w.toLowerCase()) ?? there.find((l) => l.split('-')[0] === w.split('-')[0]?.toLowerCase())).find(Boolean) ?? 'en'
+
+/** Between two sentences. Japanese and Chinese have their own full stop, without a space. */
+export const stop = () => (/^(ja|zh)/.test(code) ? '。' : '. ')
+
+/** With a large first letter. Turkish has one of its own for i. */
+export const capital = (text: string) => text.slice(0, 1).toLocaleUpperCase(locale()) + text.slice(1)

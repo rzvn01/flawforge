@@ -39,7 +39,7 @@ export function ManyDialog({ choice: start = {}, again, reason: before = '' }: P
     mutationFn: api.saveSet,
     onSuccess: (set) => {
       closeDialog()
-      return refreshAndTell(plural(set.count, 'finding') + (set.state === 'waiting' ? ' ' + tr('sent for approval') : ' accepted'), undoSetAction(set.id))
+      return refreshAndTell(set.state === 'waiting' ? many(set.count, '{n} finding sent for approval', '{n} findings sent for approval') : many(set.count, '{n} finding accepted', '{n} findings accepted'), undoSetAction(set.id))
     },
     // The error stays and says what changed; the list below it is the new one.
     onError: (e) => {

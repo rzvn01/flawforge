@@ -1,4 +1,4 @@
-import { many, tr } from '@/lang'
+import { many, stop, tr } from '@/lang'
 import { rich } from '@/rich'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useLayoutEffect, useState, type SyntheticEvent } from 'react'
@@ -109,7 +109,7 @@ export function Tokens() {
                     {kindName(t)}
                     {t.kind === 'calendar' && <small className="block text-xs text-muted">{teamName(t.team)}</small>}
                   </Cell>
-                  <Cell data-cut className="max-desk:hidden" title={[t.by, lastSignIn(t)].filter(Boolean).join('. ')}>
+                  <Cell data-cut className="max-desk:hidden" title={[t.by, lastSignIn(t)].filter(Boolean).join(stop())}>
                     {t.by}
                     {t.makerSignIn && <small className="block truncate text-xs text-muted">{lastSignIn(t)}</small>}
                   </Cell>

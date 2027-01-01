@@ -520,7 +520,8 @@
  "Closed: {data} reported it by mistake.": "Închisă: {data} a raportat-o din greșeală.",
  "Collapse menu": "Restrânge meniul",
  "Colour of the look": "Culoarea stilului",
- "Column{x1}: {x2}": "Coloana{x1}: {x2}",
+ "Column: {names}": "Coloana: {names}",
+ "Columns: {names}": "Coloanele: {names}",
  "Comfortable": "Confortabil",
  "Commands": "Comenzi",
  "Comment of {c} deleted by {deleted} on {at}": "Comentariul scris de {c} a fost șters de {deleted} la {at}",
@@ -1037,6 +1038,7 @@
  "Join with another {one}": "Unește cu altul ({one})",
  "Joined": "Unite",
  "Joined with": "Unit cu",
+ "Joined#hosts": "Alăturate",
  "Joined, but {x1}": "Unit, dar {x1}",
  "KB{kb} or a later cumulative update": "KB{kb} sau o actualizare cumulativă ulterioară",
  "KEV CVEs": "CVE-uri KEV",
@@ -2571,7 +2573,7 @@
  "decisions end within 14 days": "decizii se încheie în 14 zile",
  "e-mail to the recipients below": "e-mail către destinatarii de mai jos",
  "end of life": "sfârșitul suportului",
- "ended on": "încheiat la",
+ "ended on {day}": "încheiat la {day}",
  "ending within 14 days": "se încheie în 14 zile",
  "entered by an administrator under Settings, Host facts": "introdus de un administrator la Setări, Informații despre host",
  "entered under <link>Settings, Host facts</link>": "introdus la <link>Setări, Informații despre host</link>",
@@ -2756,12 +2758,12 @@
  "requests for an exception wait": "solicitări de excepție așteaptă",
  "requests wait for an answer": "solicitări așteaptă un răspuns",
  "running kernel not known": "kernelul care rulează nu este cunoscut",
+ "runs": "rulează",
  "same build": "același build",
  "same build as another tag": "același build ca alt tag",
  "saved by {person}, {at}": "salvată de {person}, {at}",
  "sees only the hosts of the teams below": "vede doar hosturile echipelor de mai jos",
  "sees only the hosts of the teams below, and can save decisions on them": "vede doar hosturile echipelor de mai jos și poate salva decizii pentru ele",
- "sent for approval": "trimisă spre aprobare",
  "set a custom rating": "stabili o evaluare proprie",
  "set the default for everyone": "stabili aranjarea implicită pentru toți",
  "several complete scans over a long time did not find it again": "mai multe scanări complete, pe o perioadă lungă, nu au mai găsit-o",
@@ -2945,6 +2947,9 @@
  "{gone} no longer in the inventory": "{gone} nu mai sunt în inventar",
  "{gone} of {x2}": "{gone} din {x2}",
  "{holds} of {inScope}": "{holds} din {inScope}",
+ "{hosts} (ticked)": "{hosts} (cu bifă)",
+ "{hosts} rated {level}": "{hosts} ({level})",
+ "{hosts} selected": "Selecție: {hosts}",
  "{hosts}{x2}: {x3}. {n} report no vulnerability data{x4}{clean}.{others}{unknown}": {
   "one": "{hosts}{x2}: {x3}. {n} nu raportează date despre vulnerabilități{x4}{clean}.{others}{unknown}",
   "few": "{hosts}{x2}: {x3}. {n} nu raportează date despre vulnerabilități{x4}{clean}.{others}{unknown}",
@@ -3076,11 +3081,6 @@
   "few": "{n} zile sau limita severității, dacă este mai scurtă",
   "other": "{n} de zile sau limita severității, dacă este mai scurtă"
  },
- "{n} decisions": {
-  "one": "{n} decizie",
-  "few": "{n} decizii",
-  "other": "{n} de decizii"
- },
  "{n} decisions approved": {
   "one": "{n} decizie aprobată",
   "few": "{n} decizii aprobate",
@@ -3095,6 +3095,16 @@
   "one": "{n} decizie a echipelor dumneavoastră cu constatări cu termen depășit",
   "few": "{n} decizii ale echipelor dumneavoastră cu constatări cu termen depășit",
   "other": "{n} de decizii ale echipelor dumneavoastră cu constatări cu termen depășit"
+ },
+ "{n} decisions saved": {
+  "one": "{n} decizie salvată",
+  "few": "{n} decizii salvate",
+  "other": "{n} de decizii salvate"
+ },
+ "{n} decisions sent for approval": {
+  "one": "{n} decizie trimisă spre aprobare",
+  "few": "{n} decizii trimise spre aprobare",
+  "other": "{n} de decizii trimise spre aprobare"
  },
  "{n} decisions will be saved {x1}.": {
   "one": "Se va salva {n} decizie, {x1}.",
@@ -3121,6 +3131,11 @@
   "one": "{n} constatare (un CVE pe {kinds}) la {kinds2}{x3}",
   "few": "{n} constatări (un CVE pe {kinds}) la {kinds2}{x3}",
   "other": "{n} de constatări (un CVE pe {kinds}) la {kinds2}{x3}"
+ },
+ "{n} findings accepted": {
+  "one": "{n} constatare acceptată",
+  "few": "{n} constatări acceptate",
+  "other": "{n} de constatări acceptate"
  },
  "{n} findings are no longer reported.": {
   "one": "{n} constatare nu mai este raportată.",
@@ -3157,6 +3172,11 @@
   "few": "{n} constatări pe {hosts} nu au corecție:",
   "other": "{n} de constatări pe {hosts} nu au corecție:"
  },
+ "{n} findings sent for approval": {
+  "one": "{n} constatare trimisă spre aprobare",
+  "few": "{n} constatări trimise spre aprobare",
+  "other": "{n} de constatări trimise spre aprobare"
+ },
  "{n} findings that only a scan with sign-in has seen stay.": {
   "one": "{n} constatare văzută doar de o scanare cu autentificare rămâne.",
   "few": "{n} constatări văzute doar de o scanare cu autentificare rămân.",
@@ -3182,6 +3202,16 @@
   "few": "{n} hosturi",
   "other": "{n} de hosturi"
  },
+ "{n} hosts and apps": {
+  "one": "{n} host sau aplicație",
+  "few": "{n} hosturi și aplicații",
+  "other": "{n} de hosturi și aplicații"
+ },
+ "{n} hosts and images": {
+  "one": "{n} host sau imagine",
+  "few": "{n} hosturi și imagini",
+  "other": "{n} de hosturi și imagini"
+ },
  "{n} hosts assigned to {x1}": {
   "one": "{n} host atribuit echipei {x1}",
   "few": "{n} hosturi atribuite echipei {x1}",
@@ -3202,6 +3232,11 @@
   "few": "{n} hosturi scoase din echipă",
   "other": "{n} de hosturi scoase din echipă"
  },
+ "{n} hosts, images and apps": {
+  "one": "{n} host, imagine sau aplicație",
+  "few": "{n} hosturi, imagini și aplicații",
+  "other": "{n} de hosturi, imagini și aplicații"
+ },
  "{n} hours": {
   "one": "{n} oră",
   "few": "{n} ore",
@@ -3211,6 +3246,11 @@
   "one": "{n} imagine",
   "few": "{n} imagini",
   "other": "{n} de imagini"
+ },
+ "{n} images and apps": {
+  "one": "{n} imagine sau aplicație",
+  "few": "{n} imagini și aplicații",
+  "other": "{n} de imagini și aplicații"
  },
  "{n} images are no longer listed there.": {
   "one": "{n} imagine nu mai este listată acolo.",
@@ -3349,7 +3389,6 @@
   "few": "{n} rapoarte refuzate",
   "other": "{n} de rapoarte refuzate"
  },
- "{n} selected {kinds}": "{n} {kinds} selectate",
  "{n} stored reports cannot be read": {
   "one": "{n} raport stocat nu poate fi citit",
   "few": "{n} rapoarte stocate nu pot fi citite",
@@ -3365,7 +3404,6 @@
   "few": "{n} sisteme și programe fără suportul producătorului sau cu suport care se încheie în curând{x1}. Înlocuiți-le sau eliminați-le: vulnerabilitățile noi nu vor fi corectate. 0 constatări nu înseamnă sigur: scannerele nu raportează fiecare vulnerabilitate a versiunilor vechi.",
   "other": "{n} de sisteme și programe fără suportul producătorului sau cu suport care se încheie în curând{x1}. Înlocuiți-le sau eliminați-le: vulnerabilitățile noi nu vor fi corectate. 0 constatări nu înseamnă sigur: scannerele nu raportează fiecare vulnerabilitate a versiunilor vechi."
  },
- "{n} ticked {kinds}": "{n} {kinds} bifate",
  "{n} updates": {
   "one": "{n} actualizare",
   "few": "{n} actualizări",
@@ -3381,7 +3419,6 @@
   "few": "{n} cu rezultatele dinainte aici",
   "other": "{n} cu rezultatele dinainte aici"
  },
- "{n} {level} {kinds}": "{n} {kinds} ({level})",
  "{n}th": "{n}",
  "{ontime} in time": "{ontime} la timp",
  "{ontime} within the deadline, {reopened} reopened": "{ontime} în termen, {reopened} redeschise",

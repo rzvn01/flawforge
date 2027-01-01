@@ -1,4 +1,4 @@
-import { many, tr } from '@/lang'
+import { inside, many, tr } from '@/lang'
 import { rich } from '@/rich'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Plug, Trash2, Upload } from 'lucide-react'
@@ -254,7 +254,7 @@ function AssetTable({ rows, off }: { rows: Reported[]; /** Why this person canno
         {rows.map((a) => {
           const joined = joinedText(a)
           const quality = qualityOf(a)
-          const line = [a.perhaps && tr('perhaps the same as another host'), a.scanner, localDay(a.scanned), quality !== 'Complete' && quality.toLowerCase()].filter(Boolean).join(', ')
+          const line = [a.perhaps && tr('perhaps the same as another host'), a.scanner, localDay(a.scanned), quality !== tr('Complete') && inside(quality)].filter(Boolean).join(', ')
           return (
             <Row key={a.id} data-report={a.id} data-name={a.name} onClick={inRow(() => go('Host', { id: a.host }))}>
               <Cell className="font-semibold">

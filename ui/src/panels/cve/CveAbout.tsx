@@ -1,4 +1,4 @@
-import { many, tr } from '@/lang'
+import { many, stop, tr } from '@/lang'
 import { ExternalLink } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { PartNotForRole } from '@/pages/NotForRole'
@@ -51,7 +51,7 @@ function Description({ cve, info }: { cve: CveDetail; info: CveInfo }) {
   return (
     <div data-slot="cve-info" className="grid gap-1.5">
       {description && <p>{description}</p>}
-      <p className="text-[13px] text-muted">{facts.filter(Boolean).join('. ')}</p>
+      <p className="text-[13px] text-muted">{facts.filter(Boolean).join(stop())}</p>
       <p className="flex flex-wrap gap-x-4 gap-y-1">
         {links?.filter((link) => URL.canParse(link)).map((link) => (
           <a key={link} target="_blank" rel="noopener noreferrer" href={link} className="inline-flex items-center gap-1.5 text-[13px] text-action underline-offset-3 hover:underline">

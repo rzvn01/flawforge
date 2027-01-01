@@ -496,7 +496,8 @@
  "Closed: {data} reported it by mistake.": "Geschlossen: {data} hat es irrtümlich gemeldet.",
  "Collapse menu": "Menü einklappen",
  "Colour of the look": "Farbe des Aussehens",
- "Column{x1}: {x2}": "Spalte{x1}: {x2}",
+ "Column: {names}": "Spalte: {names}",
+ "Columns: {names}": "Spalten: {names}",
  "Comfortable": "Komfortabel",
  "Commands": "Befehle",
  "Comment of {c} deleted by {deleted} on {at}": "Kommentar von {c} gelöscht von {deleted} am {at}",
@@ -1005,6 +1006,7 @@
  "Join with another {one}": "Mit anderem verbinden: {one}",
  "Joined": "Verbunden",
  "Joined with": "Verbunden mit",
+ "Joined#hosts": "Hinzugekommen",
  "Joined, but {x1}": "Verbunden, aber {x1}",
  "KB{kb} or a later cumulative update": "KB{kb} oder ein späteres kumulatives Update",
  "KEV CVEs": "KEV-CVEs",
@@ -2504,7 +2506,7 @@
  "decisions end within 14 days": "Entscheidungen enden innerhalb von 14 Tagen",
  "e-mail to the recipients below": "E-Mail an die Empfänger unten",
  "end of life": "Supportende",
- "ended on": "beendet am",
+ "ended on {day}": "beendet am {day}",
  "ending within 14 days": "enden innerhalb von 14 Tagen",
  "entered by an administrator under Settings, Host facts": "von einem Administrator unter Einstellungen, Host-Angaben eingetragen",
  "entered under <link>Settings, Host facts</link>": "unter <link>Einstellungen, Host-Angaben</link> eingetragen",
@@ -2684,12 +2686,12 @@
  "requests for an exception wait": "Anfragen für eine Ausnahme warten",
  "requests wait for an answer": "Anfragen warten auf eine Antwort",
  "running kernel not known": "laufender Kernel nicht bekannt",
+ "runs": "läuft",
  "same build": "derselbe Build",
  "same build as another tag": "derselbe Build wie ein anderer Tag",
  "saved by {person}, {at}": "gespeichert von {person}, {at}",
  "sees only the hosts of the teams below": "sieht nur die Hosts der Teams unten",
  "sees only the hosts of the teams below, and can save decisions on them": "sieht nur die Hosts der Teams unten und kann dafür Entscheidungen speichern",
- "sent for approval": "zur Freigabe gesendet",
  "set a custom rating": "eine eigene Bewertung festzulegen",
  "set the default for everyone": "die Vorgabe für alle festzulegen",
  "several complete scans over a long time did not find it again": "mehrere vollständige Scans über lange Zeit haben es nicht wiedergefunden",
@@ -2864,6 +2866,9 @@
  "{gone} no longer in the inventory": "{gone} nicht mehr im Bestand",
  "{gone} of {x2}": "{gone} von {x2}",
  "{holds} of {inScope}": "{holds} von {inScope}",
+ "{hosts} (ticked)": "{hosts} (angekreuzt)",
+ "{hosts} rated {level}": "{hosts} ({level})",
+ "{hosts} selected": "{hosts} ausgewählt",
  "{hosts}{x2}: {x3}. {n} report no vulnerability data{x4}{clean}.{others}{unknown}": {
   "one": "{hosts}{x2}: {x3}. {n} meldet keine Schwachstellendaten{x4}{clean}.{others}{unknown}",
   "other": "{hosts}{x2}: {x3}. {n} melden keine Schwachstellendaten{x4}{clean}.{others}{unknown}"
@@ -2976,10 +2981,6 @@
   "one": "{n} Tag, oder die Frist des Schweregrads, wenn sie kürzer ist",
   "other": "{n} Tage, oder die Frist des Schweregrads, wenn sie kürzer ist"
  },
- "{n} decisions": {
-  "one": "{n} Entscheidung",
-  "other": "{n} Entscheidungen"
- },
  "{n} decisions approved": {
   "one": "{n} Entscheidung freigegeben",
   "other": "{n} Entscheidungen freigegeben"
@@ -2991,6 +2992,14 @@
  "{n} decisions of your teams with past-due findings": {
   "one": "{n} Entscheidung Ihrer Teams mit überfälligen Befunden",
   "other": "{n} Entscheidungen Ihrer Teams mit überfälligen Befunden"
+ },
+ "{n} decisions saved": {
+  "one": "{n} Entscheidung gespeichert",
+  "other": "{n} Entscheidungen gespeichert"
+ },
+ "{n} decisions sent for approval": {
+  "one": "{n} Entscheidung zur Freigabe gesendet",
+  "other": "{n} Entscheidungen zur Freigabe gesendet"
  },
  "{n} decisions will be saved {x1}.": {
   "one": "{n} Entscheidung wird gespeichert, {x1}.",
@@ -3012,6 +3021,10 @@
  "{n} findings (a CVE on {kinds}) across {kinds2}{x3}": {
   "one": "{n} Befund (eine CVE auf {kinds}) bei {kinds2}{x3}",
   "other": "{n} Befunde (eine CVE auf {kinds}) bei {kinds2}{x3}"
+ },
+ "{n} findings accepted": {
+  "one": "{n} Befund akzeptiert",
+  "other": "{n} Befunde akzeptiert"
  },
  "{n} findings are no longer reported.": {
   "one": "{n} Befund wird nicht mehr gemeldet.",
@@ -3041,6 +3054,10 @@
   "one": "Für {n} Befund auf {hosts} gibt es keinen Fix:",
   "other": "Für {n} Befunde auf {hosts} gibt es keinen Fix:"
  },
+ "{n} findings sent for approval": {
+  "one": "{n} Befund zur Freigabe gesendet",
+  "other": "{n} Befunde zur Freigabe gesendet"
+ },
  "{n} findings that only a scan with sign-in has seen stay.": {
   "one": "{n} Befund, den nur ein Scan mit Anmeldung gesehen hat, bleibt.",
   "other": "{n} Befunde, die nur ein Scan mit Anmeldung gesehen hat, bleiben."
@@ -3061,6 +3078,14 @@
   "one": "{n} Host",
   "other": "{n} Hosts"
  },
+ "{n} hosts and apps": {
+  "one": "{n} Host oder App",
+  "other": "{n} Hosts und Apps"
+ },
+ "{n} hosts and images": {
+  "one": "{n} Host oder Image",
+  "other": "{n} Hosts und Images"
+ },
  "{n} hosts assigned to {x1}": {
   "one": "{n} Host {x1} zugewiesen",
   "other": "{n} Hosts {x1} zugewiesen"
@@ -3077,6 +3102,10 @@
   "one": "{n} Host aus dem Team genommen",
   "other": "{n} Hosts aus dem Team genommen"
  },
+ "{n} hosts, images and apps": {
+  "one": "{n} Host, Image oder App",
+  "other": "{n} Hosts, Images und Apps"
+ },
  "{n} hours": {
   "one": "{n} Stunde",
   "other": "{n} Stunden"
@@ -3084,6 +3113,10 @@
  "{n} images": {
   "one": "{n} Image",
   "other": "{n} Images"
+ },
+ "{n} images and apps": {
+  "one": "{n} Image oder App",
+  "other": "{n} Images und Apps"
  },
  "{n} images are no longer listed there.": {
   "one": "{n} Image ist dort nicht mehr aufgeführt.",
@@ -3195,7 +3228,6 @@
   "one": "{n} Bericht abgewiesen",
   "other": "{n} Berichte abgewiesen"
  },
- "{n} selected {kinds}": "{n} ausgewählte {kinds}",
  "{n} stored reports cannot be read": {
   "one": "{n} gespeicherter Bericht ist nicht lesbar",
   "other": "{n} gespeicherte Berichte sind nicht lesbar"
@@ -3208,7 +3240,6 @@
   "one": "{n} System oder Programm ohne Herstellersupport, oder mit bald endendem Support{x1}. Ersetzen oder entfernen Sie sie: neue Schwachstellen werden nicht behoben. 0 Befunde bedeutet nicht sicher: Scanner melden nicht jede Schwachstelle alter Versionen.",
   "other": "{n} Systeme und Programme ohne Herstellersupport, oder mit bald endendem Support{x1}. Ersetzen oder entfernen Sie sie: neue Schwachstellen werden nicht behoben. 0 Befunde bedeutet nicht sicher: Scanner melden nicht jede Schwachstelle alter Versionen."
  },
- "{n} ticked {kinds}": "{n} angekreuzte {kinds}",
  "{n} updates": {
   "one": "{n} Update",
   "other": "{n} Updates"
@@ -3221,7 +3252,6 @@
   "one": "{n} mit früheren Ergebnissen hier",
   "other": "{n} mit früheren Ergebnissen hier"
  },
- "{n} {level} {kinds}": "{n} {kinds} ({level})",
  "{n}th": "{n}.",
  "{ontime} in time": "{ontime} fristgerecht",
  "{ontime} within the deadline, {reopened} reopened": "{ontime} innerhalb der Frist, {reopened} wieder geöffnet",

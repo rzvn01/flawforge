@@ -104,7 +104,7 @@ export function DropFilter({ names, text }: { names: string[]; text: string }) {
 export function ColumnsFilter() {
   const { params } = useShown()
   const set = Object.keys(readColumns(params)).map((name) => columnNames[name] ?? nameOf(name))
-  return set.length > 0 && <DropFilter names={['columns']} text={tr('Column{x1}: {x2}', { x1: set.length > 1 ? 's' : '', x2: set.join(', ') })} />
+  return set.length > 0 && <DropFilter names={['columns']} text={tr(set.length > 1 ? 'Columns: {names}' : 'Column: {names}', { names: set.join(', ') })} />
 }
 
 /** Hosts, images or apps: a choice that stays on the way through the menu, so it is easy to leave again. */

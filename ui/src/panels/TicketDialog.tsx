@@ -1,5 +1,5 @@
 import { rich } from '@/rich'
-import { tr } from '@/lang'
+import { stop, tr } from '@/lang'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useEffect, type SyntheticEvent } from 'react'
 import type { Params } from '@/address'
@@ -24,7 +24,7 @@ export function TicketDialog({ step, of, plan }: { step: PlanStep; of: AssetKind
     mutationFn: api.createStepTicket,
     onSuccess: async (ticket) => {
       closeDialog()
-      notify(`${ticketMade(ticket, plural(ticket.count, of))}${demo ? '. ' + tr('In this demo it goes nowhere.') : ''}`)
+      notify(`${ticketMade(ticket, plural(ticket.count, of))}${demo ? stop() + tr('In this demo it goes nowhere.') : ''}`)
       await newTickets()
     },
     onError: newTickets, // one without an answer is in the list too

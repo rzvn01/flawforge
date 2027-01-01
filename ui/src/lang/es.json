@@ -520,7 +520,8 @@
  "Closed: {data} reported it by mistake.": "Cerrado: {data} lo notificó por error.",
  "Collapse menu": "Contraer menú",
  "Colour of the look": "Color del estilo",
- "Column{x1}: {x2}": "Columna{x1}: {x2}",
+ "Column: {names}": "Columna: {names}",
+ "Columns: {names}": "Columnas: {names}",
  "Comfortable": "Cómodo",
  "Commands": "Comandos",
  "Comment of {c} deleted by {deleted} on {at}": "Comentario de {c} eliminado por {deleted} el {at}",
@@ -1037,6 +1038,7 @@
  "Join with another {one}": "Unir con otro ({one})",
  "Joined": "Unidos",
  "Joined with": "Unido con",
+ "Joined#hosts": "Incorporados",
  "Joined, but {x1}": "Unido, pero {x1}",
  "KB{kb} or a later cumulative update": "KB{kb} o una actualización acumulativa posterior",
  "KEV CVEs": "CVE de KEV",
@@ -2571,7 +2573,7 @@
  "decisions end within 14 days": "decisiones terminan en 14 días",
  "e-mail to the recipients below": "correo a los destinatarios de abajo",
  "end of life": "fin de soporte",
- "ended on": "terminó el",
+ "ended on {day}": "terminó el {day}",
  "ending within 14 days": "terminan en 14 días",
  "entered by an administrator under Settings, Host facts": "registrado por un administrador en Ajustes, Datos de los hosts",
  "entered under <link>Settings, Host facts</link>": "registrado en <link>Ajustes, Datos de los hosts</link>",
@@ -2756,12 +2758,12 @@
  "requests for an exception wait": "solicitudes de excepción esperan",
  "requests wait for an answer": "solicitudes esperan una respuesta",
  "running kernel not known": "kernel en ejecución desconocido",
+ "runs": "en ejecución",
  "same build": "misma compilación",
  "same build as another tag": "misma compilación que otra etiqueta",
  "saved by {person}, {at}": "guardado por {person}, {at}",
  "sees only the hosts of the teams below": "solo ve los hosts de los equipos de abajo",
  "sees only the hosts of the teams below, and can save decisions on them": "solo ve los hosts de los equipos de abajo, y puede guardar decisiones sobre ellos",
- "sent for approval": "enviado para su aprobación",
  "set a custom rating": "definir una valoración propia",
  "set the default for everyone": "definir el valor predeterminado para todos",
  "several complete scans over a long time did not find it again": "varios análisis completos durante mucho tiempo no lo volvieron a encontrar",
@@ -2945,6 +2947,9 @@
  "{gone} no longer in the inventory": "{gone} ya no están en el inventario",
  "{gone} of {x2}": "{gone} de {x2}",
  "{holds} of {inScope}": "{holds} de {inScope}",
+ "{hosts} (ticked)": "{hosts} (con marca)",
+ "{hosts} rated {level}": "{hosts} ({level})",
+ "{hosts} selected": "Selección: {hosts}",
  "{hosts}{x2}: {x3}. {n} report no vulnerability data{x4}{clean}.{others}{unknown}": {
   "one": "{hosts}{x2}: {x3}. {n} no aporta datos de vulnerabilidades{x4}{clean}.{others}{unknown}",
   "many": "{hosts}{x2}: {x3}. {n} no aportan datos de vulnerabilidades{x4}{clean}.{others}{unknown}",
@@ -3076,11 +3081,6 @@
   "many": "{n} días, o el límite de la gravedad si es más corto",
   "other": "{n} días, o el límite de la gravedad si es más corto"
  },
- "{n} decisions": {
-  "one": "{n} decisión",
-  "many": "{n} decisiones",
-  "other": "{n} decisiones"
- },
  "{n} decisions approved": {
   "one": "{n} decisión aprobada",
   "many": "{n} decisiones aprobadas",
@@ -3095,6 +3095,16 @@
   "one": "{n} decisión de sus equipos con hallazgos vencidos",
   "many": "{n} decisiones de sus equipos con hallazgos vencidos",
   "other": "{n} decisiones de sus equipos con hallazgos vencidos"
+ },
+ "{n} decisions saved": {
+  "one": "{n} decisión guardada",
+  "many": "{n} decisiones guardadas",
+  "other": "{n} decisiones guardadas"
+ },
+ "{n} decisions sent for approval": {
+  "one": "{n} decisión enviada para su aprobación",
+  "many": "{n} decisiones enviadas para su aprobación",
+  "other": "{n} decisiones enviadas para su aprobación"
  },
  "{n} decisions will be saved {x1}.": {
   "one": "Se guardará {n} decisión {x1}.",
@@ -3121,6 +3131,11 @@
   "one": "{n} hallazgo (una CVE en {kinds}) en {kinds2}{x3}",
   "many": "{n} hallazgos (una CVE en {kinds}) en {kinds2}{x3}",
   "other": "{n} hallazgos (una CVE en {kinds}) en {kinds2}{x3}"
+ },
+ "{n} findings accepted": {
+  "one": "{n} hallazgo aceptado",
+  "many": "{n} hallazgos aceptados",
+  "other": "{n} hallazgos aceptados"
  },
  "{n} findings are no longer reported.": {
   "one": "{n} hallazgo ya no se notifica.",
@@ -3157,6 +3172,11 @@
   "many": "{n} hallazgos en {hosts} no tienen corrección:",
   "other": "{n} hallazgos en {hosts} no tienen corrección:"
  },
+ "{n} findings sent for approval": {
+  "one": "{n} hallazgo enviado para su aprobación",
+  "many": "{n} hallazgos enviados para su aprobación",
+  "other": "{n} hallazgos enviados para su aprobación"
+ },
  "{n} findings that only a scan with sign-in has seen stay.": {
   "one": "{n} hallazgo que solo ha visto un análisis con inicio de sesión permanece.",
   "many": "{n} hallazgos que solo ha visto un análisis con inicio de sesión permanecen.",
@@ -3182,6 +3202,16 @@
   "many": "{n} hosts",
   "other": "{n} hosts"
  },
+ "{n} hosts and apps": {
+  "one": "{n} host o aplicación",
+  "many": "{n} hosts y aplicaciones",
+  "other": "{n} hosts y aplicaciones"
+ },
+ "{n} hosts and images": {
+  "one": "{n} host o imagen",
+  "many": "{n} hosts e imágenes",
+  "other": "{n} hosts e imágenes"
+ },
  "{n} hosts assigned to {x1}": {
   "one": "{n} host asignado a {x1}",
   "many": "{n} hosts asignados a {x1}",
@@ -3202,6 +3232,11 @@
   "many": "{n} hosts retirados del equipo",
   "other": "{n} hosts retirados del equipo"
  },
+ "{n} hosts, images and apps": {
+  "one": "{n} host, imagen o aplicación",
+  "many": "{n} hosts, imágenes y aplicaciones",
+  "other": "{n} hosts, imágenes y aplicaciones"
+ },
  "{n} hours": {
   "one": "{n} hora",
   "many": "{n} horas",
@@ -3211,6 +3246,11 @@
   "one": "{n} imagen",
   "many": "{n} imágenes",
   "other": "{n} imágenes"
+ },
+ "{n} images and apps": {
+  "one": "{n} imagen o aplicación",
+  "many": "{n} imágenes y aplicaciones",
+  "other": "{n} imágenes y aplicaciones"
  },
  "{n} images are no longer listed there.": {
   "one": "{n} imagen ya no aparece allí.",
@@ -3349,7 +3389,6 @@
   "many": "{n} informes rechazados",
   "other": "{n} informes rechazados"
  },
- "{n} selected {kinds}": "{n} {kinds} seleccionados",
  "{n} stored reports cannot be read": {
   "one": "{n} informe guardado no se puede leer",
   "many": "{n} informes guardados no se pueden leer",
@@ -3365,7 +3404,6 @@
   "many": "{n} sistemas y programas sin soporte del fabricante, o con un soporte que termina pronto{x1}. Reemplácelos o elimínelos: las vulnerabilidades nuevas no se corregirán. 0 hallazgos no significa seguro: los escáneres no notifican todos los fallos de las versiones antiguas.",
   "other": "{n} sistemas y programas sin soporte del fabricante, o con un soporte que termina pronto{x1}. Reemplácelos o elimínelos: las vulnerabilidades nuevas no se corregirán. 0 hallazgos no significa seguro: los escáneres no notifican todos los fallos de las versiones antiguas."
  },
- "{n} ticked {kinds}": "{n} {kinds} marcados",
  "{n} updates": {
   "one": "{n} actualización",
   "many": "{n} actualizaciones",
@@ -3381,7 +3419,6 @@
   "many": "{n} con sus resultados anteriores aquí",
   "other": "{n} con sus resultados anteriores aquí"
  },
- "{n} {level} {kinds}": "{n} {kinds} ({level})",
  "{n}th": "{n}",
  "{ontime} in time": "{ontime} a tiempo",
  "{ontime} within the deadline, {reopened} reopened": "{ontime} dentro del plazo, {reopened} reabiertos",

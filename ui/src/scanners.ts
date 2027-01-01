@@ -1,8 +1,8 @@
 // Who finds what: Wazuh and other scanners, whose reports FlawForge reads by itself or takes as files.
-import { language, many, tr } from '@/lang'
+import { language, many, tr, capital } from '@/lang'
 import type { Params } from './address'
 import type { AssetKind, Kinds, Summary } from './types'
-import { num, plural } from './words'
+import { plural } from './words'
 
 type Known = Pick<Summary, 'wazuh' | 'scanners'>
 export const wazuh = 'Wazuh'
@@ -42,16 +42,22 @@ export const aOneOf = (kinds?: Kinds, ...more: string[]) => orderedOr([...wordsF
 export const manyOf = (kinds?: Kinds) => listed(wordsFor(kinds).map((kind) => tr(kind + 's')))
 /** The name of the page that lists them all. */
 export const listName = (kinds?: Kinds) => capital(manyOf(kinds))
-/** A number of them when only the sum is known: "1 host or image", "240 hosts and images". */
-export const countOf = (n: number, kinds?: Kinds, say = (v: { n: string; kinds: string }) => `${v.n} ${v.kinds}`) => say({ n: num(n), kinds: n === 1 ? oneOf(kinds) : manyOf(kinds) })
-/** The same of one severity: "12 Critical hosts". */
-export const countOfLevel = (n: number, kinds: Kinds | undefined, level: string) => countOf(n, kinds, (v) => tr('{n} {level} {kinds}', { ...v, level }))
+/** A number of them when only the sum is known: "1 host or image", "240 hosts and images". Each is a text of its own, because
+ * in many languages the number decides the form of every word behind it. */
+export function countOf(n: number, kinds?: Kinds) {
+  const words = wordsFor(kinds)
+  if (words.length === 1) return plural(n, words[0] ?? '')
+  if (words.length === 3) return many(n, '{n} host, image or app', '{n} hosts, images and apps')
+  if (!words.includes('app')) return many(n, '{n} host or image', '{n} hosts and images')
+  return words.includes('host') ? many(n, '{n} host or app', '{n} hosts and apps') : many(n, '{n} image or app', '{n} images and apps')
+}
+/** The same of one severity: "12 hosts rated Critical". */
+export const countOfLevel = (n: number, kinds: Kinds | undefined, level: string) => tr('{hosts} rated {level}', { hosts: countOf(n, kinds), level })
 /** The head of a column that counts them, or that names each of them. */
 export const headOf = (kinds?: Kinds) => capital(wordsFor(kinds).map((kind) => tr(kind + 's')).join(', '))
 export const headOfOne = (kinds?: Kinds) => capital(wordsFor(kinds).map((kind) => tr(kind)).join(', '))
 /** "Install at least", or for what is built and not updated: "Build with at least". */
 export const updateHead = (kinds?: Kinds) => (wordsFor(kinds).includes('host') ? tr('Install at least') : tr('Build with at least'))
-const capital = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1)
 /** What a list can hold: the kind it is narrowed to, or all that there are. */
 export const kindsIn = ({ kinds }: Pick<Summary, 'kinds'>, { kind }: Params): Kinds => (kindsOf({ [kind ?? '']: 1 }).length ? { [kind ?? '']: 1 } : kinds)
 /** Only the ID is left of what is gone; that of an image or an app begins with the kind. */

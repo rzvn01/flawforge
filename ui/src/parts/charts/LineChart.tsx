@@ -1,3 +1,4 @@
+import { listed } from '@/scanners'
 import { tr } from '@/lang'
 import type { Day } from '@/types'
 import { num } from '@/words'
@@ -30,7 +31,7 @@ export function LineChart({ days, lines }: { days: Day[]; lines: Line[] }) {
         days={days}
         height={240}
         largest={Math.max(...lines.flatMap((l) => l.values))}
-        label={tr('{x1} by day', { x1: lines.map((l) => l.name).join(' and ') })}
+        label={tr('{x1} by day', { x1: listed(lines.map((l) => l.name)) })}
         valuesAt={(i) => lines.map((l) => ({ name: l.name, value: l.values[i] ?? 0 }))}
       >
         {(x, y) =>

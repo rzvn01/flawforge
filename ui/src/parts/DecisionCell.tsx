@@ -1,4 +1,4 @@
-import { many, tr } from '@/lang'
+import { many, stop, tr } from '@/lang'
 import { whyText } from '@/changes'
 import { isUndecided, stateName } from '@/decisions'
 import { cn } from '@/lib/cn'
@@ -94,7 +94,7 @@ export function DecisionCell({ decision, className }: { decision: HostDecision; 
   const lost = open && !unconfirmed ? decision.lost : undefined
   const marked = tr('Marked as fixed{x1}', { x1: (decision.unconfirmed ? ' ' + tr('by {unconfirmed}', { unconfirmed: claimant(decision.unconfirmed) }) : '') })
   return (
-    <Cell data-slot="decision" data-cut className={className} title={unconfirmed ? (decision.lost ? `${marked}. ${lostText(decision.lost)}` : tr('{marked}, but {data} still reports it', { marked, data: aScanner(data) })) : (settled ? name + ' ' : '') + [...(lost ? [name] : []), ...lines.map((l) => l.text)].join('; ')}>
+    <Cell data-slot="decision" data-cut className={className} title={unconfirmed ? (decision.lost ? `${marked}${stop()}${lostText(decision.lost)}` : tr('{marked}, but {data} still reports it', { marked, data: aScanner(data) })) : (settled ? name + ' ' : '') + [...(lost ? [name] : []), ...lines.map((l) => l.text)].join('; ')}>
       <span className={cn(open ? 'text-muted' : 'font-medium', asked && 'text-action')}>{lost ? lostSince(lost) : name}</span>
       {lines.filter((l) => !lost || l.text !== lostText(lost)).map(({ text, look }) => (
         <small key={text} className={cn('ml-2 text-[13px] text-muted', look === 'late' && 'text-late', look === 'waits' && 'text-action')}>{text}</small>

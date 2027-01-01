@@ -401,7 +401,7 @@ try {
     // Ticked ones can get another decision, and the preview says how many it replaces.
     await open('?q=' + cve + '&hosts=all')
     for (const h of [a, b]) await p.locator(`#drawer [data-pick="${h.id}"]`).check()
-    assert.match(await line(), /A key decides for 2 ticked hosts\./)
+    assert.match(await line(), /A key decides for 2 hosts \(ticked\)\./)
     await p.keyboard.press('r')
     await form.waitFor()
     await p.keyboard.press('Enter')

@@ -2,7 +2,7 @@
 import { many, tr } from '@/lang'
 import { onlyOne, aScanner, wazuh } from './scanners'
 import type { CveDetail, ExpiryRule, HostDecision, Saved, Summary, Terms } from './types'
-import { dayFromNow, nameOf, num, plural } from './words'
+import { dayFromNow, nameOf, num } from './words'
 
 /** Decisions that leave a finding open: the deadline keeps running. */
 export const openDecisions = ['investigating', 'remediation-required']
@@ -91,5 +91,5 @@ export const toSend = (data: Summary, t: Terms): Terms => ({
 /** What a person reads after saving: "3 decisions saved on web-1, 2 were there already". */
 export function savedText({ ids, waiting, unchanged = 0 }: Saved, where = '') {
   if (!ids.length) return many(unchanged, 'Nothing changed: the same decision is there already', 'Nothing changed: the same decisions are there already')
-  return plural(ids.length, 'decision') + (waiting ? ' ' + tr('sent for approval') : ' saved') + where + (unchanged ? many(unchanged, ', {n} was there already', ', {n} were there already') : '')
+  return (waiting ? many(ids.length, '{n} decision sent for approval', '{n} decisions sent for approval') : many(ids.length, '{n} decision saved', '{n} decisions saved')) + where + (unchanged ? many(unchanged, ', {n} was there already', ', {n} were there already') : '')
 }

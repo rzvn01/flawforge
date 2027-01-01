@@ -45,10 +45,29 @@
   --color-area-unknown: var(--area-0);
   --color-transparent: transparent;
   --color-current: currentColor;
-  --font-text: Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-text: var(--letters);
   --font-title: var(--font-text);
   --font-figures: var(--font-text);
   --radius-control: 4px;
+}
+
+/* The theme above is written into every class, so what depends on the language is a variable of its own. */
+:root {
+  --letters: Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+}
+/* Inter has no letters for these languages, and what a browser takes by itself can be thin or belong to another of them. */
+:root:lang(ja) {
+  --letters: Inter, 'Hiragino Sans', 'Yu Gothic UI', Meiryo, 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+}
+:root:lang(ko) {
+  --letters: Inter, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif;
+}
+:root:lang(zh) {
+  --letters: Inter, 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+}
+/* They have no spaces inside a sentence, so a narrow column would break its heading after every sign. */
+:root:is(:lang(ja), :lang(ko), :lang(zh)) :is(th, button, label, h1, h2, h3) {
+  word-break: keep-all;
 }
 
 /* The widths of columns.ts: on screen only. While they are measured, each column is as narrow as it can be. */

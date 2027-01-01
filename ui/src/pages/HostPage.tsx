@@ -1,4 +1,4 @@
-import { many, tr } from '@/lang'
+import { inside, many, stop, tr } from '@/lang'
 import { rich } from '@/rich'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { shouldBe } from '@/checks'
@@ -158,10 +158,10 @@ const inWazuh = ({ scanners }: HostDetail) => !scanners || scanners.includes(nam
 export function factsSentence({ context, beforeWindow, deadlines: own }: Pick<HostDetail, 'context' | 'beforeWindow' | 'deadlines'>, { sla }: Pick<Summary, 'sla'>) {
   if (!context?.critical && !context?.exposed && !context?.control && !own) return ''
   const days = own &&
-    tr('Other deadlines{x1}: {x2}', { x1: own.rule ? ' ' + tr('by {rule}', { rule: own.rule }) : '', x2: [...(['critical', 'high', 'medium', 'low'] as const).map((l) => `${l} ${plural(own.days[l], 'day')}`), many(own.days.unknown, 'no severity {n} day', 'no severity {n} days'), many(own.kev, 'known exploited {n} day', 'known exploited {n} days')].join(', ') })
+    tr('Other deadlines{x1}: {x2}', { x1: own.rule ? ' ' + tr('by {rule}', { rule: own.rule }) : '', x2: [...(['critical', 'high', 'medium', 'low'] as const).map((l) => `${inside(nameOf(l))} ${plural(own.days[l], 'day')}`), many(own.days.unknown, 'no severity {n} day', 'no severity {n} days'), many(own.kev, 'known exploited {n} day', 'known exploited {n} days')].join(', ') })
   const known = [days, context?.critical && tr('Business-critical: deadlines are {criticalShare}% of {x2}', { criticalShare: sla.criticalShare, x2: own ? tr('these') : tr('the normal time') }), context?.exposed && tr('Reachable from the internet'), context?.control && tr('Compensating control: {control}', { control: context.control })]
   const soon = beforeWindow ? ' ' + many(beforeWindow, '{n} open finding is due before the next maintenance window.', '{n} open findings are due before the next maintenance window.') : ''
-  return known.filter(Boolean).join('. ') + '.' + soon
+  return known.filter(Boolean).join(stop()) + '.' + soon
 }
 
 export function Facts({ host }: { host: HostDetail }) {

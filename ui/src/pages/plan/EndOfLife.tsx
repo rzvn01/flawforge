@@ -1,5 +1,5 @@
 import { rich } from '@/rich'
-import { many, tr } from '@/lang'
+import { many, tr, capital } from '@/lang'
 import { linkTo, type Params } from '@/address'
 import { exportUrl } from '@/api'
 import { useData } from '@/queries'
@@ -78,7 +78,7 @@ function EndLine({ n, row: r, to }: { n: number; row: EndRow; to: Params }) {
   // The number and the list behind it are the same hosts.
   const hosts: Params = { ...to, support: r.state, product: r.name, ...(system && { system: full }) }
   const text = supportText(r)
-  const support = text.slice(0, 1).toUpperCase() + text.slice(1)
+  const support = capital(text)
   const version = system ? r.version || '–' : versionsText(r, 3)
   const known = system ? !!r.version : !!r.versions?.length
   const unchecked = system && r.unchecked === r.hosts && !r.findings

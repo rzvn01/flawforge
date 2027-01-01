@@ -520,7 +520,8 @@
  "Closed: {data} reported it by mistake.": "Clos : {data} l’a signalé par erreur.",
  "Collapse menu": "Réduire le menu",
  "Colour of the look": "Couleur du style",
- "Column{x1}: {x2}": "Colonne{x1} : {x2}",
+ "Column: {names}": "Colonne : {names}",
+ "Columns: {names}": "Colonnes : {names}",
  "Comfortable": "Confortable",
  "Commands": "Commandes",
  "Comment of {c} deleted by {deleted} on {at}": "Commentaire de {c} supprimé par {deleted} le {at}",
@@ -1037,6 +1038,7 @@
  "Join with another {one}": "Réunir avec un autre ({one})",
  "Joined": "Réunis",
  "Joined with": "Réuni avec",
+ "Joined#hosts": "Ajoutés",
  "Joined, but {x1}": "Réuni, mais {x1}",
  "KB{kb} or a later cumulative update": "KB{kb} ou une mise à jour cumulative ultérieure",
  "KEV CVEs": "CVE du KEV",
@@ -2571,7 +2573,7 @@
  "decisions end within 14 days": "décisions se terminent dans les 14 jours",
  "e-mail to the recipients below": "e-mail aux destinataires ci-dessous",
  "end of life": "fin de support",
- "ended on": "terminée le",
+ "ended on {day}": "terminée le {day}",
  "ending within 14 days": "se terminent dans les 14 jours",
  "entered by an administrator under Settings, Host facts": "saisi par un administrateur sous Paramètres, Caractéristiques des hôtes",
  "entered under <link>Settings, Host facts</link>": "saisi sous <link>Paramètres, Caractéristiques des hôtes</link>",
@@ -2756,12 +2758,12 @@
  "requests for an exception wait": "demandes d’exception en attente",
  "requests wait for an answer": "demandes attendent une réponse",
  "running kernel not known": "noyau en cours d’exécution inconnu",
+ "runs": "en cours d’exécution",
  "same build": "même build",
  "same build as another tag": "même build qu’un autre tag",
  "saved by {person}, {at}": "enregistré par {person}, {at}",
  "sees only the hosts of the teams below": "ne voit que les hôtes des équipes ci-dessous",
  "sees only the hosts of the teams below, and can save decisions on them": "ne voit que les hôtes des équipes ci-dessous et peut enregistrer des décisions à leur sujet",
- "sent for approval": "envoyé pour approbation",
  "set a custom rating": "définir une évaluation propre",
  "set the default for everyone": "définir la valeur par défaut pour tous",
  "several complete scans over a long time did not find it again": "plusieurs analyses complètes sur une longue période ne l’ont plus trouvée",
@@ -2945,6 +2947,9 @@
  "{gone} no longer in the inventory": "{gone} ne figurent plus dans l’inventaire",
  "{gone} of {x2}": "{gone} sur {x2}",
  "{holds} of {inScope}": "{holds} sur {inScope}",
+ "{hosts} (ticked)": "{hosts} (sélection cochée)",
+ "{hosts} rated {level}": "{hosts} ({level})",
+ "{hosts} selected": "Sélection : {hosts}",
  "{hosts}{x2}: {x3}. {n} report no vulnerability data{x4}{clean}.{others}{unknown}": {
   "one": "{hosts}{x2} : {x3}. {n} ne fournit aucune donnée de vulnérabilité{x4}{clean}.{others}{unknown}",
   "many": "{hosts}{x2} : {x3}. {n} ne fournissent aucune donnée de vulnérabilité{x4}{clean}.{others}{unknown}",
@@ -3076,11 +3081,6 @@
   "many": "{n} jours, ou la limite de la gravité si elle est plus courte",
   "other": "{n} jours, ou la limite de la gravité si elle est plus courte"
  },
- "{n} decisions": {
-  "one": "{n} décision",
-  "many": "{n} décisions",
-  "other": "{n} décisions"
- },
  "{n} decisions approved": {
   "one": "{n} décision approuvée",
   "many": "{n} décisions approuvées",
@@ -3095,6 +3095,16 @@
   "one": "{n} décision de vos équipes avec des constats en retard",
   "many": "{n} décisions de vos équipes avec des constats en retard",
   "other": "{n} décisions de vos équipes avec des constats en retard"
+ },
+ "{n} decisions saved": {
+  "one": "{n} décision enregistrée",
+  "many": "{n} décisions enregistrées",
+  "other": "{n} décisions enregistrées"
+ },
+ "{n} decisions sent for approval": {
+  "one": "{n} décision envoyée pour approbation",
+  "many": "{n} décisions envoyées pour approbation",
+  "other": "{n} décisions envoyées pour approbation"
  },
  "{n} decisions will be saved {x1}.": {
   "one": "{n} décision sera enregistrée {x1}.",
@@ -3121,6 +3131,11 @@
   "one": "{n} constat (une CVE sur {kinds}) sur {kinds2}{x3}",
   "many": "{n} constats (une CVE sur {kinds}) sur {kinds2}{x3}",
   "other": "{n} constats (une CVE sur {kinds}) sur {kinds2}{x3}"
+ },
+ "{n} findings accepted": {
+  "one": "{n} constat accepté",
+  "many": "{n} constats acceptés",
+  "other": "{n} constats acceptés"
  },
  "{n} findings are no longer reported.": {
   "one": "{n} constat n’est plus signalé.",
@@ -3157,6 +3172,11 @@
   "many": "{n} constats sur {hosts} n’ont pas de correctif :",
   "other": "{n} constats sur {hosts} n’ont pas de correctif :"
  },
+ "{n} findings sent for approval": {
+  "one": "{n} constat envoyé pour approbation",
+  "many": "{n} constats envoyés pour approbation",
+  "other": "{n} constats envoyés pour approbation"
+ },
  "{n} findings that only a scan with sign-in has seen stay.": {
   "one": "{n} constat que seule une analyse avec connexion a vu reste.",
   "many": "{n} constats que seule une analyse avec connexion a vus restent.",
@@ -3182,6 +3202,16 @@
   "many": "{n} hôtes",
   "other": "{n} hôtes"
  },
+ "{n} hosts and apps": {
+  "one": "{n} hôte ou application",
+  "many": "{n} hôtes et applications",
+  "other": "{n} hôtes et applications"
+ },
+ "{n} hosts and images": {
+  "one": "{n} hôte ou image",
+  "many": "{n} hôtes et images",
+  "other": "{n} hôtes et images"
+ },
  "{n} hosts assigned to {x1}": {
   "one": "{n} hôte attribué à {x1}",
   "many": "{n} hôtes attribués à {x1}",
@@ -3202,6 +3232,11 @@
   "many": "{n} hôtes retirés de l’équipe",
   "other": "{n} hôtes retirés de l’équipe"
  },
+ "{n} hosts, images and apps": {
+  "one": "{n} hôte, image ou application",
+  "many": "{n} hôtes, images et applications",
+  "other": "{n} hôtes, images et applications"
+ },
  "{n} hours": {
   "one": "{n} heure",
   "many": "{n} heures",
@@ -3211,6 +3246,11 @@
   "one": "{n} image",
   "many": "{n} images",
   "other": "{n} images"
+ },
+ "{n} images and apps": {
+  "one": "{n} image ou application",
+  "many": "{n} images et applications",
+  "other": "{n} images et applications"
  },
  "{n} images are no longer listed there.": {
   "one": "{n} image n’y figure plus.",
@@ -3349,7 +3389,6 @@
   "many": "{n} rapports refusés",
   "other": "{n} rapports refusés"
  },
- "{n} selected {kinds}": "{n} {kinds} sélectionnés",
  "{n} stored reports cannot be read": {
   "one": "{n} rapport enregistré est illisible",
   "many": "{n} rapports enregistrés sont illisibles",
@@ -3365,7 +3404,6 @@
   "many": "{n} systèmes et programmes sans support de l’éditeur, ou dont le support se termine bientôt{x1}. Remplacez-les ou supprimez-les : les nouvelles vulnérabilités ne seront pas corrigées. 0 constat ne signifie pas sûr : les scanners ne signalent pas toutes les failles des anciennes versions.",
   "other": "{n} systèmes et programmes sans support de l’éditeur, ou dont le support se termine bientôt{x1}. Remplacez-les ou supprimez-les : les nouvelles vulnérabilités ne seront pas corrigées. 0 constat ne signifie pas sûr : les scanners ne signalent pas toutes les failles des anciennes versions."
  },
- "{n} ticked {kinds}": "{n} {kinds} cochés",
  "{n} updates": {
   "one": "{n} mise à jour",
   "many": "{n} mises à jour",
@@ -3381,7 +3419,6 @@
   "many": "{n} avec leurs résultats antérieurs ici",
   "other": "{n} avec leurs résultats antérieurs ici"
  },
- "{n} {level} {kinds}": "{n} {kinds} ({level})",
  "{n}th": "{n}e",
  "{ontime} in time": "{ontime} à temps",
  "{ontime} within the deadline, {reopened} reopened": "{ontime} dans les délais, {reopened} rouverts",

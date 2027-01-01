@@ -1,4 +1,4 @@
-import { locale, many, tr } from '@/lang'
+import { locale, many, stop, tr } from '@/lang'
 import type { Day } from '@/types'
 import { countOf, kindsOf, listed, placesText } from '@/scanners'
 import type { Kinds } from '@/types'
@@ -76,7 +76,7 @@ export function hostTexts({ kinds, joinedKinds, leftKinds, then, now, thenDay, n
   return {
     // Of which kind they are is known for today only.
     number: now == null ? tr('Not recorded') : (onlyHosts(kinds) ? num(now) : sum(Object.values(kinds)) === now ? `${num(now)}: ${placesText(kinds)}` : `${countOf(now, kinds)}${nowDay ? ' ' + tr('on {nowDay}', { nowDay: dayAndMonth(nowDay) }) : ''}`) + (then == null || !thenDay ? '' : tr(', {then} on {thenDay}', { then: num(then), thenDay: dayAndMonth(thenDay) })),
-    joined: joinedCount ? `${what(joinedCount, joinedKinds)}: ${nameText(joined, joinedCount)}. ${joinedFindings ? many(joinedCount, 'It brought {joinedFindings}. {seen}', 'They brought {joinedFindings}. {seen}', { joinedFindings: of(joinedFindings, joinedCritical), seen }) : tr('Nothing was found there so far.')}` : tr('None'),
-    left: leftCount ? `${what(leftCount, leftKinds)}: ${nameText(left, leftCount)}. ${leftFindings ? many(leftCount, 'It had {leftFindings}. These do not count as fixed.{x3}', 'They had {leftFindings}. These do not count as fixed.{x3}', { leftFindings: of(leftFindings, leftCritical), x3: leftVersions ? ' ' + many(leftVersions, '{n} of these was an older version of an image still in use.', '{n} of these were older versions of images still in use.') : '' }) : tr('No findings were known there.')}` : tr('None'),
+    joined: joinedCount ? `${what(joinedCount, joinedKinds)}: ${nameText(joined, joinedCount)}${stop()}${joinedFindings ? many(joinedCount, 'It brought {joinedFindings}. {seen}', 'They brought {joinedFindings}. {seen}', { joinedFindings: of(joinedFindings, joinedCritical), seen }) : tr('Nothing was found there so far.')}` : tr('None'),
+    left: leftCount ? `${what(leftCount, leftKinds)}: ${nameText(left, leftCount)}${stop()}${leftFindings ? many(leftCount, 'It had {leftFindings}. These do not count as fixed.{x3}', 'They had {leftFindings}. These do not count as fixed.{x3}', { leftFindings: of(leftFindings, leftCritical), x3: leftVersions ? ' ' + many(leftVersions, '{n} of these was an older version of an image still in use.', '{n} of these were older versions of images still in use.') : '' }) : tr('No findings were known there.')}` : tr('None'),
   }
 }

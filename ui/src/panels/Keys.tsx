@@ -193,7 +193,7 @@ export function DecideBar({ cve, list }: { cve: CveDetail; list: HostList }) {
         ) : hosts.length > mostHosts ? (
           tr('More than {mostHosts} are listed: tick some of them, or create a rule.', { mostHosts: num(mostHosts) })
         ) : (
-          <>{rich('A key decides for {strong}. You see the effect before it is saved.', { strong: <strong className="font-semibold">{ticked ? countOf(hosts.length, kinds, (v) => tr('{n} ticked {kinds}', v)) : !all && !some ? first.name : some ? many(hosts.length, 'the {length} that awaits review', 'the {length} that await review', { length: countOf(hosts.length, kinds) }) : tr('all {length} listed', { length: countOf(hosts.length, kinds) })}</strong> })}</>
+          <>{rich('A key decides for {strong}. You see the effect before it is saved.', { strong: <strong className="font-semibold">{ticked ? tr('{hosts} (ticked)', { hosts: countOf(hosts.length, kinds) }) : !all && !some ? first.name : some ? many(hosts.length, 'the {length} that awaits review', 'the {length} that await review', { length: countOf(hosts.length, kinds) }) : tr('all {length} listed', { length: countOf(hosts.length, kinds) })}</strong> })}</>
         )}
       </p>
       <div className="flex flex-wrap items-center gap-0.5">

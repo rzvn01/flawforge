@@ -1,4 +1,4 @@
-import { tr } from '@/lang'
+import { tr, capital } from '@/lang'
 import { use } from 'react'
 import type { ReactNode } from 'react'
 import { linkTo, type PageName } from '@/address'
@@ -66,7 +66,7 @@ function DecisionLine({ decision: e, ending, empty, children }: { decision: Deci
   const why = !empty ? '' : e.empty ? emptyText(e.empty, data.kinds) : e.many ? emptySetText(e.many.findings) : ''
   const note = noteFor(e, data)
   const saved = savedBy(e)
-  const who = saved.charAt(0).toUpperCase() + saved.slice(1)
+  const who = capital(saved)
   // A revocation or an approval is about another decision, so it has no hosts of its own.
   const own = !e.revokes && !e.approves
   const scope = scopeText(e, data.kinds)

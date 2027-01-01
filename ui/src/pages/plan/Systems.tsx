@@ -1,5 +1,5 @@
 import { rich } from '@/rich'
-import { many, tr } from '@/lang'
+import { many, tr, capital } from '@/lang'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronRight } from 'lucide-react'
 import { Fragment } from 'react'
@@ -25,7 +25,6 @@ import { useColumns } from './StepTable'
 
 /** The system with its edition and version, which no other row has. */
 export const fullName = ({ name, edition, version }: Pick<SystemRow, 'name' | 'edition' | 'version'>) => [name, edition, version].filter(Boolean).join(' ')
-const capital = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1)
 
 /** Its programs can have some all the same: they are on the page Software. */
 const noneItself = tr('None of the system itself')

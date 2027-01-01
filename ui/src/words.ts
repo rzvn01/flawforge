@@ -1,5 +1,5 @@
 // How numbers, days and shares are written, the same on every page.
-import { language, locale, many, numberLocale, tr } from '@/lang'
+import { language, locale, many, numberLocale, stop, tr } from '@/lang'
 import type { Day, Epss, HostContext, Level, Moment, Rated, TicketRow } from './types'
 
 /** From the least to the worst: the place is the number of a severity in every list of five figures. */
@@ -79,7 +79,7 @@ export const shortName = (name: string) => name.replace(/(@sha256:[0-9a-f]{12})[
 /** Who saved a decision and when, and who approved it. The whole of it: an auditor asks for exactly this. */
 export function savedBy(e: { name?: string; actor: string; at: Moment; approval?: { name?: string; actor: string; at: Moment; same?: boolean }; samePerson?: boolean }) {
   const one = (approved: boolean, x: { name?: string; actor: string; at: Moment }) => (approved ? tr('approved by {person}, {at}', { person: personOf(x, true), at: momentWithYear(x.at) }) : tr('saved by {person}, {at}', { person: personOf(x, true), at: momentWithYear(x.at) }))
-  return one(false, e) + (e.approval ? `, ${one(true, e.approval)}` : '') + (e.approval?.same ? '. ' + tr('Both accounts have the same name or mail address') : e.samePerson ? '. ' + tr('This account has your name') : '')
+  return one(false, e) + (e.approval ? `, ${one(true, e.approval)}` : '') + (e.approval?.same ? stop() + tr('Both accounts have the same name or mail address') : e.samePerson ? stop() + tr('This account has your name') : '')
 }
 
 /** Who did something: the name and the username. A name can be chosen, and two people can have the same. `whole` has the

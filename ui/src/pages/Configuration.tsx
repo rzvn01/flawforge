@@ -65,7 +65,7 @@ function Accepted({ all }: { all: AcceptedCheck[] }) {
           {all.map((a) => (
             <li key={a.key} className="wrap-anywhere">
               <a className="font-semibold text-action hover:underline" href={linkTo('Configuration', { ...params, check: a.key })}>{shouldBe(a.title)}</a>
-              <span className={a.over ? 'text-late' : 'text-muted'}>, {a.until ? `${a.over ? tr('ended on') : 'until'} ${shortDate(a.until)}` : tr('no end date')}, {personOf(a)}: {a.reason}</span>
+              <span className={a.over ? 'text-late' : 'text-muted'}>, {!a.until ? tr('no end date') : a.over ? tr('ended on {day}', { day: shortDate(a.until) }) : tr('until {expires}', { expires: shortDate(a.until) })}, {personOf(a)}: {a.reason}</span>
             </li>
           ))}
         </ul>

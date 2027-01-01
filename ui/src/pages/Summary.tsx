@@ -139,7 +139,7 @@ function Changed({ report }: { report: Report }) {
                 ...(report.unchecked ? [[tr('System seems unchecked'), tr('{unchecked}. Wazuh reports no flaw of the system itself on any of these hosts: it may not know the system, or all of them have every update. The figures above only count the flaws of their programs.', { unchecked: uncheckedReport(report.unchecked) })] as [string, string]] : []),
                 ...(report.kernelGap ? [[tr('Kernel flaws can be missing'), many(report.kernelGap, 'On {n} host. {kernelGapText}', 'On {n} hosts. {kernelGapText}', { kernelGapText })] as [string, string]] : []),
                 ...(report.unreadable ? [[tr('Reports not readable'), tr('{then} at the start, {now} at the end. The figures of that day lack their findings.', { then: num(report.unreadable.then), now: num(report.unreadable.now) })] as [string, string]] : []),
-                [tr('Joined'), hosts.joined],
+                [tr('Joined#hosts'), hosts.joined],
                 [tr('Left'), hosts.left],
                 ...(report.firstLooks.findings ? [[tr('First look'), lookText(report.firstLooks)] as [string, string]] : []),
               ]}

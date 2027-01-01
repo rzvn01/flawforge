@@ -1,4 +1,4 @@
-import { tr } from '@/lang'
+import { stop, tr } from '@/lang'
 import { rich } from '@/rich'
 import { decides } from '@/decisions'
 import { Moon, Sun } from 'lucide-react'
@@ -95,7 +95,7 @@ function Source({ narrow }: { narrow: boolean }) {
         title={all ? tr('{text}. The findings last changed on {updated}.', { text: all.text, updated: moment(updated) }) : !wazuh ? (hosts ? tr('The findings last changed on {updated}', { updated: moment(updated) }) : tr('Upload the first scanner report')) : missing ? (problem?.text ?? tr('Wazuh is being read')) : stale ? tr('Wazuh could not be read since then. Decisions are paused until it can.') : tr('The findings last changed on {updated}', { updated: moment(updated) })}
       >
         <i data-slot="dot" className={cn('size-2 shrink-0 rounded-full', stale || hangs || all?.bad ? 'bg-late' : wazuh || hosts || all ? 'bg-ok' : 'bg-unknown', reading && 'animate-pulse')} />
-        <span className={cn('min-w-0', narrow && 'sr-only')}>{all ? all.text : !wazuh ? reports : missing ? (problem ? tr('Wazuh cannot be read') : tr('Reading Wazuh')) : stale ? tr('{x1} from {checked}, {x3}{x4}', { x1: live ? tr('Wazuh data') : tr('Demo data'), checked: lately(checked), x3: reading ? tr('new read running') : tr('out of date'), x4: hangs && '. ' + hangs }) : tr('{x1}, checked {checked}{x3}', { x1: live ? 'Wazuh' : tr('Demo data'), checked: lately(checked), x3: hangs && '. ' + hangs })}</span>
+        <span className={cn('min-w-0', narrow && 'sr-only')}>{all ? all.text : !wazuh ? reports : missing ? (problem ? tr('Wazuh cannot be read') : tr('Reading Wazuh')) : stale ? tr('{x1} from {checked}, {x3}{x4}', { x1: live ? tr('Wazuh data') : tr('Demo data'), checked: lately(checked), x3: reading ? tr('new read running') : tr('out of date'), x4: hangs && stop() + hangs }) : tr('{x1}, checked {checked}{x3}', { x1: live ? 'Wazuh' : tr('Demo data'), checked: lately(checked), x3: hangs && stop() + hangs })}</span>
       </a>
       {newer && (
         <Button variant="link" data-action="news" className={cn('h-7 gap-1 px-2.5 text-[13px] max-sm:px-1.5', narrow ? 'desk:w-full desk:px-0' : 'desk:w-full desk:justify-start')} title={tr('Show what changed since this page was loaded')} aria-label={tr('Newer data · Show')} onClick={() => void showNews()}>{rich('<span>Newer data ·</span>Show', { span: (text) => <span className={cn('max-desk:hidden', narrow && 'desk:hidden')}>{text}</span> })}</Button>

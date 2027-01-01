@@ -1,4 +1,4 @@
-import { tr } from '@/lang'
+import { stop, tr } from '@/lang'
 import { UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@/lib/cn'
@@ -30,7 +30,7 @@ export function TakeButton({ row, className }: { row: CveRow; className?: string
   const letters = taken && initials(name) + (!mine && taken.names.length > 1 ? '+' : '')
   const off = whyNoTake(data)
   const what = off ?? (mine ? tr('Unassign me from {id}', { id: row.id }) : tr('Assign {id} to me', { id: row.id }))
-  const text = taken ? `${heldText(taken)}. ${what}` : what
+  const text = taken ? `${heldText(taken)}${stop()}${what}` : what
   async function turn(clicks: number) {
     // The second click of a double click would give it back at once.
     if (busy || clicks > 1) return

@@ -168,7 +168,7 @@ export function ReviewDialog({ review: asked }: { review: Review }) {
               }}
             />
           ) : (
-            <FixedField name={tr('Applies to')} value={how === 'host' ? tr('This {kinds}:', { kinds: oneOf(kinds) }) + ' ' + (hosts[0]?.name ?? '') : countOf(hosts.length, kinds, (v) => tr('{n} selected {kinds}', v))} />
+            <FixedField name={tr('Applies to')} value={how === 'host' ? tr('This {kinds}:', { kinds: oneOf(kinds) }) + ' ' + (hosts[0]?.name ?? '') : tr('{hosts} selected', { hosts: countOf(hosts.length, kinds) })} />
           )}
           <FixedField name={tr('Severity')} value={severityText(hosts, how === 'host')} />
         </div>

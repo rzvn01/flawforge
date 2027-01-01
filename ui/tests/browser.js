@@ -398,7 +398,7 @@ await withDemo(4388, false, async (origin) => {
     const high = p.locator('tr[data-cve] a[data-level="3"]').first()
     const highCount = Number((await high.innerText()).replace(/[^0-9]/g, ''))
     await high.click()
-    assert.match(await p.locator('[data-slot=hostbar]').innerText(), new RegExp(highCount + ' High hosts'))
+    assert.match(await p.locator('[data-slot=hostbar]').innerText(), new RegExp(highCount + ' hosts rated High'))
     await p.locator('[data-action=showall]').click()
     await p.locator('[data-action=showall]').waitFor({ state: 'hidden' })
     await p.locator('#drawer [data-action=close]').click()

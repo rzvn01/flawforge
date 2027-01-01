@@ -35,7 +35,7 @@ describe('scanners', () => {
     const mixed = { host: 1160, image: 356 }
     expect([undefined, {}, { host: 2 }, { image: 1 }, mixed].map((kinds) => oneOf(kinds))).toEqual(['host', 'host', 'host', 'image', 'host or image'])
     expect([aOneOf({ image: 1 }), aOneOf(mixed, 'group'), manyOf(mixed), manyOf()]).toEqual(['an image', 'a host, image or group', 'hosts and images', 'hosts'])
-    expect([countOf(1, mixed), countOf(1240, mixed), countOfLevel(2, { host: 2 }, 'High')]).toEqual(['1 host or image', '1,240 hosts and images', '2 High hosts'])
+    expect([countOf(1, mixed), countOf(1240, mixed), countOfLevel(2, { host: 2 }, 'High')]).toEqual(['1 host or image', '1,240 hosts and images', '2 hosts rated High'])
     expect([headOfOne(mixed), headOfOne()]).toEqual(['Host, image', 'Host'])
     expect([{ host: 2, image: 0 }, { app: 1 }, mixed].map(headOf)).toEqual(['Hosts', 'Apps', 'Hosts, images'])
     expect([placesText(mixed), placesText()]).toEqual(['1,160 hosts and 356 images', '0 hosts'])

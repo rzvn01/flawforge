@@ -1,4 +1,4 @@
-import { many, tr } from '@/lang'
+import { many, stop, tr } from '@/lang'
 import { countOf, listed } from '@/scanners'
 import type { EmptyDecision, Kinds } from '@/types'
 import { nameOf, num } from '@/words'
@@ -16,5 +16,5 @@ export function emptyText({ gone = 0, replaced = 0, fixed = 0, missing = 0, othe
     other && tr('on {other} another decision counts, or it got worse than this one allows', { other: countOf(other, kinds) }),
   ].filter((part) => part !== 0)
   const text = rule ? tr('Nothing in its scope has it now') : nameOf(listed(parts)) || tr('It has no hosts')
-  return text + (unsure ? '. ' + tr('Not sure: not all scanners or reports can be read now') : '')
+  return text + (unsure ? stop() + tr('Not sure: not all scanners or reports can be read now') : '')
 }

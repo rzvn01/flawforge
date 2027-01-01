@@ -1,5 +1,5 @@
 import { rich } from '@/rich'
-import { tr } from '@/lang'
+import { stop, tr } from '@/lang'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Ticket } from 'lucide-react'
 import { useState, type SyntheticEvent } from 'react'
@@ -63,7 +63,7 @@ function TicketForm({ cve, tickets }: { cve: CveDetail; tickets: TicketRow[] }) 
     mutationKey: ['ticket'],
     mutationFn: api.createTicket,
     onSuccess: async (ticket) => {
-      notify(`${ticketMade(ticket, countOf(ticket.count, countKinds(of(ticket.team))))}${demo ? '. ' + tr('In this demo it goes nowhere.') : ''}`)
+      notify(`${ticketMade(ticket, countOf(ticket.count, countKinds(of(ticket.team))))}${demo ? stop() + tr('In this demo it goes nowhere.') : ''}`)
       await newTickets()
       document.querySelector<HTMLElement>('#tickets summary')?.focus({ preventScroll: true })
     },

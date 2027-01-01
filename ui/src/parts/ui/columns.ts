@@ -171,17 +171,22 @@ function lay(table: HTMLTableElement, room: number) {
     // status is as wide as the others only at the end, so it stays whole as long as a long name beside it can be cut.
     const texts = worded.slice(1).filter((i) => heads[i] && getComputedStyle(heads[i]).textAlign !== 'right')
     // The text of a row can be cut, it has a title. The heading over it stays whole.
-    const least = (i: number) => Math.max(110, words[i] ?? 0)
-    for (let over = total() - room; over > 0; over = total() - room) {
-      const able = texts.filter((i) => (widths[i] ?? 0) > least(i))
-      const widest = able.reduce((a, b) => ((widths[b] ?? 0) > (widths[a] ?? 0) ? b : a), able[0] ?? -1)
-      if (widest < 0) break
-      widths[widest] = Math.max(least(widest), (widths[widest] ?? 0) - Math.min(over, 10))
+    const shorten = (floor: number) => {
+      const least = (i: number) => Math.max(floor, words[i] ?? 0)
+      for (let over = total() - room; over > 0; over = total() - room) {
+        const able = texts.filter((i) => (widths[i] ?? 0) > least(i))
+        const widest = able.reduce((a, b) => ((widths[b] ?? 0) > (widths[a] ?? 0) ? b : a), able[0] ?? -1)
+        if (widest < 0) break
+        widths[widest] = Math.max(least(widest), (widths[widest] ?? 0) - Math.min(over, 10))
+      }
     }
-    // Last, the name of the row gives way: a name that is cut can still be read, a column outside of the box cannot be seen.
+    shorten(110)
+    // Then the name of the row gives way: a name that is cut can still be read, a column outside of the box cannot be seen.
     // An ID has a width of its own and stays whole: half a CVE ID says nothing.
     const name = worded[0], named = name == null ? undefined : heads[name]
     if (name != null && named && isFlexible(named) && total() > room) widths[name] = Math.max(Math.min(widths[name] ?? 0, leastName), (widths[name] ?? 0) - (total() - room))
+    // Long dates and headings of some languages need the last of it.
+    shorten(80)
     const rest = room - total()
     if (rest > 0) widths[share[0] ?? 0] = (widths[share[0] ?? 0] ?? 0) + rest
   }

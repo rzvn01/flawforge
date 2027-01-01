@@ -1,3 +1,4 @@
+import { listed } from '@/scanners'
 import { many, tr } from '@/lang'
 import { useMutation } from '@tanstack/react-query'
 import { Download, Upload } from 'lucide-react'
@@ -26,7 +27,7 @@ async function sendAll(files: File[]) {
   }
   if (loaded.length) {
     await refresh()
-    notify(tr('Loaded {x1}.', { x1: loaded.join(' and ') }))
+    notify(tr('Loaded {x1}.', { x1: listed(loaded) }))
   }
   if (failed) throw failed instanceof Error ? failed : Error(messageOf(failed))
 }

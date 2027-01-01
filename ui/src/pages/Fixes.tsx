@@ -1,4 +1,4 @@
-import { tr } from '@/lang'
+import { inside, tr } from '@/lang'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { fixesUrl } from '@/api'
@@ -43,7 +43,7 @@ export function Fixes() {
       <section id="results" aria-labelledby="fixes-title" className="flex min-w-0 shrink-0 flex-col border-t">
         <h2 id="fixes-title" className="px-(--edge) pt-3 pb-2 text-base font-semibold">{params.change === 'fixed' ? tr('Fixed findings') : params.change === 'reopened' ? tr('Reopened findings') : tr('Fixed and reopened findings')}</h2>
         {(list.total > 0 || params.columns) && <Part value={list.items.length < list.total ? 'page' : 'paged'}><ChangeRows rows={list.items} hosts listed /></Part>}
-        {!list.total && <NoRows>{params.columns ? noMatch : tr('Nothing was {x1} in this period. {data}', { x1: params.change ?? tr('fixed or reopened'), data: whenFixed(data, data.fixConfirmHours) })}</NoRows>}
+        {!list.total && <NoRows>{params.columns ? noMatch : tr('Nothing was {x1} in this period. {data}', { x1: params.change === 'fixed' ? inside(tr('Fixed')) : params.change === 'reopened' ? inside(tr('Reopened')) : tr('fixed or reopened'), data: whenFixed(data, data.fixConfirmHours) })}</NoRows>}
         <ListPager list={list} />
       </section>
     </>

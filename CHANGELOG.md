@@ -2,6 +2,17 @@
 
 All notable changes to FlawForge are documented in this file. Back up the PostgreSQL database before you update.
 
+## Unreleased
+
+### Added
+
+- The pages are also available in Brazilian Portuguese, Chinese (simplified), Czech, Dutch, Hungarian, Italian, Japanese, Korean, Polish and Turkish. The translations were made by a machine, and corrections are welcome.
+
+### Fixed
+
+- Counts such as "20 hosts" have the right form in every language, and the last English words are gone from the translated pages.
+- The form that edits a decision has a full stop again between the decision and the sentence about its hosts.
+
 ## 1.0.0 - first release
 
 This is a beta release. It is complete and in daily use with Wazuh, but several other integrations have only been tested against simulated servers (see *Known limitations*). Please [report](https://github.com/rzvn01/flawforge/issues/new/choose) any problems. The `latest` image tag will be available with 1.0.0; until then, use the version number.

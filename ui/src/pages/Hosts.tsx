@@ -102,7 +102,7 @@ export function Hosts() {
       title={kind ? kindNames[kind][1] : listName(data.kinds)}
       from={kind && { page: 'Hosts', name: listName(data.kinds) }}
       about={restart ? restartListAbout : kind ? tr('{x1}, from the reports of other scanners{x2}.', { x1: plural(data.kinds[kind] ?? 0, kind), x2: agents ? ' ' + tr('than Wazuh') : '' }) : agentSentence(data)}
-      hint={tr('Search {listedKinds}', { listedKinds: oneOf(listedKinds, 'group', 'OS') })}
+      hint={tr('Search {listedKinds}', { listedKinds: oneOf(listedKinds, tr('group'), 'OS') })}
       list={list}
       none={tr('No hosts yet. They appear here after the first read of {x1}.', { x1: onlyWazuh(data) ? 'Wazuh' : tr('a scanner') })}
       actions={

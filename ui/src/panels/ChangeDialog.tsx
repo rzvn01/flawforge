@@ -1,5 +1,5 @@
 import { rich } from '@/rich'
-import { tr } from '@/lang'
+import { stop, tr } from '@/lang'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import * as api from '@/api'
@@ -44,7 +44,7 @@ export function ChangeDialog({ decision, extend }: { decision: DecisionRow; exte
     <DialogFrame
       title={extend ? tr('Extend decision') : tr('Edit decision')}
       about={
-        <>{rich('{strong}{x1}; the earlier version stays in the history.', { strong: <strong className="font-semibold">{[cve, scopeText(decision, data.kinds), openText(decision), nameOf(severity ?? '')].filter(Boolean).join(', ')}</strong>, x1: decision.scope === 'image' ? tr('It stays for any version of the image') : decision.future ? tr('The rule stays for the same group, also for hosts that come later') : tr('The hosts stay the same') })}</>
+        <>{rich('{strong}{x1}; the earlier version stays in the history.', { strong: <strong className="font-semibold">{[cve, scopeText(decision, data.kinds), openText(decision), nameOf(severity ?? '')].filter(Boolean).join(', ')}</strong>, x1: stop() + (decision.scope === 'image' ? tr('It stays for any version of the image') : decision.future ? tr('The rule stays for the same group, also for hosts that come later') : tr('The hosts stay the same')) })}</>
       }
       ok={approvalNote(data, terms.state) ? tr('Send for approval') : extend ? tr('Extend') : tr('Save changes')}
       busy={save.isPending}
