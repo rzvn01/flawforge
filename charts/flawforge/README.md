@@ -6,7 +6,7 @@ PostgreSQL is not included. You need a database and a Secret with its address an
 
 ```sh
 helm upgrade --install flawforge oci://ghcr.io/rzvn01/flawforge/charts/flawforge \
-  --version 1.0.0-beta.2 \
+  --version 1.0.0-beta.3 \
   -n flawforge --create-namespace -f my-values.yaml --wait --timeout 30m
 ```
 

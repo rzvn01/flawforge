@@ -31,7 +31,7 @@ import (
 )
 
 // Version is what the About page shows unless APP_VERSION is set. The build can replace it.
-var Version = "1.0.0-beta.2"
+var Version = "1.0.0-beta.3"
 
 // mostDetails is how many questions about single CVEs the scanner gets at once.
 const mostDetails = 4
