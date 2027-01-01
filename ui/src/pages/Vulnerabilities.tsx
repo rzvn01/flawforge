@@ -16,7 +16,7 @@ import { Part } from '@/parts/ui/table'
 import { UnreportedList } from '@/parts/Unreported'
 import { isAny, risksSet } from '@/risks'
 import { useData } from '@/queries'
-import { kindNames, kindsOf, listed } from '@/scanners'
+import { kindNames, kindsOf, listed, orderedOr } from '@/scanners'
 import type { CveRow, List as Rows, Summary } from '@/types'
 import { signedOut, whyName, whyTitle } from '@/unreported'
 import { nameOf, num, plural } from '@/words'
@@ -36,6 +36,7 @@ import { TakenFilters, takenNames } from './vulnerabilities/TakenFilters'
 const sorts = ['id', 'pkg', 'scanner', 'severity', 'score', 'hosts', 'critical', 'high', 'medium', 'low', 'unknown', 'epss', 'due']
 /** An address can ask for several of them, with commas. */
 const listOf = (words: string, name: (word: string) => string) => listed(words.split(',').map(name))
+const commas = (texts: string[]) => texts.join(', ')
 /** What the control offers, and what the address asks for when that is more than one. */
 const orSeveral = (words: readonly string[], asked = '') => [...words, ...(asked && !words.includes(asked) ? [asked] : [])]
 const teamName = (data: Summary, id: string) => (id === 'none' ? tr('No owner team') : (data.owners.find((o) => o.id === id)?.name ?? id))
@@ -58,13 +59,11 @@ function narrowedTo(data: Summary, p: Params, host = tr('One host')) {
     p.window && tr('Window {window}', { window: p.window }),
     p.system,
     p.team && teamName(data, p.team),
-    [
+    (isAny(p) ? orderedOr : commas)([
       p.kev === 'yes' && tr('Known exploited'),
       p.overdue === 'yes' && tr('Past due'),
       p.mine === 'yes' && (data.kinds.image || data.kinds.app ? tr('Owned by my teams') : tr('My teams\' hosts')),
-    ]
-      .filter(Boolean)
-      .join(isAny(p) ? ' or ' : ', '),
+    ].filter((text) => typeof text === 'string')),
     p.fix && (p.fix === 'yes' ? tr('Fix available') : p.fix === 'no' ? tr('No fix available') : noFixNames[p.fix]),
     takenNames[p.taken ?? ''],
     p.unconfirmed === 'yes' && tr('Fix not confirmed'),
@@ -103,7 +102,7 @@ function List() {
   const canReset = !!typed || isNarrowed(params, ['state', 'direction'])
   return (
     <div data-slot="vulnerabilities" className="flex min-w-0 flex-col desk:min-h-0 desk:flex-1">
-      <PageHeader title={narrowed || 'Vulnerabilities'} from={narrowed ? { page: 'Vulnerabilities', name: tr('Vulnerabilities'), params: { state: 'needs-review' } } : undefined} about={<span id="rowcount" aria-live="polite">{count}</span>}>
+      <PageHeader title={narrowed || tr('Vulnerabilities')} from={narrowed ? { page: 'Vulnerabilities', name: tr('Vulnerabilities'), params: { state: 'needs-review' } } : undefined} about={<span id="rowcount" aria-live="polite">{count}</span>}>
         {params.pkg && <LinkButton data-action="to-update" href={linkTo('Plan', { q: params.pkg })}>{tr('Update and hosts')}</LinkButton>}
         <ExportLink />
       </PageHeader>

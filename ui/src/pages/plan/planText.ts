@@ -123,16 +123,15 @@ const hostLine = ({ first, hosts }: PlanStep, kind: AssetKind) => (first.length 
 /** The whole plan in some lines, for a ticket. */
 export function planText(plan: Plan, scope: string, today: string, address?: string) {
   const { kind, steps, all, noFix, windows } = plan
-  const on = kind === 'host' ? 'on' : 'in'
   const gone = steps.at(-1)?.after
   const what = gone && tr('{critical} of {critical2} critical and {exploited} of {exploited4} known exploited findings', { critical: num(gone.critical), critical2: num(all.critical), exploited: num(gone.exploited), exploited4: num(all.exploited) })
   return [
     tr('Updates for {scope}, {today}', { scope, today: shortDate(today) }),
     what ? many(steps.length, '{n} update removes {what}', '{n} updates remove {what}', { what }) : tr('No update helps here'),
-    ...steps.flatMap((s, i) => ['', `${i + 1}. ${plain(s.name)} ${on} ${plural(s.hosts, kind)}`, ...install(s, kind).map((line) => '   ' + line), '   ' + tr('Removes {s}', { s: removes(s) }), ...hostLine(s, kind)]),
+    ...steps.flatMap((s, i) => ['', `${i + 1}. ` + tr(kind === 'host' ? '{name} on {hosts}' : '{name} in {hosts}', { name: plain(s.name), hosts: plural(s.hosts, kind) }), ...install(s, kind).map((line) => '   ' + line), '   ' + tr('Removes {s}', { s: removes(s) }), ...hostLine(s, kind)]),
     ...(address && steps.length ? ['', tr('All {kinds} of each step: {address}', { kinds: tr(kind + 's'), address })] : []),
     ...(windows.length ? ['', tr('Maintenance windows:')] : []),
-    ...windows.map((w) => `- ${w.day ? shortDate(w.day) : tr('No window')}: ${w.steps.length === 1 ? 'step' : 'steps'} ${stepNumbers(w.steps.map((s) => s.n))}, ${plural(w.hosts, kind)}`),
-    ...(noFix.findings ? ['', tr('No known version fixes {noFix} {on} {hosts}', { noFix: removes(noFix), on, hosts: plural(noFix.hosts, kind) })] : []),
+    ...windows.map((w) => `- ${w.day ? shortDate(w.day) : tr('No window')}: ${many(w.steps.length, 'step {steps}', 'steps {steps}', { steps: stepNumbers(w.steps.map((s) => s.n)) })}, ${plural(w.hosts, kind)}`),
+    ...(noFix.findings ? ['', tr(kind === 'host' ? 'No known version fixes {noFix} on {hosts}' : 'No known version fixes {noFix} in {hosts}', { noFix: removes(noFix), hosts: plural(noFix.hosts, kind) })] : []),
   ].join('\n')
 }

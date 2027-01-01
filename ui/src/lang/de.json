@@ -195,6 +195,7 @@
  "Active": "Aktiv",
  "Active decisions owned by your teams, those with past-due findings first.": "Aktive Entscheidungen Ihrer Teams, die mit überfälligen Befunden zuerst.",
  "Add": "Hinzufügen",
+ "Add a block": "Block hinzufügen",
  "Add a block…": "Block hinzufügen…",
  "Add a comment": "Kommentar hinzufügen",
  "Add a comment for your colleagues": "Einen Kommentar für Ihre Kollegen hinzufügen",
@@ -1122,6 +1123,7 @@
  "Median time": "Mittlere Zeit (Median)",
  "Median time to fix": "Mittlere Zeit bis zur Behebung (Median)",
  "Medium": "Mittel",
+ "Medium#width": "Mittel",
  "Menu": "Menü",
  "Messages": "Nachrichten",
  "Monday": "Montag",
@@ -1209,7 +1211,6 @@
  "No hosts yet.": "Noch keine Hosts.",
  "No hosts yet. They appear here after the first read of {x1}.": "Noch keine Hosts. Sie erscheinen hier, sobald {x1} zum ersten Mal gelesen wurde.",
  "No image is there in more than one version": "Kein Image ist in mehr als einer Version vorhanden",
- "No known version fixes {noFix} {on} {hosts}": "Keine bekannte Version behebt {noFix} {on} {hosts}",
  "No longer covers anything": "Deckt nichts mehr ab",
  "No longer in the configuration": "Nicht mehr in der Konfiguration",
  "No longer reported": "Nicht mehr gemeldet",
@@ -2610,6 +2611,7 @@
  "not recorded": "nicht vermerkt",
  "not saved": "nicht gespeichert",
  "not synced yet ({unsynced})": "noch nicht synchronisiert ({unsynced})",
+ "nothing": "nichts",
  "nothing earlier to compare with": "nichts Früheres zum Vergleichen",
  "nothing proves that {program} does not have it": "nichts beweist, dass {program} es nicht hat",
  "nothing shows that anything has changed": "nichts zeigt, dass sich etwas geändert hat",
@@ -2623,6 +2625,7 @@
  "of {open} open findings": "von {open} offenen Befunden",
  "of {package}": "von {package}",
  "of {x1}": "von {x1}",
+ "off#setting": "aus",
  "old assets": "alte Assets",
  "older version": "ältere Version",
  "older version, still runs": "ältere Version, läuft noch",
@@ -2638,6 +2641,7 @@
  "on {os}": "auf {os}",
  "on {other} another decision counts, or it got worse than this one allows": "auf {other} gilt eine andere Entscheidung, oder es wurde schlimmer, als diese zulässt",
  "on {x1}": "auf {x1}",
+ "on#setting": "ein",
  "once {x1} has not reported the finding for {n} hours and its package is there in a fixed version": {
   "one": "sobald {x1} den Befund seit {n} Stunde nicht gemeldet hat und sein Paket dort in einer korrigierten Version vorhanden ist",
   "other": "sobald {x1} den Befund seit {n} Stunden nicht gemeldet hat und sein Paket dort in einer korrigierten Version vorhanden ist"
@@ -2688,6 +2692,10 @@
  "someone": "jemandem",
  "start FlawForge again (with Docker Compose: docker compose up -d)": "starten Sie FlawForge neu (mit Docker Compose: docker compose up -d)",
  "stays without support until {until}{why}": "bleibt ohne Support bis {until}{why}",
+ "steps {steps}": {
+  "one": "Schritt {steps}",
+  "other": "Schritte {steps}"
+ },
  "stored report cannot be read: its findings are not in the lists": "gespeicherter Bericht ist nicht lesbar: seine Befunde fehlen in den Listen",
  "stored reports cannot be read: their findings are not in the lists": "gespeicherte Berichte sind nicht lesbar: ihre Befunde fehlen in den Listen",
  "support ended on {ends}, stays without support until {until}{why}": "Support endete am {ends}, bleibt ohne Support bis {until}{why}",
@@ -2882,7 +2890,7 @@
  "{name}: {hosts}, {support}": "{name}: {hosts}, {support}",
  "{name}: {hosts}. Whether they are supported is not known.": "{name}: {hosts}. Ob sie unterstützt werden, ist nicht bekannt.",
  "{noFix} for the others.": "{noFix} für die anderen.",
- "{noMatch} Search for “{q}” in {x3}.": "{noMatch} Nach „{q}“ suchen in {x3}.",
+ "{noMatch} Search for “{q}” in {first} or {second}.": "{noMatch} Nach „{q}“ suchen in {first} oder {second}.",
  "{noSignIn}, so it saw only what the network shows.{x2}": "{noSignIn}, daher hat er nur gesehen, was das Netzwerk zeigt.{x2}",
  "{notKnown}: {scanner} names no version": "{notKnown}: {scanner} nennt keine Version",
  "{n} CVEs": {

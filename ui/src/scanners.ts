@@ -30,7 +30,7 @@ export const kindsOf = (kinds: Kinds = {}) => kindOrder.filter((kind) => kinds[k
 export const kindsText = (kinds: Kinds = {}) => listed(kindsOf(kinds).map((kind) => plural(kinds[kind] ?? 0, kind)))
 /** The same, also when there are none. */
 export const placesText = (kinds: Kinds = {}) => kindsText(kinds) || plural(0, 'host')
-const orderedOr = (names: string[]) => join(names, 'disjunction')
+export const orderedOr = (names: string[]) => join(names, 'disjunction')
 /** The kinds as words, "host" when there are none. */
 const wordsFor = (kinds?: Kinds): string[] => (kindsOf(kinds).length ? kindsOf(kinds) : ['host'])
 const join = (names: string[], type: 'conjunction' | 'disjunction') =>

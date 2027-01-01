@@ -1,5 +1,5 @@
 import { rich } from '@/rich'
-import { tr } from '@/lang'
+import { inside, tr } from '@/lang'
 import { Plus } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Button } from '@/parts/ui/button'
@@ -25,7 +25,7 @@ export function Section({ title, about, keys, settings, onReset, children }: Sec
         <h2 className="text-base font-semibold">{title}</h2>
         {own.length > 0 && <span className="text-[13px] text-action">{tr('Changed in the app')}</span>}
         {own.map((key) => (
-          <Button key={key} variant="link" className="text-[13px]" data-reset={key} onClick={() => onReset(key)}>{rich('Reset{x1} to the configured value', { x1: keys.length > 1 && ' ' + settingNames[key].toLowerCase() })}</Button>
+          <Button key={key} variant="link" className="text-[13px]" data-reset={key} onClick={() => onReset(key)}>{rich('Reset{x1} to the configured value', { x1: keys.length > 1 && ' ' + inside(settingNames[key]) })}</Button>
         ))}
       </div>
       <p className="mt-0.5 mb-3 max-w-[110ch] text-muted">{about}</p>
@@ -104,7 +104,7 @@ export function Lines<Line extends { key: number }>({ name, heads, columns, line
                       {tr('Move up')}
                     </Button>
                   )}
-                <Button variant="link" data-remove aria-label={tr('Remove {x1} {x2}', { x1: heads[0]?.toLowerCase(), x2: i + 1 })} onClick={() => {
+                <Button variant="link" data-remove aria-label={tr('Remove {x1} {x2}', { x1: heads[0] && inside(heads[0]), x2: i + 1 })} onClick={() => {
                   next.current = lines.length > 1 ? `[data-line]:nth-child(${Math.min(i + 1, lines.length - 1)}) [data-remove]` : '[data-add]'
                   onChange(lines.filter((l) => l.key !== line.key))
                 }}>

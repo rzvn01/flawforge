@@ -1,6 +1,6 @@
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
-import { languages, many, type Pack, speak, tr } from './lang'
+import { languages, many, type Pack, speak, tr, inside } from './lang'
 import words from './words.json'
 
 /** Every text of the pages, as the code has it, and for those that depend on a number the one for 1. */
@@ -53,6 +53,14 @@ describe.each(packs)('the pack $code', ({ code, pack }) => {
 })
 
 describe('speaking', () => {
+  it('writes a name inside a sentence as the language does', () => {
+    speak('de', {})
+    expect(inside('Passwort')).toBe('Passwort')
+    speak('tr', {})
+    expect(inside('İsim')).toBe('isim')
+    speak('en', {})
+    expect([inside('Password'), inside('API token')]).toEqual(['password', 'API token'])
+  })
   it('falls back to English, and fills in values', () => {
     speak('pl', { 'Hosts of {name}': 'Hosty {name}', '{n} hosts': { one: '{n} host', few: '{n} hosty', many: '{n} hostów', other: '{n} hosta' } })
     expect([tr('Hosts of {name}', { name: 'x' }), tr('Nobody translated {name}', { name: 'y' })]).toEqual(['Hosty x', 'Nobody translated y'])

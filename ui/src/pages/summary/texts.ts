@@ -30,7 +30,7 @@ export function movedText({ then, now }: Compared) {
 /** What is accepted today, by severity. */
 export function acceptedText({ findings, levels, exploited }: Report['accepted']) {
   if (!findings) return ''
-  const by = [4, 3, 2, 1, 0].flatMap((i) => (levels[i] ? [`${num(levels[i])} ${levelName(i).toLowerCase()}`] : []))
+  const by = [4, 3, 2, 1, 0].flatMap((i) => (levels[i] ? [`${num(levels[i])} ${levelName(i).toLocaleLowerCase(locale())}`] : []))
   return many(exploited, 'The risk of {findings} is accepted today: {x2}. {x3} of them is known exploited.', 'The risk of {findings} is accepted today: {x2}. {x3} of them are known exploited.', { findings: plural(findings, 'finding'), x2: by.join(', '), x3: exploited ? num(exploited) : tr('None') })
 }
 /** Nothing past due is good news only when something is open at all. */

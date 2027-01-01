@@ -43,6 +43,9 @@ export function many(n: number, one: string, other: string, values?: Values) {
   return fill(text || (n === 1 ? one : other), { n: n.toLocaleString(numberLocale()), ...values })
 }
 
+/** The name of a field or a state inside a sentence. German keeps its capitals, and so does an abbreviation. */
+export const inside = (name: string) => (code === 'de' || /^\p{Lu}{2}/u.test(name) ? name : name.slice(0, 1).toLocaleLowerCase(locale()) + name.slice(1))
+
 /** The best language for somebody who has not chosen one: the first of the browser that there is. */
 export const ofBrowser = (wanted: readonly string[], there: readonly string[]) =>
   wanted.map((w) => there.find((l) => l.toLowerCase() === w.toLowerCase()) ?? there.find((l) => l.split('-')[0] === w.split('-')[0]?.toLowerCase())).find(Boolean) ?? 'en'

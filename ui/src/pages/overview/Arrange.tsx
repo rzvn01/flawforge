@@ -17,7 +17,7 @@ import type { SavedView } from '@/types'
 import { moved, names, toText, usualWidth, viewOf, type Block, type Name, type Own, type Width } from './blocks'
 import { canBeBlock } from './more'
 
-const widthNames = { 1: tr('Narrow'), 2: tr('Medium'), 3: tr('Full width') } as const
+const widthNames = { 1: tr('Narrow'), 2: tr('Medium#width'), 3: tr('Full width') } as const
 function titleOf(name: Name, views: SavedView[]) {
   const id = viewOf(name)
   return id ? (views.find((v) => v.id === id)?.name ?? tr('Saved view')) : names[name as Own]
@@ -140,7 +140,7 @@ export function ArrangeBar({ blocks, arrangement }: { blocks: Block[]; arrangeme
     <div data-slot="arrange" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-(--edge) py-2.5">
       <Select
         name="add-block"
-        aria-label="Add a block"
+        aria-label={tr('Add a block')}
         value=""
         onChange={(e) => {
           const name = e.target.value as Name

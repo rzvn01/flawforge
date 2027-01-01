@@ -1,4 +1,4 @@
-import { many, tr } from '@/lang'
+import { locale, many, tr } from '@/lang'
 import { rich, richMany } from '@/rich'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -21,7 +21,7 @@ export function BulkDialog({ host, cves }: { host: HostDetail; cves: string[] })
     .toReversed()
     .map((level) => [host.cves.filter((c) => c.severity === level && cves.includes(c.id)).length, level] as const)
     .filter(([n]) => n > 0)
-    .map(([n, level]) => n + ' ' + nameOf(level).toLowerCase())
+    .map(([n, level]) => n + ' ' + nameOf(level).toLocaleLowerCase(locale()))
     .join(', ')
   const [terms, setTerms] = useState(() => newTerms(data, { owner: host.team ?? data.user.groups?.[0] }))
   const preview = useMutation({ mutationKey: ['decision'], mutationFn: (request: Parameters<typeof api.previewBulk>[0]) => onCurrent(api.previewBulk(request)) })

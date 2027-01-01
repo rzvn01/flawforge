@@ -34,8 +34,8 @@ export function connectionsLine({ failing, connections, synced }: Pick<SyncState
 const plain = (value: unknown): string => (typeof value === 'string' ? value : JSON.stringify(value))
 /** A value of a setting as text, for the history and for what the configuration says. */
 export function valueText(value: unknown): string {
-  if (value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)) return 'nothing'
-  if (typeof value === 'boolean') return value ? 'on' : 'off'
+  if (value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)) return tr('nothing')
+  if (typeof value === 'boolean') return value ? tr('on#setting') : tr('off#setting')
   if (Array.isArray(value)) return value.map(plain).join(', ')
   const text = plain(value)
   return text.startsWith('-----BEGIN') ? tr('a certificate') : text

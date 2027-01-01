@@ -1,4 +1,4 @@
-import { tr } from '@/lang'
+import { inside, tr } from '@/lang'
 import { rich } from '@/rich'
 import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useState, type ReactNode, type SyntheticEvent } from 'react'
@@ -95,7 +95,7 @@ function Form({ to, kind, detail, mayEdit, hasKey }: { to: To; kind: ConnectionK
     const empty = [...e.currentTarget.elements].find((el): el is HTMLInputElement => el instanceof HTMLInputElement && !el.validity.valid)
     if (empty) {
       const name = labelOf(kind, empty.name)
-      setMissing(!empty.validity.valueMissing ? `${name}: ${empty.validationMessage}` : empty.name === 'password' && moved ? tr('Type the {x1} again: you changed where it goes.', { x1: name.toLowerCase() }) : tr('{name} is needed.', { name }))
+      setMissing(!empty.validity.valueMissing ? `${name}: ${empty.validationMessage}` : empty.name === 'password' && moved ? tr('Type the {x1} again: you changed where it goes.', { x1: inside(name) }) : tr('{name} is needed.', { name }))
       return empty.focus()
     }
     setMissing('')
@@ -234,10 +234,10 @@ function SecretField({ field: f, detail, value, moved, back, hasKey, mayEdit, on
       {hasKey ? (
         <Input id={'connection-' + f.id} name={f.id} type="password" autoComplete="new-password" disabled={!mayEdit} required={(f.needed && !p?.set) || (moved && !!p?.set && !back)} placeholder={!p?.set ? '' : moved && !back ? tr('Type it again') : tr('Leave empty to keep it')} value={value} onChange={(e) => onChange(e.target.value)} />
       ) : (
-        <p data-slot="no-key" className="rounded-control bg-raised px-3 py-2">{rich('A {x1} can only be stored here when the server has a key for it: set {code}, for example to the output of {code2}, and {startAgain}. Until then, set this connection in the configuration.', { x1: f.label.toLowerCase(), code: <code>CONNECTIONS_KEY</code>, code2: <code>{tr('openssl rand -base64 32')}</code>, startAgain })}</p>
+        <p data-slot="no-key" className="rounded-control bg-raised px-3 py-2">{rich('A {x1} can only be stored here when the server has a key for it: set {code}, for example to the output of {code2}, and {startAgain}. Until then, set this connection in the configuration.', { x1: inside(f.label), code: <code>CONNECTIONS_KEY</code>, code2: <code>{tr('openssl rand -base64 32')}</code>, startAgain })}</p>
       )}
       {state && <small className="text-xs text-muted">{state}</small>}
-      {moved && p?.set && !value && <small className="text-xs text-warn">{rich('You changed where it goes. Type the {x1} again: the stored one is not sent anywhere else.', { x1: f.label.toLowerCase() })}</small>}
+      {moved && p?.set && !value && <small className="text-xs text-warn">{rich('You changed where it goes. Type the {x1} again: the stored one is not sent anywhere else.', { x1: inside(f.label) })}</small>}
       {p?.here && p.configured && !back && <small><Button variant="link" className="text-xs" data-back={f.id} disabled={!mayEdit} title={mayEdit ? undefined : switchedOff} onClick={onBack}>{tr('Back to the configuration')}</Button></small>}
     </Labelled>
   )

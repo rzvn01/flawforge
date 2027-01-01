@@ -1,6 +1,6 @@
 import { rich } from '@/rich'
 import { tr } from '@/lang'
-import { Fragment, useEffect, useState, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkTo, listKinds, type Params } from '@/address'
 import { exportUrl, listUrl } from '@/api'
@@ -42,20 +42,13 @@ export function ExportLink() {
   )
 }
 
-const searched = [['Vulnerabilities', 'Vulnerabilities'], ['Hosts', 'Hosts'], ['Packages', 'Packages']] as const
+const searched = [['Vulnerabilities', tr('Vulnerabilities')], ['Hosts', tr('Hosts')], ['Packages', tr('Packages')]] as const
 /** A search without a match: the same words may be a host, a package or a CVE, so the other lists are one click away. */
 export function NoMatch() {
   const { page, params } = useShown()
-  const others = searched.filter(([name]) => name !== page)
-  if (!params.q || others.length === searched.length) return <NoRows>{noMatch}</NoRows>
-  return (
-    <NoRows>{rich('{noMatch} Search for “{q}” in {x3}.', { noMatch, q: params.q, x3: others.map(([name, text], i) => (
-        <Fragment key={name}>
-          {i > 0 && ' or '}
-          <a className="text-action underline underline-offset-3" href={linkTo(name, { q: params.q })}>{text}</a>
-        </Fragment>
-      )) })}</NoRows>
-  )
+  const [first, second, third] = searched.filter(([name]) => name !== page).map(([name, text]) => <a key={name} className="text-action underline underline-offset-3" href={linkTo(name, { q: params.q })}>{text}</a>)
+  if (!params.q || third) return <NoRows>{noMatch}</NoRows>
+  return <NoRows>{rich('{noMatch} Search for “{q}” in {first} or {second}.', { noMatch, q: params.q, first, second })}</NoRows>
 }
 
 interface Props {

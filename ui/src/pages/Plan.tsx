@@ -34,7 +34,7 @@ export function Plan() {
   useOpenStep(linked)
   return (
     <>
-      <PageHeader title={params.host ? tr('Updates for {x1}', { x1: params.name ?? tr('one host') }) : tr('All updates')} from={params.host ? { page: 'Host', name: params.name ?? 'Host', params: { id: params.host } } : undefined} about={tr('{x1} Each row counts only what the rows above it leave. Closed findings, such as accepted risks, do not count.{kind}', { x1: (plan.kind === 'host' ? tr('Which updates to install first.') : tr('Which packages to update first when {x1} are built again.', { x1: kindNames[plan.kind][1].toLowerCase() })), kind: leftOut(plan.kind, plan.kinds) })}>
+      <PageHeader title={params.host ? tr('Updates for {x1}', { x1: params.name ?? tr('one host') }) : tr('All updates')} from={params.host ? { page: 'Host', name: params.name ?? tr('Host'), params: { id: params.host } } : undefined} about={tr('{x1} Each row counts only what the rows above it leave. Closed findings, such as accepted risks, do not count.{kind}', { x1: (plan.kind === 'host' ? tr('Which updates to install first.') : tr('Which packages to update first when {x1} are built again.', { x1: kindNames[plan.kind][1].toLowerCase() })), kind: leftOut(plan.kind, plan.kinds) })}>
         <Button data-action="copyplan" onClick={() => void copyText(planText(plan, scopeName(params, data, plan.kind), dayFromNow(0), location.origin + linkTo('Plan', { ...params, step: undefined })))}>
           <ClipboardCopy />
           {tr('Copy as text')}

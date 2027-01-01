@@ -156,7 +156,7 @@ jobs:
       - working-directory: ui
         run: |
           export FLAWFORGE_BIN="$RUNNER_TEMP/flawforge" FLAWFORGE_PAGES="$RUNNER_TEMP/pages" PAGES=server BROWSER_CHANNEL=chrome
-          for suite in ${{ matrix.suites }}; do LOOKS="${{ matrix.looks }}" node "tests/$suite.js"; done
+          LOOKS="${{ matrix.looks }}" bash tests/run.sh ${{ matrix.suites }}
   # An update, when the old and the new version answer side by side. The test makes both out of this build, with other names
   # for the files of one, so it needs no published version. Firefox is the one that package-lock.json names: each version of
   # playwright-core belongs to one build of it.
@@ -183,7 +183,7 @@ jobs:
       - working-directory: ui
         run: |
           npx --no-install playwright-core install --with-deps firefox
-          FLAWFORGE_BIN="$RUNNER_TEMP/flawforge" PAGES=server BROWSER_CHANNEL=chrome BROWSERS=all node tests/upgrade.js
+          FLAWFORGE_BIN="$RUNNER_TEMP/flawforge" PAGES=server BROWSER_CHANNEL=chrome BROWSERS=all bash tests/run.sh upgrade
   # The image of a commit is there early, for trying it out. The tag "main" moves only when the tests have passed.
   image:
     runs-on: ubuntu-latest

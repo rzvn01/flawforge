@@ -1,4 +1,4 @@
-import { many, tr } from '@/lang'
+import { locale, many, tr } from '@/lang'
 import { rich } from '@/rich'
 import { Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -33,7 +33,7 @@ export function agentSentence({ agents, wazuh = true, kinds = {}, scanners = [],
   if (!agents) return tr('Machines with findings in the latest complete inventory.{unknown}', { unknown })
   const parts = ['active', 'disconnected', 'never-connected', 'pending', 'removed', 'unknown'].flatMap((status) => {
     const n = agents.byStatus[status]
-    return n ? num(n) + ' ' + (agentNames[status] ?? status).toLowerCase().replace('wazuh', 'Wazuh') : []
+    return n ? num(n) + ' ' + (agentNames[status] ?? status).toLocaleLowerCase(locale()).replace('wazuh', 'Wazuh') : []
   })
   const all = sum(Object.values(agents.byStatus).map((n) => n ?? 0))
   const clean = agents.clean ? many(agents.clean, ', {n} has no open findings', ', {n} have no open findings') : ''

@@ -1,5 +1,5 @@
 import { richMany } from '@/rich'
-import { tr } from '@/lang'
+import { inside, tr } from '@/lang'
 import { linkTo, linkToCve } from '@/address'
 import { go } from '@/navigation'
 import { HostName } from '@/parts/cells'
@@ -21,7 +21,7 @@ export function Decided({ decisions, accepted }: Pick<Report, 'decisions' | 'acc
   return (
     <>
       {today}
-      {!made ? <p className="px-(--edge) pb-2 text-muted">{tr('No decision was made in this time.')}</p> : <p className="px-(--edge) pb-2">{richMany(made, '{n} decision in this time: {x1}.', '{n} decisions in this time: {x1}.', { x1: byState.map(({ state, n }) => `${num(n)} ${stateName(state).toLowerCase()}`).join(', ') })}</p>}
+      {!made ? <p className="px-(--edge) pb-2 text-muted">{tr('No decision was made in this time.')}</p> : <p className="px-(--edge) pb-2">{richMany(made, '{n} decision in this time: {x1}.', '{n} decisions in this time: {x1}.', { x1: byState.map(({ state, n }) => `${num(n)} ${inside(stateName(state))}`).join(', ') })}</p>}
       {risks.length > 0 && (
         <Table>
           <TableHead>
