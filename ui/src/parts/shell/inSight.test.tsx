@@ -52,8 +52,13 @@ it('has "Sync" for everybody and says who may use it', () => {
   expect(screen.getByText('Read only')).toBeInTheDocument()
 })
 it('has "Sync" also where nothing is connected', () => {
-  show(<Shell />, { wazuh: false, sync: { ...summary().sync, connections: 0 } })
+  show(<Shell />, { wazuh: false, sync: { ...summary().sync, wazuh: false, connections: 0 } })
   off('Sync', 'Nothing is connected that could be read')
+})
+it('reads a Wazuh server that was added on the page', () => {
+  show(<Shell />, { wazuh: true, sync: { ...summary().sync, wazuh: false, connections: 1, synced: new Date().toISOString() } })
+  expect(screen.getByRole('button', { name: 'Sync' })).toBeEnabled()
+  expect(screen.getByText(/^Synced/)).toBeInTheDocument()
 })
 it('has "Save this view" on every page', () => {
   show(<SavedViews />)
