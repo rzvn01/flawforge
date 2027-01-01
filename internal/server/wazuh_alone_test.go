@@ -18,7 +18,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/rzvn01/flawforge/internal/auth"
 	"github.com/rzvn01/flawforge/internal/scan/wazuhtest"
+	"github.com/rzvn01/flawforge/internal/store"
 	"github.com/rzvn01/flawforge/internal/triage"
 )
 
@@ -203,6 +205,7 @@ func TestChecksAndLinksOfAServerFromThePage(t *testing.T) {
 		plays.ServeHTTP(w, r)
 	}))
 	c := liveSettings(t, &indexer{Server: one}, map[string]string{"DATABASE_URL": address, "LISTEN_MINUTES": "15", "ADMIN_USERNAME": "admin", "ADMIN_PASSWORD": "the first password", "CONNECTIONS_KEY": randomKey(), "WAZUH_API_RATE": "6000",
+		"OWNER_GROUPS": `{"g-a":"Team A"}`, "HOST_OWNERS": `[{"match":"till","team":"g-a"}]`,
 		"INDEXER_URL": "", "INDEXER_USERNAME": "", "INDEXER_PASSWORD": ""})
 	a, b := start(t, c), start(t, c)
 	defer func() { a.Close(); b.Close() }()
@@ -253,6 +256,16 @@ func TestChecksAndLinksOfAServerFromThePage(t *testing.T) {
 	equal(t, "nothing of the other server", failing(a, "Office"), 0)
 	equal(t, "the link", host(b, "Shops")["inWazuh"], "https://wazuh.example.org/app/endpoints-summary#/agents?tab=welcome&agent=001")
 	equal(t, "no link", host(b, "Office")["inWazuh"], nil)
+
+	// Who sees only the hosts of a team gets the same link for them, and nothing about others.
+	hash, err := auth.HashPassword(t.Context(), testPassword)
+	ok(t, err)
+	ok(t, b.db.SaveUser(t.Context(), store.User{Username: "tom", Name: "tom", Role: auth.TeamReader, Groups: []string{"g-a"}, Hash: hash, Changed: "x"}))
+	tom := &person{t: t}
+	tom.send(b, http.MethodPost, "/login", "application/x-www-form-urlencoded", []byte(url.Values{"username": {"tom"}, "password": {testPassword}}.Encode()))
+	till, desk := "GET /hosts/"+triage.OnServer(triage.KeyOf(ids["Shops"]), "001@till"), "GET /hosts/"+triage.OnServer(triage.KeyOf(ids["Office"]), "001@desk")
+	equal(t, "the link for a team", tom.v1(b, till, nil, 200)["inWazuh"], "https://wazuh.example.org/app/endpoints-summary#/agents?tab=welcome&agent=001")
+	tom.v1(b, desk, nil, http.StatusNotFound)
 
 	id := url.PathEscape(ids["Shops"])
 	shown := me.use(a, "show", id, nil, 200)

@@ -473,10 +473,9 @@ func TestViewsUseTheirStateOnly(t *testing.T) {
 		}
 	}
 	fine := map[string]bool{"vex": true, "cfg": true}
-	// These ask the database and look after themselves: syncHolders and doublesIn do nothing for a team
-	// reader, and proveEmpty asks only
-	// about hosts that are in the view.
-	careful := map[string]bool{"syncHolders": true, "doublesIn": true, "proveEmpty": true}
+	// These look after themselves: syncHolders and doublesIn do nothing for a team reader, proveEmpty asks the database only
+	// about hosts that are in the view, and inWazuh gives only the address of a server that knows a host of the view.
+	careful := map[string]bool{"syncHolders": true, "doublesIn": true, "proveEmpty": true, "inWazuh": true}
 	var look func(f *ast.FuncDecl, seen map[string]bool) []string
 	look = func(f *ast.FuncDecl, seen map[string]bool) (out []string) {
 		if seen[f.Name.Name] {
