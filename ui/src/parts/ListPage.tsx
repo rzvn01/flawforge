@@ -37,7 +37,7 @@ export function ExportLink() {
     <>
       <SaveViewButton />
       {(listKinds[page] ?? 'vulnerabilities') === 'vulnerabilities' && <FileLinks url={exportUrl('findings.csv', given(params))} label={tr('Findings')} title={tr('One row for each finding: a vulnerability on one host, with its dates and decision')} />}
-      <FileLinks url={listUrl(listKinds[page] ?? 'vulnerabilities', given(params))} {...((listKinds[page] ?? 'vulnerabilities') === 'vulnerabilities' ? { label: 'CVEs', title: tr('One row for each CVE, with its number of hosts') } : { title: tr('All rows of this list, with its search and filters') })} />
+      <FileLinks url={listUrl(listKinds[page] ?? 'vulnerabilities', given(params))} {...((listKinds[page] ?? 'vulnerabilities') === 'vulnerabilities' ? { label: tr('CVEs'), title: tr('One row for each CVE, with its number of hosts') } : { title: tr('All rows of this list, with its search and filters') })} />
     </>
   )
 }

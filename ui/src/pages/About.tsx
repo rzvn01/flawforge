@@ -86,7 +86,7 @@ function feedFacts({ live, feeds }: AboutData): [string, ReactNode][] {
   const list = (n: number, part: FeedPart | null | undefined) => (
     <>
       <span className={n ? undefined : 'text-late'}>
-        {n ? num(n) + ' CVEs' : tr('Not loaded')}
+        {n ? plural(n, 'CVE') : tr('Not loaded')}
         {part && tr(', of {day}', { day: shortDate(part.day) })}
         {part?.old && <span className="text-late">{tr(', old')}</span>}
       </span>

@@ -85,6 +85,7 @@
  ", {then} on {thenDay}": ", {then} la {thenDay}",
  ", {x1} of {of}": ", {x1} din {of}",
  ", {x1} when saved{x2}": ", {x1} la salvare{x2}",
+ ". Both accounts have the same name or mail address": ". Ambele conturi au același nume sau aceeași adresă de e-mail",
  ". None of them are open, {closed} closed by a decision": ". Niciuna nu este deschisă, {closed} închise printr-o decizie",
  ". Not counted: {left}": ". Nenumărate: {left}",
  ". Owner: {owner}": ". Responsabil: {owner}",
@@ -436,6 +437,7 @@
  "CISA or the EU": "CISA sau a UE",
  "CVE ID": "CVE",
  "CVE, host or package": "CVE, host sau pachet",
+ "CVEs": "CVE-uri",
  "CVEs awaiting review": "CVE-uri de analizat",
  "CVEs found": "CVE-uri găsite",
  "CVEs on the known exploited list of {x1}": "CVE-uri de pe lista de exploatare cunoscută a {x1}",
@@ -2648,6 +2650,7 @@
  "load the list": "încărcați lista",
  "marked by {unconfirmed}, {at}": "marcată de {unconfirmed}, {at}",
  "marked fixed, but {data} still reports them": "marcate ca remediate, dar {data} încă le raportează",
+ "months": "luni",
  "more than": "mai mult de",
  "names that cannot be written safely": "nume care nu pot fi scrise în siguranță",
  "need a version that depends on the system.": "au nevoie de o versiune care depinde de sistem.",
@@ -2703,7 +2706,6 @@
  "on an image whose build is not known": "pe o imagine al cărei build nu este cunoscut",
  "on images whose build is not known": "pe imagini al căror build nu este cunoscut",
  "on this list": "din această listă",
- "on time, past due:": "în termen, cu termen depășit:",
  "on which days each scanner looked at each host, and which hosts it did not see": "în ce zile s-a uitat fiecare scanner la fiecare host și ce hosturi nu a văzut",
  "on {lateKinds}, {x2} of open work is on time": "pe {lateKinds}, {x2} din lucrul deschis este la timp",
  "on {name}": "pe {name}",
@@ -3111,6 +3113,11 @@
   "one": "{n} constatare nu mai este raportată.",
   "few": "{n} constatări nu mai sunt raportate.",
   "other": "{n} de constatări nu mai sunt raportate."
+ },
+ "{n} findings awaiting review": {
+  "one": "{n} constatare în așteptarea analizei",
+  "few": "{n} constatări în așteptarea analizei",
+  "other": "{n} de constatări în așteptarea analizei"
  },
  "{n} findings by severity": {
   "one": "{n} constatare după severitate",

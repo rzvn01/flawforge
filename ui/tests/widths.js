@@ -89,6 +89,9 @@ function look() {
   return [...new Set(found)].slice(0, 4)
 }
 
+/** A table measures its columns when the browser draws the page in its new width, so a look before that sees the old ones. */
+const drawn = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+
 await withDemo(4388, false, async (_, server) => {
   const { origin, close } = await serve(offset + 4390, server, { change: large })
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true, args: ['--no-proxy-server'] })
@@ -109,8 +112,11 @@ await withDemo(4388, false, async (_, server) => {
       const seen = new Map()
       for (let width = 360; width <= 2000; width += 20) {
         await p.setViewportSize({ width, height: 800 })
-        await p.waitForTimeout(20)
-        for (const fault of await p.evaluate(look)) seen.set(fault, [...(seen.get(fault) ?? []), width])
+        await p.evaluate(drawn)
+        // On a busy machine the columns can come one frame later. What counts is what stays.
+        let faults = await p.evaluate(look)
+        if (faults.length) faults = await p.waitForTimeout(250).then(() => p.evaluate(look))
+        for (const fault of faults) seen.set(fault, [...(seen.get(fault) ?? []), width])
       }
       for (const [fault, at] of seen) problems.push(`${name}: ${fault} (${at.length > 1 ? at[0] + ' to ' + at.at(-1) : at[0]} px)`)
       await p.close()

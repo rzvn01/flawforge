@@ -80,6 +80,7 @@
  ", {then} on {thenDay}": ", {then} am {thenDay}",
  ", {x1} of {of}": ", {x1} von {of}",
  ", {x1} when saved{x2}": ", {x1} beim Speichern{x2}",
+ ". Both accounts have the same name or mail address": ". Beide Konten haben denselben Namen oder dieselbe E-Mail-Adresse",
  ". None of them are open, {closed} closed by a decision": ". Keiner davon ist offen, {closed} durch eine Entscheidung geschlossen",
  ". Not counted: {left}": ". Nicht gezählt: {left}",
  ". Owner: {owner}": ". Zuständig: {owner}",
@@ -415,6 +416,7 @@
  "CISA or the EU": "CISA oder der EU",
  "CVE ID": "CVE-ID",
  "CVE, host or package": "CVE, Host oder Paket",
+ "CVEs": "CVEs",
  "CVEs awaiting review": "CVEs mit ausstehender Prüfung",
  "CVEs found": "Gefundene CVEs",
  "CVEs on the known exploited list of {x1}": "CVEs auf der Liste bekannt ausgenutzter Schwachstellen von {x1}",
@@ -2579,6 +2581,7 @@
  "load the list": "Liste laden",
  "marked by {unconfirmed}, {at}": "markiert von {unconfirmed}, {at}",
  "marked fixed, but {data} still reports them": "als behoben markiert, aber {data} meldet sie noch",
+ "months": "Monate",
  "more than": "mehr als",
  "names that cannot be written safely": "Namen, die sich nicht sicher schreiben lassen",
  "need a version that depends on the system.": "brauchen eine Version, die vom System abhängt.",
@@ -2633,7 +2636,6 @@
  "on an image whose build is not known": "auf einem Image, dessen Build nicht bekannt ist",
  "on images whose build is not known": "auf Images, deren Build nicht bekannt ist",
  "on this list": "auf dieser Liste",
- "on time, past due:": "fristgerecht, überfällig:",
  "on which days each scanner looked at each host, and which hosts it did not see": "an welchen Tagen jeder Scanner welchen Host geprüft hat, und welche Hosts er nicht gesehen hat",
  "on {lateKinds}, {x2} of open work is on time": "auf {lateKinds}, {x2} der offenen Arbeit ist fristgerecht",
  "on {name}": "auf {name}",
@@ -3001,6 +3003,10 @@
  "{n} findings are no longer reported.": {
   "one": "{n} Befund wird nicht mehr gemeldet.",
   "other": "{n} Befunde werden nicht mehr gemeldet."
+ },
+ "{n} findings awaiting review": {
+  "one": "{n} Befund zu prüfen",
+  "other": "{n} Befunde zu prüfen"
  },
  "{n} findings by severity": {
   "one": "{n} Befund nach Schweregrad",

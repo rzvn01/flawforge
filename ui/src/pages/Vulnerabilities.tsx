@@ -1,4 +1,4 @@
-import { tr } from '@/lang'
+import { many, tr } from '@/lang'
 import { rich } from '@/rich'
 import { ListOrdered } from 'lucide-react'
 import { useState } from 'react'
@@ -19,7 +19,7 @@ import { useData } from '@/queries'
 import { kindNames, kindsOf, listed, orderedOr } from '@/scanners'
 import type { CveRow, List as Rows, Summary } from '@/types'
 import { signedOut, whyName, whyTitle } from '@/unreported'
-import { nameOf, num, plural } from '@/words'
+import { nameOf, plural } from '@/words'
 import { PagePart, PageParts, PartTabs, useAsTabs } from '@/parts/PageParts'
 import { noFixNames, reasonsOf } from '@/noFix'
 import { BarFilter, type Option } from './vulnerabilities/BarFilter'
@@ -77,7 +77,7 @@ function narrowedTo(data: Summary, p: Params, host = tr('One host')) {
     .join(', ')
 }
 
-const parts = [{ name: 'cves', title: 'CVEs' }, { name: 'matrix', title: tr('By status and severity') }]
+const parts = [{ name: 'cves', title: tr('CVEs') }, { name: 'matrix', title: tr('By status and severity') }]
 export const Vulnerabilities = () => (
   <PageParts parts={parts}>
     <List />
@@ -97,8 +97,9 @@ function List() {
   const narrowed = narrowedTo(data, params, list.host)
   /** The list of exploited CVEs never loaded: say so instead of counting zero. */
   const kevUnknown = params.kev === 'yes' && !data.feeds.loaded
-  const findings = list.findings == null ? '' : ', ' + plural(list.findings, 'finding')
-  const count = kevUnknown ? tr('Not available') : num(list.total) + (list.total === 1 ? ' CVE' : ' CVEs') + findings + (params.state === 'needs-review' ? ' ' + tr('awaiting review') : '')
+  const waiting = params.state === 'needs-review'
+  const findings = list.findings == null ? waiting && ' ' + tr('awaiting review') : ', ' + (waiting ? many(list.findings, '{n} finding awaiting review', '{n} findings awaiting review') : plural(list.findings, 'finding'))
+  const count = kevUnknown ? tr('Not available') : plural(list.total, 'CVE') + (findings || '')
   const canReset = !!typed || isNarrowed(params, ['state', 'direction'])
   return (
     <div data-slot="vulnerabilities" className="flex min-w-0 flex-col desk:min-h-0 desk:flex-1">

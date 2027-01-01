@@ -87,7 +87,7 @@ function PastDue() {
             <SeverityGauge severity={i} />
             {levelName(i)}
             <small className="text-[13px] text-muted">
-              {ownDeadlines ? 'normally ' : ''}{plural(sla.days[level as keyof Sla['days']], 'day')}, {open ? share(open - late, open) : '100%'} of {plural(open, 'open finding')}{' '}{tr('on time, past due:')}
+              {tr(ownDeadlines ? 'normally {days}, {share} of {findings} on time, past due:' : '{days}, {share} of {findings} on time, past due:', { days: plural(sla.days[level as keyof Sla['days']], 'day'), share: open ? share(open - late, open) : '100%', findings: plural(open, 'open finding') })}
             </small>
           </>
         }

@@ -109,7 +109,7 @@ function OneSet({ id }: { id: string }) {
             [tr('Reason'), set.reason],
             [tr('Owner'), set.owner],
             [tr('Saved by'), personOf(set, true)],
-            ...(approval ? [[tr('Approved by'), `${personOf(approval, true)}, ${momentWithYear(approval.at)}${approval.same ? '. Both accounts have the same name or mail address' : ''}`] as [string, string]] : []),
+            ...(approval ? [[tr('Approved by'), `${personOf(approval, true)}, ${momentWithYear(approval.at)}${approval.same ? tr('. Both accounts have the same name or mail address') : ''}`] as [string, string]] : []),
             [tr('Ends at 00:00 UTC'), set.expires ? shortDate(set.expires) : tr('No end date')],
             [tr('Severity when saved'), data.levels.flatMap((level, i) => (set.bySeverity[i] ? [`${num(set.bySeverity[i])} ${nameOf(level)}`] : [])).reverse().join(', ')],
             ...(set.again ? [[tr('Goes on from'), <a key="a" className="underline underline-offset-3 hover:text-action" href={linkTo('Many', { id: set.again })}>{tr('an earlier decision')}</a>] as [string, React.ReactNode]] : []),

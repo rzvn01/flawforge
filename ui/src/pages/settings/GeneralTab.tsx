@@ -59,10 +59,10 @@ export function GeneralTab({ settings, draft, onChange, onReset }: PartProps) {
         <NumberField name="quietDays" label={tr('Days')} min={0} max={1095} value={draft.quietDays} saved={saved.quietDays} helm={helm.quietDays} onChange={(quietDays) => onChange({ quietDays })} />
       </Section>
       <Section {...common} title={tr('Scanned hosts')} keys={['scanDays']} about={tr('A host counts as scanned if a scanner checked it within this many days. This does not affect findings or deadlines.')}>
-        <NumberField name="scanDays" label={tr('Within')} unit="days" min={1} max={365} value={draft.scanDays} saved={saved.scanDays} helm={helm.scanDays} onChange={(scanDays) => onChange({ scanDays })} />
+        <NumberField name="scanDays" label={tr('Within')} unit={tr('days')} min={1} max={365} value={draft.scanDays} saved={saved.scanDays} helm={helm.scanDays} onChange={(scanDays) => onChange({ scanDays })} />
       </Section>
       <Section {...common} title={tr('End of life')} keys={['supportMonths']} about={tr('How many months before vendor support ends the pages, the report and the weekly message warn about it. With 0, they warn only once it has ended. This does not affect findings or deadlines.')}>
-        <NumberField name="supportMonths" label={tr('Before the end')} unit="months" min={0} max={60} value={draft.supportMonths} saved={saved.supportMonths} helm={helm.supportMonths} onChange={(supportMonths) => onChange({ supportMonths })} />
+        <NumberField name="supportMonths" label={tr('Before the end')} unit={tr('months')} min={0} max={60} value={draft.supportMonths} saved={saved.supportMonths} helm={helm.supportMonths} onChange={(supportMonths) => onChange({ supportMonths })} />
       </Section>
       <Section {...common} title={tr('Notice')} keys={['notice']} about={tr('Shown above every page, for example before maintenance. Leave empty for none.')}>
         <Textarea name="notice" maxLength={300} rows={2} aria-label={tr('Notice')} className="max-w-[110ch]" value={draft.notice} onChange={(e) => onChange({ notice: e.target.value })} />

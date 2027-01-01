@@ -43,7 +43,7 @@ export function HostPage() {
   const facts = factsSentence(host, data)
   const dashboard = data.dashboardUrl?.replace(/\/$/, '')
   const parts = [
-    { name: 'cves', title: `CVEs (${num(host.total)})` },
+    { name: 'cves', title: tr('CVEs') + ` (${num(host.total)})` },
     { name: 'more', title: tr('Reports and changes') },
     ...(host.checks?.length ? [{ name: 'checks', title: tr('Insecure settings') }] : []),
   ]

@@ -85,6 +85,7 @@
  ", {then} on {thenDay}": ", {then} le {thenDay}",
  ", {x1} of {of}": ", {x1} sur {of}",
  ", {x1} when saved{x2}": ", {x1} à l’enregistrement{x2}",
+ ". Both accounts have the same name or mail address": ". Les deux comptes ont le même nom ou la même adresse e-mail",
  ". None of them are open, {closed} closed by a decision": ". Aucun n’est ouvert, clos par une décision : {closed}",
  ". Not counted: {left}": ". Non comptés : {left}",
  ". Owner: {owner}": ". Responsable : {owner}",
@@ -436,6 +437,7 @@
  "CISA or the EU": "CISA ou UE",
  "CVE ID": "ID CVE",
  "CVE, host or package": "CVE, hôte ou paquet",
+ "CVEs": "CVE",
  "CVEs awaiting review": "CVE en attente d’examen",
  "CVEs found": "CVE trouvées",
  "CVEs on the known exploited list of {x1}": "CVE figurant sur la liste des exploitations connues ({x1})",
@@ -2648,6 +2650,7 @@
  "load the list": "charger la liste",
  "marked by {unconfirmed}, {at}": "marqué par {unconfirmed}, {at}",
  "marked fixed, but {data} still reports them": "marqués comme corrigés, mais toujours signalés par {data}",
+ "months": "mois",
  "more than": "plus de",
  "names that cannot be written safely": "des noms qui ne peuvent pas être écrits de façon sûre",
  "need a version that depends on the system.": "nécessitent une version qui dépend du système.",
@@ -2703,7 +2706,6 @@
  "on an image whose build is not known": "sur une image dont le build est inconnu",
  "on images whose build is not known": "sur des images dont le build est inconnu",
  "on this list": "de cette liste",
- "on time, past due:": "dans les délais, en retard :",
  "on which days each scanner looked at each host, and which hosts it did not see": "quels jours chaque scanner a examiné chaque hôte, et quels hôtes il n’a pas vus",
  "on {lateKinds}, {x2} of open work is on time": "sur {lateKinds}, {x2} du travail en cours est dans les délais",
  "on {name}": "sur {name}",
@@ -3111,6 +3113,11 @@
   "one": "{n} constat n’est plus signalé.",
   "many": "{n} constats ne sont plus signalés.",
   "other": "{n} constats ne sont plus signalés."
+ },
+ "{n} findings awaiting review": {
+  "one": "{n} constat en attente d’examen",
+  "many": "{n} constats en attente d’examen",
+  "other": "{n} constats en attente d’examen"
  },
  "{n} findings by severity": {
   "one": "{n} constat par gravité",

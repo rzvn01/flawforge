@@ -47,7 +47,7 @@ interface NumberProps {
   unit?: string
   title?: string
 }
-export function NumberField({ name, label, value, onChange, saved, helm, min = 1, max = 3650, unit = 'days', title }: NumberProps) {
+export function NumberField({ name, label, value, onChange, saved, helm, min = 1, max = 3650, unit = tr('days'), title }: NumberProps) {
   return (
     <div title={title}>
       <Field name={label} hint={saved === helm ? undefined : tr('Configured: {helm}', { helm })} className="w-40">

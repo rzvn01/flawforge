@@ -6,7 +6,7 @@ All notable changes to FlawForge are documented in this file. Back up the Postgr
 
 ### Added
 
-- The pages are available in French, German and Romanian. FlawForge uses the language of the browser, and everyone can choose another one under *Appearance*. Administrators set the default. The translations were made by a machine, and corrections are welcome.
+- The pages are available in French, German, Romanian and Spanish. FlawForge uses the language of the browser, and everyone can choose another one under *Appearance*. Administrators set the default. The translations were made by a machine, and corrections are welcome.
 - A risk that was accepted while there was no fix awaits review again once a fix is known. The list of hosts says why. Decisions from before this version stay as they are.
 - The SIEM gets an event for each new finding of Wazuh (`finding-new`).
 - *Host facts* can mark hosts that are reachable from the internet. *Hosts* and *Vulnerabilities* have a filter for them.

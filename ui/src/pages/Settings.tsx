@@ -42,7 +42,7 @@ export function Settings() {
 
 const tabs: [SettingsTab, string][] = [
   ['general', tr('General')],
-  ['teams', 'Teams'],
+  ['teams', tr('Teams')],
   ['host-facts', tr('Host facts')],
   ['notifications', tr('Notifications')],
   ['ticket-systems', tr('Ticket systems')],

@@ -448,7 +448,7 @@ Everyone chooses for themselves in the menu under their name, and the choice is 
 
 Each look is there in light and dark, and in two densities: comfortable has larger rows and text; in tables the text grows only in a window that is wide enough, and a phone has only one density. FlawForge also follows the contrast themes of Windows.
 
-**Language.** The pages are available in English, French, German and Romanian. Without a choice they use the language of the browser, and dates and numbers follow it. Descriptions of vulnerabilities, texts of scanners, messages of the server, notifications, exports and the API are in English. The translations were made by a machine; [corrections are welcome](../CONTRIBUTING.md#translations).
+**Language.** The pages are available in English, French, German, Romanian and Spanish. Without a choice they use the language of the browser, and dates and numbers follow it. Descriptions of vulnerabilities, texts of scanners, messages of the server, notifications, exports and the API are in English. The translations were made by a machine; [corrections are welcome](../CONTRIBUTING.md#translations).
 
 **Layout.** How the app is arranged. A link works in every layout: it opens the same page with the same filters in the layout of whoever follows it.
 
