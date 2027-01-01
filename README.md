@@ -88,7 +88,8 @@ Each scanner is a connector of its own, and none of them is required.
 | Qualys VMDR | yes¹ | |
 | Rapid7 InsightVM | yes¹ | |
 | Trivy | Trivy Operator, Harbor | JSON |
-| Wazuh 4.8 or later, Wazuh 5 | yes, version 5 tested with Linux hosts and with records of Windows hosts | |
+| Wazuh 4.8 or later | yes | |
+| Wazuh 5 | yes, tested with Linux hosts and with records of Windows hosts | |
 | Others | | CycloneDX, SARIF 2.1.0 |
 
 ¹ Tested against a simulated server only. Feedback from real installations is welcome.
