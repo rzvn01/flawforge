@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { useEffect } from 'react'
 import { linkTo, type Params } from '@/address'
 import { createStore } from '@/lib/store'
@@ -5,10 +6,10 @@ import { useShown } from '@/navigation'
 import { tabList, tabLook } from '@/parts/tabs'
 
 const tabs = [
-  { page: 'Dashboard', name: 'Figures' },
-  { page: 'Summary', name: 'Summary' },
-  { page: 'Fixes', name: 'Fixes' },
-  { page: 'Evidence', name: 'Evidence' },
+  { page: 'Dashboard', name: tr('Figures') },
+  { page: 'Summary', name: tr('Summary') },
+  { page: 'Fixes', name: tr('Fixes') },
+  { page: 'Evidence', name: tr('Evidence') },
 ] as const
 const ofEvidence = ['period', 'from', 'to'], ofSummary = [...ofEvidence, 'team', 'group']
 const kept = createStore<Params>({})
@@ -23,7 +24,7 @@ export function ReportTabs() {
     if (own) kept.set(chosen)
   })
   return (
-    <nav data-slot="tabs" aria-label="Reports" className={tabList}>
+    <nav data-slot="tabs" aria-label={tr('Reports')} className={tabList}>
       {tabs.map((t) => (
         <a key={t.page} href={linkTo(t.page, t.page === 'Summary' ? chosen : t.page === 'Evidence' ? pick(chosen, ofEvidence) : t.page === 'Fixes' ? pick(chosen, ['team']) : {})} aria-current={t.page === page ? 'page' : undefined} className={tabLook}>
           {t.name}

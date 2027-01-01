@@ -1,4 +1,6 @@
 // Blocks that somebody adds to Overview. Each asks for its own data, and only where it is shown.
+import { many, tr } from '@/lang'
+import { rich } from '@/rich'
 import { useQuery } from '@tanstack/react-query'
 import { linkTo, linkToCve, listKinds, readAddress } from '@/address'
 import { connectionState } from '@/connections'
@@ -26,13 +28,13 @@ export function TeamsLate() {
       {!data ? (
         <NotYet error={error} />
       ) : !data.items.length ? (
-        <Nothing>No teams yet.</Nothing>
+        <Nothing>{tr('No teams yet.')}</Nothing>
       ) : (
         <Table>
           <TableHead>
-            <HeadCell>Team</HeadCell>
-            <HeadCell numeric className="w-22">Past due</HeadCell>
-            <HeadCell numeric className="w-21">Open</HeadCell>
+            <HeadCell>{tr('Team')}</HeadCell>
+            <HeadCell numeric className="w-22">{tr('Past due')}</HeadCell>
+            <HeadCell numeric className="w-21">{tr('Open')}</HeadCell>
           </TableHead>
           <tbody>
             {data.items.toSorted((a, b) => b.overdue - a.overdue).slice(0, few).map((t) => (
@@ -56,17 +58,17 @@ export function EndingSoon() {
   const { user } = useData()
   const { data: mine, error } = useQuery({ queryKey: ['list', 'expiring', 'own', user.actor], queryFn: () => endingFor(user, few) })
   return (
-    <Part name="ending" title={names.ending} about="Yours and those of your teams, within 30 days" href={linkTo('Expiring', { days: '30' })}>
+    <Part name="ending" title={names.ending} about={tr('Yours and those of your teams, within 30 days')} href={linkTo('Expiring', { days: '30' })}>
       {!mine ? (
         <NotYet error={error} />
       ) : !mine.length ? (
-        <Nothing>None of them ends soon.</Nothing>
+        <Nothing>{tr('None of them ends soon.')}</Nothing>
       ) : (
         <Table>
           <TableHead>
-            <HeadCell className="w-39">Vulnerability</HeadCell>
-            <HeadCell>Decision</HeadCell>
-            <HeadCell numeric className="w-28">Ends</HeadCell>
+            <HeadCell className="w-39">{tr('Vulnerability')}</HeadCell>
+            <HeadCell>{tr('Decision')}</HeadCell>
+            <HeadCell numeric className="w-28">{tr('Ends')}</HeadCell>
           </TableHead>
           <tbody>
             {mine.map((e) => (
@@ -78,9 +80,9 @@ export function EndingSoon() {
                     e.cve && <CveLink id={e.cve} className="hover:text-action hover:underline">{e.cve}</CveLink>
                   )}
                 </Cell>
-                <Cell data-cut title={`${stateName(e.state)} by ${personOf(e)}`}>
+                <Cell data-cut title={tr('{state} by {e}', { state: stateName(e.state), e: personOf(e) })}>
                   {stateName(e.state)}
-                  <small className="ml-2 text-[13px] text-muted">by {personOf(e)}</small>
+                  <small className="ml-2 text-[13px] text-muted">{rich('by {e}', { e: personOf(e) })}</small>
                 </Cell>
                 <Cell numeric>{e.expires ? shortDate(e.expires) : '–'}</Cell>
               </Row>
@@ -99,12 +101,12 @@ export function ScannerStates() {
       {!data ? (
         <NotYet error={error} />
       ) : !data.items.length ? (
-        <Nothing>FlawForge reads no scanner by itself yet.</Nothing>
+        <Nothing>{tr('FlawForge reads no scanner by itself yet.')}</Nothing>
       ) : (
         <Table>
           <TableHead>
-            <HeadCell>Name</HeadCell>
-            <HeadCell>State</HeadCell>
+            <HeadCell>{tr('Name')}</HeadCell>
+            <HeadCell>{tr('State')}</HeadCell>
           </TableHead>
           <tbody>
             {data.items.map((c) => {
@@ -127,27 +129,27 @@ export function ScannerStates() {
 /** How many hosts a scanner has looked at lately, for all and for each owner team. What is not known does not count. */
 export function ScannedLately() {
   const { coverage } = useData()
-  if (!coverage) return <Part name="scanned" title={names.scanned}><Nothing>This is not known.</Nothing></Part>
-  const rows = [{ id: '', name: 'All', ...coverage }, ...(coverage.teams ?? [])]
+  if (!coverage) return <Part name="scanned" title={names.scanned}><Nothing>{tr('This is not known.')}</Nothing></Part>
+  const rows = [{ id: '', name: tr('All'), ...coverage }, ...(coverage.teams ?? [])]
   const count = (n: number, scan: string, team: string) =>
     n ? <a className="hover:text-action hover:underline" href={linkTo('Hosts', { scan, ...(team && { team }) })}>{num(n)}</a> : num(n)
   return (
-    <Part name="scanned" title={names.scanned} about={`In the last ${plural(coverage.days, 'day')}, images and apps included`} href={linkTo('Hosts')}>
+    <Part name="scanned" title={names.scanned} about={many(coverage.days, 'In the last {n} day, images and apps included', 'In the last {n} days, images and apps included')} href={linkTo('Hosts')}>
       {!coverage.hosts ? (
-        <Nothing>No hosts yet.</Nothing>
+        <Nothing>{tr('No hosts yet.')}</Nothing>
       ) : (
         <Table>
           <TableHead>
-            <HeadCell>Team</HeadCell>
-            <HeadCell numeric className="w-24">Scanned</HeadCell>
-            <HeadCell numeric className="w-18">Not</HeadCell>
-            <HeadCell numeric className="w-24">Not known</HeadCell>
+            <HeadCell>{tr('Team')}</HeadCell>
+            <HeadCell numeric className="w-24">{tr('Scanned')}</HeadCell>
+            <HeadCell numeric className="w-18">{tr('Not')}</HeadCell>
+            <HeadCell numeric className="w-24">{tr('Not known')}</HeadCell>
           </TableHead>
           <tbody>
             {rows.map((t) => (
               <Row key={t.id} data-team={t.id || 'all'}>
                 <Cell data-cut className="font-medium" title={t.name}>{t.name}</Cell>
-                <Cell numeric>{`${num(t.scanned)} of ${num(t.hosts)}`}</Cell>
+                <Cell numeric>{tr('{scanned} of {hosts}', { scanned: num(t.scanned), hosts: num(t.hosts) })}</Cell>
                 <Cell numeric>{count(t.notScanned, 'not', t.id)}</Cell>
                 <Cell numeric>{count(t.unknown, 'unknown', t.id)}</Cell>
               </Row>
@@ -166,7 +168,7 @@ export const canBeBlock = ({ path }: SavedView) => ['vulnerabilities', 'hosts', 
 export function ViewList({ id }: { id: string }) {
   const views = useQuery(viewsQuery)
   const view = views.data?.items.find((v) => v.id === id)
-  if (!view) return <Part name="view" title="Saved view">{views.data ? <Nothing>This saved view was deleted.</Nothing> : <NotYet error={views.error} />}</Part>
+  if (!view) return <Part name="view" title={tr('Saved view')}>{views.data ? <Nothing>{tr('This saved view was deleted.')}</Nothing> : <NotYet error={views.error} />}</Part>
   const { page, params } = readAddress(view.path)
   return (
     <Part name="view" title={view.name} href={view.path}>
@@ -183,9 +185,9 @@ function CveList({ params }: ListProps) {
   return (
     <Table>
       <TableHead>
-        <HeadCell>CVE ID</HeadCell>
+        <HeadCell>{tr('CVE ID')}</HeadCell>
         <HeadCell numeric className="w-16">CVSS</HeadCell>
-        <HeadCell numeric className="w-19">Hosts</HeadCell>
+        <HeadCell numeric className="w-19">{tr('Hosts')}</HeadCell>
       </TableHead>
       <tbody>
         {data.items.map((c) => (
@@ -210,9 +212,9 @@ function HostList({ params }: ListProps) {
   return (
     <Table>
       <TableHead>
-        <HeadCell>Host</HeadCell>
-        <HeadCell numeric className="w-22">Past due</HeadCell>
-        <HeadCell numeric className="w-26 wide:w-46">Critical awaiting review</HeadCell>
+        <HeadCell>{tr('Host')}</HeadCell>
+        <HeadCell numeric className="w-22">{tr('Past due')}</HeadCell>
+        <HeadCell numeric className="w-26 wide:w-46">{tr('Critical awaiting review')}</HeadCell>
       </TableHead>
       <tbody>
         {data.items.map((h) => (
@@ -235,9 +237,9 @@ function PackageList({ params }: ListProps) {
   return (
     <Table>
       <TableHead>
-        <HeadCell>Package</HeadCell>
-        <HeadCell numeric className="w-19">Hosts</HeadCell>
-        <HeadCell numeric className="w-22">Past due</HeadCell>
+        <HeadCell>{tr('Package')}</HeadCell>
+        <HeadCell numeric className="w-19">{tr('Hosts')}</HeadCell>
+        <HeadCell numeric className="w-22">{tr('Past due')}</HeadCell>
       </TableHead>
       <tbody>
         {data.items.map((p) => {

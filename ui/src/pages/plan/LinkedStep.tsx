@@ -1,3 +1,5 @@
+import { rich } from '@/rich'
+import { tr } from '@/lang'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { correctAddress, useShown, where } from '@/navigation'
@@ -24,16 +26,14 @@ export function LinkedStep({ name, query }: { name: string; query: Record<string
   const step = plan.steps[0]
   useOpenStep(step)
   return (
-    <section data-slot="linked-step" aria-label="Update of the link" className="min-w-0 border-t">
+    <section data-slot="linked-step" aria-label={tr('Update of the link')} className="min-w-0 border-t">
       {step ? (
         <>
-          <p className="border-b px-(--edge) py-2 text-muted">The link is about this update. It is not among the updates listed below.</p>
+          <p className="border-b px-(--edge) py-2 text-muted">{tr('The link is about this update. It is not among the updates listed below.')}</p>
           <StepTable plan={{ ...plan, steps: [step] }} query={query} />
         </>
       ) : (
-        <p role="status" className="px-(--edge) py-2 text-muted">
-          The update “{name}” is no longer listed: no open finding on these {plan.kind}s needs it.
-        </p>
+        <p role="status" className="px-(--edge) py-2 text-muted">{rich('The update “{name}” is no longer listed: no open finding on these {kinds} needs it.', { name, kinds: tr(plan.kind + 's') })}</p>
       )}
     </section>
   )

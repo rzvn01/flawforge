@@ -1,3 +1,5 @@
+import { rich } from '@/rich'
+import { tr } from '@/lang'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import { cn } from '@/lib/cn'
@@ -41,31 +43,31 @@ export function ColumnMenu({ th, values, left = 0, problem, say = (text) => text
   // From "all of them" one is taken out, from "none" one is put in: so the rest needs no list, however long it is.
   const tick = (value: string) => set(only ? { text, only: turn(only, value) } : { text, not: turn(not, value) })
   return (
-    <div ref={box} popover="auto" role="dialog" aria-label="Sort and filter" data-slot="column-menu" onToggle={(e) => e.newState === 'closed' && onClose()} className="fixed m-0 flex-col gap-1 rounded-card border bg-raised p-2 text-sm font-normal text-ink shadow-lg open:flex w-64">
+    <div ref={box} popover="auto" role="dialog" aria-label={tr('Sort and filter')} data-slot="column-menu" onToggle={(e) => e.newState === 'closed' && onClose()} className="fixed m-0 flex-col gap-1 rounded-card border bg-raised p-2 text-sm font-normal text-ink shadow-lg open:flex w-64">
       <button type="button" data-sort-up aria-pressed={order && !order.down} className={cn(line, 'aria-pressed:font-semibold aria-pressed:text-action')} onClick={() => onSort(order && !order.down ? undefined : false)}>
-        <ArrowUp className="size-4" /> Sort ascending
+        <ArrowUp className="size-4" />{' '}{tr('Sort ascending')}
       </button>
       <button type="button" data-sort-down aria-pressed={order?.down} className={cn(line, 'aria-pressed:font-semibold aria-pressed:text-action')} onClick={() => onSort(order?.down ? undefined : true)}>
-        <ArrowDown className="size-4" /> Sort descending
+        <ArrowDown className="size-4" />{' '}{tr('Sort descending')}
       </button>
-      <Input type="text" aria-label="Filter this column" placeholder={isFigures ? 'A part of it, or >= 9' : 'Filter this column'} className="mt-1 shrink-0" value={text} onChange={(e) => set({ text: e.target.value, only })} />
+      <Input type="text" aria-label={tr('Filter this column')} placeholder={isFigures ? tr('A part of it, or >= 9') : tr('Filter this column')} className="mt-1 shrink-0" value={text} onChange={(e) => set({ text: e.target.value, only })} />
       <div className="min-h-0 overflow-auto">
-        {problem ? <p className="px-2 py-1 text-late">{problem.message}</p> : !values ? <p className="px-2 py-1 text-muted">Loading…</p> : !listed.length && <p className="px-2 py-1 text-muted">Nothing has this text.</p>}
+        {problem ? <p className="px-2 py-1 text-late">{problem.message}</p> : !values ? <p className="px-2 py-1 text-muted">{tr('Loading…')}</p> : !listed.length && <p className="px-2 py-1 text-muted">{tr('Nothing has this text.')}</p>}
         {listed.map(([v, rows]) => (
           <span key={v} className="group/value relative flex shrink-0">
           <label className={cn(line, 'min-w-0 cursor-pointer pr-14')}>
             <input type="checkbox" checked={only ? only.includes(v) : !not.includes(v)} onChange={() => tick(v)} />
-            <span className="min-w-0 flex-1 truncate" title={say(v)}>{v ? say(v) : '(empty)'}</span>
+            <span className="min-w-0 flex-1 truncate" title={say(v)}>{v ? say(v) : tr('(empty)')}</span>
             <span className="font-figures text-muted">{num(rows)}</span>
           </label>
-          <button type="button" data-only aria-label={`Only ${say(v) || 'empty'}`} className="absolute inset-y-0 right-1 px-1 text-xs text-action hover:underline" onClick={() => set({ text, only: [v] })}>Only</button>
+          <button type="button" data-only aria-label={tr('Only {x1}', { x1: say(v) || 'empty' })} className="absolute inset-y-0 right-1 px-1 text-xs text-action hover:underline" onClick={() => set({ text, only: [v] })}>{tr('Only')}</button>
           </span>
         ))}
-        {more > 0 && <p className="px-2 py-1 text-xs text-muted">and {num(more)} more. Type a part of the text to find them.</p>}
+        {more > 0 && <p className="px-2 py-1 text-xs text-muted">{rich('and {more} more. Type a part of the text to find them.', { more: num(more) })}</p>}
       </div>
       <div className="flex justify-between border-t pt-1">
-        <button type="button" className="px-2 py-1 text-action hover:underline" onClick={() => onFilter({ text, only: only?.length === 0 ? undefined : [] })}>{only?.length === 0 ? 'Select all' : 'Select none'}</button>
-        <button type="button" className="px-2 py-1 text-action hover:underline" onClick={() => onFilter(undefined)}>Clear filter</button>
+        <button type="button" className="px-2 py-1 text-action hover:underline" onClick={() => onFilter({ text, only: only?.length === 0 ? undefined : [] })}>{only?.length === 0 ? tr('Select all') : tr('Select none')}</button>
+        <button type="button" className="px-2 py-1 text-action hover:underline" onClick={() => onFilter(undefined)}>{tr('Clear filter')}</button>
       </div>
     </div>
   )

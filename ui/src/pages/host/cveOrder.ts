@@ -1,3 +1,4 @@
+import { language, tr } from '@/lang'
 import type { Params } from '@/address'
 import { stateName } from '@/decisions'
 import { decisionText } from '@/panels/cve/hostColumns'
@@ -24,7 +25,7 @@ const values: Partial<Record<string, (c: Cve, packages: Packages) => string | nu
   due: (c) => c.due,
   state: (c) => stateName(c.state),
 }
-const words = new Intl.Collator('en', { numeric: true })
+const words = new Intl.Collator(language(), { numeric: true })
 
 /** The CVEs in the order of a column. What has no value there comes last in both directions. */
 export function inOrder(cves: Cve[], { sort = '', direction }: Params, packages: Packages = {}): Cve[] {
@@ -50,7 +51,7 @@ export function textOf(column: string, c: Cve, data: Summary, packages: Packages
     case 'fixed': return versionsOf(packages[c.id], fixOf).join(', ')
     case 'severity': return `${scoreText(c)} ${nameOf(c.severity)}`
     case 'epss': return epssText(c.epss)
-    case 'due': return c.due ? shortDate(c.due) + (c.overdue ? ', past due' : '') : ''
+    case 'due': return c.due ? shortDate(c.due) + (c.overdue ? tr(', past due') : '') : ''
     case 'state': return decisionText(data, c)
     default: return c.id
   }

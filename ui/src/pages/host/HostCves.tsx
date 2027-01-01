@@ -1,3 +1,5 @@
+import { many, tr } from '@/lang'
+import { richMany } from '@/rich'
 import { useQuery } from '@tanstack/react-query'
 import { CheckCheck } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -26,11 +28,11 @@ import { hostInstalledQuery, openCve, useData } from '@/queries'
 import type { HostDetail, Installed } from '@/types'
 import { nothingFound } from '@/unchecked'
 import { linkToCve } from '@/address'
-import { epssText, nameOf, num, plural } from '@/words'
+import { epssText, nameOf, num } from '@/words'
 import { fixOf, inOrder, textOf, versionOf, versionsOf } from './cveOrder'
 
 const none: ReadonlySet<string> = new Set()
-const notWhole = Error('Wazuh does not answer at the moment, or not with everything that it has about this host.')
+const notWhole = Error(tr('Wazuh does not answer at the moment, or not with everything that it has about this host.'))
 /** So many can be selected with one click. */
 const most = 1000
 
@@ -38,7 +40,7 @@ const most = 1000
 function Versions({ found = [], of, marks }: { found?: Installed[]; of: (p: Installed) => string; marks?: KernelMarks }) {
   const all = versionsOf(found, of)
   return (
-    <Cell data-cut className="font-figures max-mid:hidden" title={found.map((p) => `${p.pkg} ${of(p) || 'not known'}${markWords(marks, p)}`).join('; ')}>
+    <Cell data-cut className="font-figures max-mid:hidden" title={found.map((p) => `${p.pkg} ${of(p) || tr('not known')}${markWords(marks, p)}`).join('; ')}>
       {all[0] ?? '–'}
       {all.length > 1 && <small className="ml-1.5 text-xs text-muted">+{all.length - 1}</small>}
     </Cell>
@@ -127,21 +129,21 @@ export function HostCves({ host }: { host: HostDetail }) {
   })
   const filtered = hasFilters(filters)
   const off = whyNoReview(data)
-  const notAll = off ?? (!found.length ? 'There is no CVE to select' : found.length > most ? `No more than ${num(most)} CVEs can be selected with one click` : found.length === picks.length ? 'All matching CVEs are selected' : undefined)
+  const notAll = off ?? (!found.length ? tr('There is no CVE to select') : found.length > most ? tr('No more than {most} CVEs can be selected with one click', { most: num(most) }) : found.length === picks.length ? tr('All matching CVEs are selected') : undefined)
   return (
     <section id="host-cves" className="border-t">
       <div data-slot="filters" className="flex flex-wrap gap-2 px-(--edge) pt-2 max-desk:grid max-desk:grid-cols-2">
-        <Input type="search" className="w-auto min-w-44 flex-1 max-desk:col-span-2" aria-label={'Search this ' + host.kind} placeholder="Search CVE, package or decision" value={search} onChange={(e) => find(e.target.value)} />
-        <Select name="hstate" aria-label="Decision" value={state} onChange={(e) => filterInPlace({ state: e.target.value || undefined })}>
-          <option value="">All decisions</option>
+        <Input type="search" className="w-auto min-w-44 flex-1 max-desk:col-span-2" aria-label={tr('Search this {kind}', { kind: tr(host.kind) })} placeholder={tr('Search CVE, package or decision')} value={search} onChange={(e) => find(e.target.value)} />
+        <Select name="hstate" aria-label={tr('Decision')} value={state} onChange={(e) => filterInPlace({ state: e.target.value || undefined })}>
+          <option value="">{tr('All decisions')}</option>
           {[...data.states, ...(state.includes(',') ? [state] : [])].map((s) => (
             <option key={s} value={s}>
               {s.split(',').map(stateName).join(', ')}
             </option>
           ))}
         </Select>
-        <Select name="hsev" aria-label="Severity" value={severity} onChange={(e) => filterInPlace({ severity: e.target.value || undefined })}>
-          <option value="">All severities</option>
+        <Select name="hsev" aria-label={tr('Severity')} value={severity} onChange={(e) => filterInPlace({ severity: e.target.value || undefined })}>
+          <option value="">{tr('All severities')}</option>
           {[...data.levels.toReversed(), ...(severity.includes(',') ? [severity] : [])].map((l) => (
             <option key={l} value={l}>
               {l.split(',').map(nameOf).join(', ')}
@@ -151,48 +153,46 @@ export function HostCves({ host }: { host: HostDetail }) {
         <ResetButton off={!search && !state && !severity && !filtered && !params.sort} onClick={() => { find(''); filter({}); filterInPlace({ q: undefined, state: undefined, severity: undefined, sort: undefined, direction: undefined }) }} />
       </div>
       <div id="hostbar" className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 px-(--edge) py-2 text-muted">
-        <span>{picks.length ? plural(picks.length, 'CVE') + ' selected' : (off ?? 'Select CVEs to decide on several at once')}</span>
-        <Button variant="link" data-action="hpickall" disabled={!!notAll} title={notAll} onClick={() => tick(foundNow().map((c) => c.id), true)}>
-          Select all {plural(found.length, 'matching CVE')}
+        <span>{picks.length ? many(picks.length, '{n} CVE selected', '{n} CVEs selected') : (off ?? tr('Select CVEs to decide on several at once'))}</span>
+        <Button variant="link" data-action="hpickall" disabled={!!notAll} title={notAll} onClick={() => tick(foundNow().map((c) => c.id), true)}>{richMany(found.length, 'Select all {n} matching CVE', 'Select all {n} matching CVEs', {  })}</Button>
+        <Button variant="link" data-action="hpicknone" disabled={!picks.length} title={picks.length ? undefined : tr('No CVE is selected')} onClick={() => setTicked(none)}>
+          {tr('Clear selection')}
         </Button>
-        <Button variant="link" data-action="hpicknone" disabled={!picks.length} title={picks.length ? undefined : 'No CVE is selected'} onClick={() => setTicked(none)}>
-          Clear selection
-        </Button>
-        <Button variant="primary" data-action="hbulk" className="ml-auto" disabled={!!off || !picks.length} title={off ?? (picks.length ? undefined : 'Select CVEs in the list first')} onClick={decide}>
+        <Button variant="primary" data-action="hbulk" className="ml-auto" disabled={!!off || !picks.length} title={off ?? (picks.length ? undefined : tr('Select CVEs in the list first'))} onClick={decide}>
           <CheckCheck />
-          Decide on selected
+          {tr('Decide on selected')}
         </Button>
       </div>
       <div id="results" className="border-t">
         {noVersions && !packages && (
           <div className="border-b px-(--edge) py-1">
-            <NotLoaded what="The installed and fixed versions" error={noVersions} again={readVersions} />
+            <NotLoaded what={tr('The installed and fixed versions')} error={noVersions} again={readVersions} />
           </div>
         )}
         {packages?.partial && (
           <div className="border-b px-(--edge) py-1">
-            <NotLoaded what="Some installed and fixed versions" error={notWhole} again={readVersions} />
+            <NotLoaded what={tr('Some installed and fixed versions')} error={notWhole} again={readVersions} />
           </div>
         )}
         {/* A filter of a column is cleared where it was set, so its heading stays. */}
         {!visible.length && !filtered ? (
-          <NoRows>{cves.length ? noMatch : !host.hadFindings && !host.reported ? 'There is nothing to list.' : nothingFound(host)}</NoRows>
+          <NoRows>{cves.length ? noMatch : !host.hadFindings && !host.reported ? tr('There is nothing to list.') : nothingFound(host)}</NoRows>
         ) : (
           <>
             <Part value="page"><Table>
               <TableHead>
                 <HeadCell className="w-10 pr-0">
-                  <Checkbox data-hpick-page aria-label="Select all on this page" disabled={!!off || !ids.length} title={off ?? 'Select or clear this page'} checked={ids.length > 0 && ids.every((id) => ticked.has(id))} onChange={(e) => tick(ids, e.target.checked)} />
+                  <Checkbox data-hpick-page aria-label={tr('Select all on this page')} disabled={!!off || !ids.length} title={off ?? tr('Select or clear this page')} checked={ids.length > 0 && ids.every((id) => ticked.has(id))} onChange={(e) => tick(ids, e.target.checked)} />
                 </HeadCell>
                 <ListHead {...head('id')} name="CVE" className="sm:w-52" />
-                <ListHead {...head('pkg')} name="Package" className="max-sm:hidden" />
-                {several && <ListHead {...head('scanner')} name="Scanner" className={scannerHead} />}
-                <ListHead {...head('installed')} name="Installed" className="w-34 max-mid:hidden full:w-44" />
-                <ListHead {...head('fixed')} name="Fixed in" className="w-34 max-mid:hidden full:w-44" />
-                <ListHead {...head('severity')} name="Severity" largestFirst className="w-23 sm:w-44" />
+                <ListHead {...head('pkg')} name={tr('Package')} className="max-sm:hidden" />
+                {several && <ListHead {...head('scanner')} name={tr('Scanner')} className={scannerHead} />}
+                <ListHead {...head('installed')} name={tr('Installed')} className="w-34 max-mid:hidden full:w-44" />
+                <ListHead {...head('fixed')} name={tr('Fixed in')} className="w-34 max-mid:hidden full:w-44" />
+                <ListHead {...head('severity')} name={tr('Severity')} largestFirst className="w-23 sm:w-44" />
                 <ListHead {...head('epss')} name="EPSS" largestFirst numeric className="w-19 max-desk:hidden" />
-                <ListHead {...head('due')} name="Due" numeric tail="short" className={dueHeadShort} />
-                <ListHead {...head('state')} name="Decision" className="max-desk:hidden" />
+                <ListHead {...head('due')} name={tr('Due')} numeric tail="short" className={dueHeadShort} />
+                <ListHead {...head('state')} name={tr('Decision')} className="max-desk:hidden" />
               </TableHead>
               <tbody>
                 {visible.map((c) => {
@@ -202,7 +202,7 @@ export function HostCves({ host }: { host: HostDetail }) {
                   return (
                   <Row key={c.id} data-cve={c.id} className={cn(ticked.has(c.id) && 'bg-action-soft hover:bg-action-soft')} onClick={inRow(() => void openCve(c.id))}>
                     <Cell className="pr-0">
-                      <Checkbox data-hpick={c.id} aria-label={'Select ' + c.id} disabled={!!off} title={off} checked={ticked.has(c.id)} onChange={(e) => tick(range(c.id, ids), e.target.checked)} />
+                      <Checkbox data-hpick={c.id} aria-label={tr('Select {id}', { id: c.id })} disabled={!!off} title={off} checked={ticked.has(c.id)} onChange={(e) => tick(range(c.id, ids), e.target.checked)} />
                     </Cell>
                     <Cell className="font-figures font-semibold">
                       <RowLink href={linkToCve(c.id)}>{c.id}</RowLink>

@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import type { Params } from '@/address'
 import { useShown } from '@/navigation'
 import { useData } from '@/queries'
@@ -8,8 +9,8 @@ import { KindSelect } from './lists'
 /** Leaves out versions of images that a newer one has replaced. */
 export function VersionFilter({ images = true }: { /** Whether the list can have images. */ images?: boolean }) {
   const again = !!useData().versions?.again
-  const unusable = !images ? 'Only images have versions' : !again && 'No image is there in more than one version'
-  return <BarFilter name="versions" label="Versions of images" first="All versions of images" options={unusable ? [] : [['newest', 'Newest versions only']]} unusable={unusable} />
+  const unusable = !images ? tr('Only images have versions') : !again && tr('No image is there in more than one version')
+  return <BarFilter name="versions" label={tr('Versions of images')} first={tr('All versions of images')} options={unusable ? [] : [['newest', tr('Newest versions only')]]} unusable={unusable} />
 }
 
 /** Which scanner found it and whether it is a host, an image or an app. A filter with nothing to choose is disabled, and a link that
@@ -22,8 +23,8 @@ export function ScannerFilters() {
   const { kind } = useShown().params
   return (
     <>
-      <BarFilter name="scanner" label="Scanner" first="All scanners" options={scanners.map((name) => [name, name] as const)} unusable={!scanners.length && 'All findings are from one scanner'} />
-      <KindSelect options={choices.map((kind) => [kind, kindNames[kind][1]] as const)} unusable={!choices.length && 'All of them are of one kind'} />
+      <BarFilter name="scanner" label={tr('Scanner')} first={tr('All scanners')} options={scanners.map((name) => [name, name] as const)} unusable={!scanners.length && tr('All findings are from one scanner')} />
+      <KindSelect options={choices.map((kind) => [kind, kindNames[kind][1]] as const)} unusable={!choices.length && tr('All of them are of one kind')} />
       <VersionFilter images={!!data.kinds.image && (!kind || kind === 'image')} />
     </>
   )

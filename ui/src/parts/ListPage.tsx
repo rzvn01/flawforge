@@ -1,3 +1,5 @@
+import { rich } from '@/rich'
+import { tr } from '@/lang'
 import { Fragment, useEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkTo, listKinds, type Params } from '@/address'
@@ -34,8 +36,8 @@ export function ExportLink() {
   return (
     <>
       <SaveViewButton />
-      {(listKinds[page] ?? 'vulnerabilities') === 'vulnerabilities' && <FileLinks url={exportUrl('findings.csv', given(params))} label="Findings" title="One row for each finding: a vulnerability on one host, with its dates and decision" />}
-      <FileLinks url={listUrl(listKinds[page] ?? 'vulnerabilities', given(params))} {...((listKinds[page] ?? 'vulnerabilities') === 'vulnerabilities' ? { label: 'CVEs', title: 'One row for each CVE, with its number of hosts' } : { title: 'All rows of this list, with its search and filters' })} />
+      {(listKinds[page] ?? 'vulnerabilities') === 'vulnerabilities' && <FileLinks url={exportUrl('findings.csv', given(params))} label={tr('Findings')} title={tr('One row for each finding: a vulnerability on one host, with its dates and decision')} />}
+      <FileLinks url={listUrl(listKinds[page] ?? 'vulnerabilities', given(params))} {...((listKinds[page] ?? 'vulnerabilities') === 'vulnerabilities' ? { label: 'CVEs', title: tr('One row for each CVE, with its number of hosts') } : { title: tr('All rows of this list, with its search and filters') })} />
     </>
   )
 }
@@ -47,14 +49,12 @@ export function NoMatch() {
   const others = searched.filter(([name]) => name !== page)
   if (!params.q || others.length === searched.length) return <NoRows>{noMatch}</NoRows>
   return (
-    <NoRows>
-      {noMatch} Search for “{params.q}” in {others.map(([name, text], i) => (
+    <NoRows>{rich('{noMatch} Search for “{q}” in {x3}.', { noMatch, q: params.q, x3: others.map(([name, text], i) => (
         <Fragment key={name}>
           {i > 0 && ' or '}
           <a className="text-action underline underline-offset-3" href={linkTo(name, { q: params.q })}>{text}</a>
         </Fragment>
-      ))}.
-    </NoRows>
+      )) })}</NoRows>
   )
 }
 
@@ -91,7 +91,7 @@ export function ListPage({ title, from, about, hint, list, none, loose = [], act
         <Filters>
           <SearchBox hint={hint} onType={setTyped} />
           {filters}
-          {params.host && <DropFilter names={['host', 'name']} text={params.name || 'One host'} />}
+          {params.host && <DropFilter names={['host', 'name']} text={params.name || tr('One host')} />}
           <ColumnsFilter />
           <ResetButton off={!typed && !isNarrowed(params)} onClick={() => go(page)} />
         </Filters>

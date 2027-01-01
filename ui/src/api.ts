@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { createStore } from '@/lib/store'
 import { segment, type Params } from './address'
 import type { Report } from './pages/summary/types'
@@ -59,7 +60,7 @@ async function answer<Answer>(r: Response, sentence: (detail: string | undefined
   if (r.status === 429) throw new TooManyError(text)
   throw Error(text)
 }
-const plain = (detail: string | undefined, status: number) => detail || 'The server could not answer (status ' + status + '). Try again in a moment.'
+const plain = (detail: string | undefined, status: number) => detail || tr('The server could not answer (status {status}). Try again in a moment.', { status })
 
 async function get<Answer>(route: string, query?: Query): Promise<Answer> {
   const r = await fetch(address(route, query)).catch(unreachable)
@@ -74,7 +75,7 @@ async function send<Answer = undefined>(method: 'POST' | 'PUT' | 'PATCH' | 'DELE
   return answer<Answer>(r, plain)
 }
 export function unreachable(): never {
-  throw Error('FlawForge cannot be reached. Check the connection and try again.')
+  throw Error(tr('FlawForge cannot be reached. Check the connection and try again.'))
 }
 const cveAt = (id: string) => 'vulnerabilities/' + segment(id)
 const hostAt = (id: string) => 'hosts/' + segment(id)
@@ -260,13 +261,13 @@ export async function uploadReport(file: File, { name, group, complete }: Report
     const x = new XMLHttpRequest()
     x.open('POST', address('reports', { name, group, complete: complete ? 'true' : '' }))
     x.setRequestHeader('Content-Type', 'application/octet-stream')
-    if (account) x.setRequestHeader('Account', account)
+    if (account) x.setRequestHeader(tr('Account'), account)
     x.upload.onprogress = (e) => e.lengthComputable && onPart(e.loaded / e.total)
     x.onload = () => resolve(new Response(x.responseText, { status: x.status }))
-    x.onerror = () => reject(Error('The upload was interrupted. Check the connection and try again.'))
+    x.onerror = () => reject(Error(tr('The upload was interrupted. Check the connection and try again.')))
     x.send(file)
   })
-  const said = answer<{ assets: T.Taken[] }>(r, (detail, status) => detail ?? (status === 413 ? 'The web proxy in front of FlawForge does not accept files this large.' : plain(detail, status)))
+  const said = answer<{ assets: T.Taken[] }>(r, (detail, status) => detail ?? (status === 413 ? tr('The web proxy in front of FlawForge does not accept files this large.') : plain(detail, status)))
   return said.catch((e: unknown) => {
     throw e instanceof Error && [400, 409, 413].includes(r.status) ? new FileError(e.message) : e
   })
@@ -274,14 +275,14 @@ export async function uploadReport(file: File, { name, group, complete }: Report
 
 const putFile = (route: string, file: File) =>
   fetch(address(route), { method: 'PUT', headers: { 'Content-Type': 'application/octet-stream', ...ofAccount() }, body: file }).catch(() => {
-    throw Error('The upload was interrupted. Try again.')
+    throw Error(tr('The upload was interrupted. Try again.'))
   })
 /** The VEX file of a vendor. Nothing is saved and the file is not kept. */
 export async function readVex(file: File) {
   const r = await fetch(address('vex'), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name), ...ofAccount() }, body: file }).catch(() => {
-    throw Error('The upload was interrupted. Try again.')
+    throw Error(tr('The upload was interrupted. Try again.'))
   })
-  return answer<T.VexAnswer>(r, (detail, status) => detail ?? (status === 413 ? 'The file is too large.' : plain(detail, status)))
+  return answer<T.VexAnswer>(r, (detail, status) => detail ?? (status === 413 ? tr('The file is too large.') : plain(detail, status)))
 }
 /** A PNG or an SVG. */
 export const uploadLogo = async (file: File) => answer<T.CurrentLook>(await putFile('settings/logo', file), plain)
@@ -290,6 +291,6 @@ export async function uploadFeed(file: File) {
   const r = await putFile('exploit-data', file)
   return answer<{ loaded: { kind: 'kev' | 'eukev' | 'epss'; count: number }[] }>(
     r,
-    (detail, status) => file.name + ': ' + (detail || (status === 413 ? 'the web proxy in front of FlawForge does not accept files this large' : 'the server could not answer (status ' + status + ')')) + '.',
+    (detail, status) => file.name + ': ' + (detail || (status === 413 ? tr('the web proxy in front of FlawForge does not accept files this large') : tr('the server could not answer (status {status})', { status }))) + '.',
   )
 }

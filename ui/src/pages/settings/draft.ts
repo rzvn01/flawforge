@@ -1,4 +1,5 @@
 // The settings while somebody edits them. Numbers are kept as they are typed; empty lines are dropped when saving.
+import { tr } from '@/lang'
 import type { settingsTabs } from '@/address'
 import type { SettingKey, Settings, SettingValues } from '@/types'
 
@@ -155,17 +156,17 @@ export function editedTabs(draft: Draft, saved: SettingValues): SettingsTab[] {
 const isEmpty = (typed: string) => !typed.trim()
 /** The first number field of the tab General that is empty. It would be saved as 0, which switches some settings off. */
 function emptyNumber(d: Draft) {
-  const deadline = 'Enter a number of days for each remediation deadline.'
+  const deadline = tr('Enter a number of days for each remediation deadline.')
   const numbers: [typed: string, at: string, text: string][] = [
     ...severities.map((s): [string, string, string] => [d.days[s], `[name=sla-${s}]`, deadline]),
     [d.kev, '[name=sla-kev]', deadline],
-    [d.criticalShare, '[name=sla-share]', 'Enter a percentage for the time on critical hosts.'],
-    ...d.deadlineRules.flatMap((r) => [...Object.values(r.days), r.kev]).map((n): [string, string, string] => [n, '[type=number][name^=deadline-]:invalid', 'Enter a number of days in each field of a deadline rule, or remove the rule.']),
-    [d.defaultExpiryDays, '[name=defaultExpiryDays]', 'Enter a number of days for the default length of decisions.'],
-    [d.maxExpiryDays, '[name=maxExpiryDays]', 'Enter a number of days for the longest allowed decision.'],
-    [d.quietDays, '[name=quietDays]', 'Enter a number of days for findings that are no longer reported. 0 turns it off.'],
-    [d.scanDays, '[name=scanDays]', 'Enter a number of days within which a host counts as scanned.'],
-    [d.supportMonths, '[name=supportMonths]', 'Enter a number of months for the warning before support ends. With 0, it comes only once support has ended.'],
+    [d.criticalShare, '[name=sla-share]', tr('Enter a percentage for the time on critical hosts.')],
+    ...d.deadlineRules.flatMap((r) => [...Object.values(r.days), r.kev]).map((n): [string, string, string] => [n, '[type=number][name^=deadline-]:invalid', tr('Enter a number of days in each field of a deadline rule, or remove the rule.')]),
+    [d.defaultExpiryDays, '[name=defaultExpiryDays]', tr('Enter a number of days for the default length of decisions.')],
+    [d.maxExpiryDays, '[name=maxExpiryDays]', tr('Enter a number of days for the longest allowed decision.')],
+    [d.quietDays, '[name=quietDays]', tr('Enter a number of days for findings that are no longer reported. 0 turns it off.')],
+    [d.scanDays, '[name=scanDays]', tr('Enter a number of days within which a host counts as scanned.')],
+    [d.supportMonths, '[name=supportMonths]', tr('Enter a number of months for the warning before support ends. With 0, it comes only once support has ended.')],
   ]
   return numbers.find(([typed]) => isEmpty(typed))
 }
@@ -174,33 +175,33 @@ export function problemIn(d: Draft): { tab: SettingsTab; text: string; at?: stri
   const empty = emptyNumber(d)
   if (empty) return { tab: 'general', at: empty[1], text: empty[2] }
   const ids = d.owners.map((o) => o.id.trim())
-  if (new Set(ids).size !== ids.length) return { tab: 'teams', text: 'Each group claim value can appear once.' }
-  if (isEmpty(d.dueDays)) return { tab: 'notifications', text: 'Enter a number of days for the announcement before findings are due.', at: '[name=n-due]' }
-  if (d.recipients.some((r) => !r.emails.trim())) return { tab: 'notifications', text: 'Enter an e-mail address for each recipient line, or remove the line.', at: '[name=mail-to]:placeholder-shown' }
+  if (new Set(ids).size !== ids.length) return { tab: 'teams', text: tr('Each group claim value can appear once.') }
+  if (isEmpty(d.dueDays)) return { tab: 'notifications', text: tr('Enter a number of days for the announcement before findings are due.'), at: '[name=n-due]' }
+  if (d.recipients.some((r) => !r.emails.trim())) return { tab: 'notifications', text: tr('Enter an e-mail address for each recipient line, or remove the line.'), at: '[name=mail-to]:placeholder-shown' }
   return null
 }
 
 export const settingNames: Record<SettingKey, string> & { exploitData: string; logo: string } = {
-  sla: 'Remediation deadlines',
-  deadlineRules: 'Deadline rules for some hosts',
-  owners: 'Owner teams',
-  hostOwners: 'Hosts of each team',
-  hostContext: 'Host facts',
-  notify: 'Notifications',
-  approval: 'Approval',
-  reasonRequired: 'Reason required',
-  teamReaderNotes: 'Notes and names for people with own teams only',
-  askExceptions: 'Requests for an exception',
-  defaultExpiryDays: 'Default decision length',
-  maxExpiryDays: 'Longest decision',
-  quietDays: 'Days until a finding that no scan finds again leaves',
-  supportMonths: 'Months before support ends',
-  scanDays: 'Days within which a host counts as scanned',
-  support: 'Extended support',
-  notice: 'Notice',
-  appearance: 'Appearance',
-  logo: 'Logo',
-  exploitData: 'Exploit data uploaded',
+  sla: tr('Remediation deadlines'),
+  deadlineRules: tr('Deadline rules for some hosts'),
+  owners: tr('Owner teams'),
+  hostOwners: tr('Hosts of each team'),
+  hostContext: tr('Host facts'),
+  notify: tr('Notifications'),
+  approval: tr('Approval'),
+  reasonRequired: tr('Reason required'),
+  teamReaderNotes: tr('Notes and names for people with own teams only'),
+  askExceptions: tr('Requests for an exception'),
+  defaultExpiryDays: tr('Default decision length'),
+  maxExpiryDays: tr('Longest decision'),
+  quietDays: tr('Days until a finding that no scan finds again leaves'),
+  supportMonths: tr('Months before support ends'),
+  scanDays: tr('Days within which a host counts as scanned'),
+  support: tr('Extended support'),
+  notice: tr('Notice'),
+  appearance: tr('Appearance'),
+  logo: tr('Logo'),
+  exploitData: tr('Exploit data uploaded'),
 }
 export const nameOfSetting = (key: string) => (key in settingNames ? settingNames[key as SettingKey] : key)
 

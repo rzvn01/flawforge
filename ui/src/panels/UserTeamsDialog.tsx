@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { useState } from 'react'
 import { closeDialog } from '@/panels'
 import { Checkbox } from '@/parts/ui/form'
@@ -14,7 +15,7 @@ export function UserTeamsDialog({ username, groups, save }: { username: string; 
     save(chosen)
   }
   return (
-    <DialogFrame title="Owner teams" about={username} ok="Save" busy={false} onSubmit={send}>
+    <DialogFrame title={tr('Owner teams')} about={username} ok={tr('Save')} busy={false} onSubmit={send}>
       <div className="grid gap-1">
         {owners.map((o) => (
           <label key={o.id} className="flex h-8 cursor-pointer items-center gap-2.5 rounded-control px-2 hover:bg-hover">

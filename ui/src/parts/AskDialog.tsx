@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import type { SyntheticEvent } from 'react'
 import { useStore } from '@/lib/store'
 import { question, type Answer } from '@/messages'
@@ -37,7 +38,7 @@ export function AskDialog() {
           ),
         )}
         <div className="flex justify-end gap-2">
-          {!asked.only && <Button data-autofocus={asked.loses} onClick={() => answer(null)}>Cancel</Button>}
+          {!asked.only && <Button data-autofocus={asked.loses} onClick={() => answer(null)}>{tr('Cancel')}</Button>}
           <Button type="submit" variant="primary" data-autofocus={asked.fields || asked.loses ? undefined : true}>{asked.ok}</Button>
         </div>
       </form>

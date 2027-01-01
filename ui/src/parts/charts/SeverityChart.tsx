@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { cn } from '@/lib/cn'
 import { useData } from '@/queries'
 import { levelName, num, sum } from '@/words'
@@ -28,7 +29,7 @@ export function SeverityChart({ days = 30, className }: { days?: number; classNa
       <Plot
         days={series.map((d) => d.date)}
         largest={Math.max(...series.map((d) => sum(d.values)))}
-        label="Findings by severity, stacked by day"
+        label={tr('Findings by severity, stacked by day')}
         valuesAt={(i) => valuesOf(series[i]?.values)}
       >
         {(x, y) => {

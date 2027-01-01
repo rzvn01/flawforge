@@ -1,5 +1,6 @@
 // Everything that comes from the server goes through this cache: what is there already is not asked for again, and
 // an older answer never replaces a newer one, because every set of filters has a place of its own.
+import { tr } from '@/lang'
 import { QueryClient, queryOptions, useIsFetching } from '@tanstack/react-query'
 import { createContext, use } from 'react'
 import * as api from './api'
@@ -121,7 +122,7 @@ export const DataProvider = Data.Provider
 /** The figures and settings that every page needs. */
 export function useData() {
   const data = use(Data)
-  if (!data) throw Error('The summary is not loaded yet')
+  if (!data) throw Error(tr('The summary is not loaded yet'))
   return data
 }
 
@@ -217,10 +218,10 @@ export async function onCurrent<Answer>(change: Promise<Answer>) {
     try {
       await refresh()
     } catch {
-      throw Error('Something changed meanwhile, and the page could not be read again. Reload it, then look at it once more.')
+      throw Error(tr('Something changed meanwhile, and the page could not be read again. Reload it, then look at it once more.'))
     }
     // The server does not say who it was.
-    throw Error(e.message.startsWith('Already changed') ? 'Someone saved another decision about the same findings meanwhile. The list is up to date now: look at it again, then save.' : e.message)
+    throw Error(e.message.startsWith(tr('Already changed')) ? tr('Someone saved another decision about the same findings meanwhile. The list is up to date now: look at it again, then save.') : e.message)
   }
 }
 /** What just changed is on screen: answers reach the components in a timer of their own, which was set before this one. */
@@ -251,33 +252,33 @@ export async function refreshAndTell(text: string, action?: Action) {
   } catch (e) {
     await drawn()
     back()
-    notifyFailed(`${text}, but the page could not be refreshed. ${messageOf(e)}`, action)
+    notifyFailed(tr('{text}, but the page could not be refreshed. {e}', { text, e: messageOf(e) }), action)
   }
 }
 /** The same for one decision about many findings. */
-export const undoSetAction = (id: string) => ({ label: 'Undo', run: () => void api.undoSet(id).then(() => refreshAndTell('Undone')).catch(report) })
+export const undoSetAction = (id: string) => ({ label: tr('Undo'), run: () => void api.undoSet(id).then(() => refreshAndTell(tr('Undone'))).catch(report) })
 /** Takes back decisions just saved; the server allows it for ten minutes. */
 /** Makes a decision again as it was before it was revoked: for the same hosts that still have the vulnerability, with the same end. The history has both. */
 export async function decideSame(id: string, cve: string) {
   const { history } = await api.detail(cve)
   const was = history.find((e) => e.id === id)
-  if (!was) throw Error('The decision is not in the history any more.')
+  if (!was) throw Error(tr('The decision is not in the history any more.'))
   const ofHosts = was.scope === 'selection'
-  if ((ofHosts || was.scope === 'host') && !was.same?.length) throw Error('None of its hosts has this vulnerability any more.')
+  if ((ofHosts || was.scope === 'host') && !was.same?.length) throw Error(tr('None of its hosts has this vulnerability any more.'))
   const { waiting } = await onCurrent(api.decide({
     cve, scope: was.scope ?? 'all', value: was.value ?? '', severity: was.severity ?? 'all', future: !!was.future, ...(ofHosts && { hosts: was.same }),
     state: was.state ?? '', owner: (was.ownerGroup || was.owner) ?? '', justification: was.justification ?? '', reason: was.reason ?? '', expires: was.expires ?? (was.state === 'risk-accepted' ? 'never' : ''),
   }))
-  await refreshAndTell(waiting ? 'Sent for approval: a decision that closes findings needs a new one' : 'The decision is in force again')
+  await refreshAndTell(waiting ? tr('Sent for approval: a decision that closes findings needs a new one') : tr('The decision is in force again'))
 }
 export const undoAction = (ids: string[]) =>
   ids.length
     ? {
-        label: 'Undo',
+        label: tr('Undo'),
         run: () => {
           api
             .undo(ids)
-            .then(() => refreshAndTell('Undone'))
+            .then(() => refreshAndTell(tr('Undone')))
             .catch(report)
         },
       }

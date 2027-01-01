@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { usePrinting } from '@/lib/usePrinting'
 import { useWidth } from '@/lib/useWidth'
@@ -37,7 +38,7 @@ export function Plot({ days, largest, height: usual = 210, label, valuesAt, chil
   const width = printing ? onPaper : inWindow
   const height = printing ? Math.min(usual, 160) : usual
   const [under, setUnder] = useState<number | null>(null)
-  if (days.length < 2) return <p className="py-8 text-muted">The trend will appear after a second daily snapshot.</p>
+  if (days.length < 2) return <p className="py-8 text-muted">{tr('The trend will appear after a second daily snapshot.')}</p>
 
   const last = days.length - 1
   const inside = Math.max(0, width - left - right)

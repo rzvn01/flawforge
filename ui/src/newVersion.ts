@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { unreachable } from './api'
 
 const pause = (time: number) => new Promise((done) => setTimeout(done, time))
@@ -24,10 +25,10 @@ export async function pageFile<T>(load: () => Promise<T>, wait = pause): Promise
       await wait(500)
     }
   }
-  if (!mayReload()) throw Error('FlawForge is being updated and a file of this page is missing on the server. Try again in a moment.')
+  if (!mayReload()) throw Error(tr('FlawForge is being updated and a file of this page is missing on the server. Try again in a moment.'))
   sessionStorage.setItem('reloaded', String(Date.now()))
   location.reload()
   // Still here: something typed is not saved, the browser asked, and the person stayed.
   await wait(15_000)
-  throw Error('FlawForge was updated. Save what you typed, then load this page again.')
+  throw Error(tr('FlawForge was updated. Save what you typed, then load this page again.'))
 }

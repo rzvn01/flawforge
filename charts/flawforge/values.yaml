@@ -179,6 +179,8 @@ appearance:
   mode: system
   # compact or comfortable.
   density: compact
+  # auto: that of the browser. Or a code such as de, for everyone who has not chosen.
+  language: auto
   # classic (menu on the left), dashboard (bar at the top, full width for data) or workbench (list and finding side by side).
   layout: classic
   # The blocks of Overview in their order, each with a width of 1 to 3, such as "figures:3 next:2 todo:1". Empty: as FlawForge comes.

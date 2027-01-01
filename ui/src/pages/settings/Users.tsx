@@ -1,3 +1,5 @@
+import { tr } from '@/lang'
+import { rich } from '@/rich'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import * as api from '@/api'
@@ -13,7 +15,7 @@ import { AddUser } from './AddUser'
 import { basicOf, hostChoices, isOwn, roles, roleWith, type Basic } from './roles'
 import { ShownOnce } from './ShownOnce'
 
-const statusOf = (u: Account) => (u.disabled ? 'Disabled' : u.locked ? 'Locked' : u.mustChange ? 'Temporary password' : 'Active')
+const statusOf = (u: Account) => (u.disabled ? tr('Disabled') : u.locked ? tr('Locked') : u.mustChange ? tr('Temporary password') : tr('Active'))
 
 /** FlawForge accounts: add people, set role and teams, reset passwords, disable or delete. */
 export function Users() {
@@ -37,43 +39,41 @@ export function Users() {
   /** Asks before somebody gets or loses all rights, or cannot sign in any more. */
   async function edit(u: Account, next: Parameters<typeof api.changeUser>[1], told: string) {
     const was = basicOf(u.role) === 'admin', will = next.role ? basicOf(next.role) === 'admin' : was
-    if (will && !was && !(await ask({ title: `Make ${u.username} an administrator?`, text: 'Administrators see all hosts, change all settings and manage the accounts.', ok: 'Make administrator' }))) return
-    if (was && !will && !(await ask({ title: `Take the administrator rights of ${u.username} away?`, text: 'API tokens they made stop working.', ok: 'Change role' }))) return
-    if (next.disabled && !(await ask({ title: `Disable ${u.username}?`, text: 'They are signed out and cannot sign in. API tokens they made stop working until the account is enabled.', ok: 'Disable user' }))) return
+    if (will && !was && !(await ask({ title: tr('Make {username} an administrator?', { username: u.username }), text: tr('Administrators see all hosts, change all settings and manage the accounts.'), ok: tr('Make administrator') }))) return
+    if (was && !will && !(await ask({ title: tr('Take the administrator rights of {username} away?', { username: u.username }), text: tr('API tokens they made stop working.'), ok: tr('Change role') }))) return
+    if (next.disabled && !(await ask({ title: tr('Disable {username}?', { username: u.username }), text: tr('They are signed out and cannot sign in. API tokens they made stop working until the account is enabled.'), ok: tr('Disable user') }))) return
     await keepKeyboard(() => change(u.username, api.changeUser(u.username, next), told))
   }
   async function reset(username: string) {
-    if (await ask({ title: `Give ${username} a new temporary password?`, text: 'Their current password stops working.', ok: 'Reset password' })) await change(username, api.resetPassword(username), 'Password reset')
+    if (await ask({ title: tr('Give {username} a new temporary password?', { username }), text: tr('Their current password stops working.'), ok: tr('Reset password') })) await change(username, api.resetPassword(username), tr('Password reset'))
   }
   async function remove(username: string) {
-    if (await ask({ title: `Delete ${username}?`, text: 'Their past decisions stay in the history. API tokens they made stop working.', ok: 'Delete user' })) {
-      await keepKeyboard(() => change(username, api.deleteUser(username), 'User deleted'))
+    if (await ask({ title: tr('Delete {username}?', { username }), text: tr('Their past decisions stay in the history. API tokens they made stop working.'), ok: tr('Delete user') })) {
+      await keepKeyboard(() => change(username, api.deleteUser(username), tr('User deleted')))
       setFresh((shown) => (shown?.username === username ? null : shown))
     }
   }
   return (
     <section id="users" className="border-t py-4">
       <div className="px-(--edge)">
-        <h2 className="text-base font-semibold">Users</h2>
-        <p className="mt-0.5 mb-3 max-w-[110ch] text-muted">
-          FlawForge accounts for people who do not sign in with {signIn.sso ? 'single sign-on' : 'an identity provider'}. New and reset accounts get a temporary password that must be changed at the first sign-in. With Own teams only, someone sees only the hosts of the owner teams of the account, and an analyst decides only on these: <a className="text-action underline underline-offset-3" href="/settings/teams">check first which hosts those are</a>.
-        </p>
-        {fresh && <ShownOnce name={'Temporary password for ' + fresh.username} secret={fresh.password} note="Shown once. Pass it on securely; it must be changed at the first sign-in." />}
+        <h2 className="text-base font-semibold">{tr('Users')}</h2>
+        <p className="mt-0.5 mb-3 max-w-[110ch] text-muted">{rich('FlawForge accounts for people who do not sign in with {x1}. New and reset accounts get a temporary password that must be changed at the first sign-in. With Own teams only, someone sees only the hosts of the owner teams of the account, and an analyst decides only on these: <link>check first which hosts those are</link>.', { x1: signIn.sso ? tr('single sign-on') : tr('an identity provider'), link: (text) => <a className="text-action underline underline-offset-3" href="/settings/teams">{text}</a> })}</p>
+        {fresh && <ShownOnce name={tr('Temporary password for') + ' ' + fresh.username} secret={fresh.password} note={tr('Shown once. Pass it on securely; it must be changed at the first sign-in.')} />}
         <ErrorText>{error ? messageOf(error) : ''}</ErrorText>
       </div>
       {!!data?.items.length && (
         <div className="border-y">
           <Table>
             <TableHead>
-              <HeadCell>User name</HeadCell>
-              <HeadCell className="max-desk:hidden">Name</HeadCell>
-              <HeadCell className="w-38">Role</HeadCell>
-              <HeadCell className="w-42 max-sm:hidden">Hosts</HeadCell>
-              <HeadCell className="max-desk:hidden">Owner teams</HeadCell>
-              <HeadCell className="w-42 max-sm:hidden">Status</HeadCell>
-              <HeadCell className="w-36 max-desk:hidden">Last sign-in</HeadCell>
+              <HeadCell>{tr('User name')}</HeadCell>
+              <HeadCell className="max-desk:hidden">{tr('Name')}</HeadCell>
+              <HeadCell className="w-38">{tr('Role')}</HeadCell>
+              <HeadCell className="w-42 max-sm:hidden">{tr('Hosts')}</HeadCell>
+              <HeadCell className="max-desk:hidden">{tr('Owner teams')}</HeadCell>
+              <HeadCell className="w-42 max-sm:hidden">{tr('Status')}</HeadCell>
+              <HeadCell className="w-36 max-desk:hidden">{tr('Last sign-in')}</HeadCell>
               <HeadCell className="w-81 max-desk:w-42">
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{tr('Actions')}</span>
               </HeadCell>
             </TableHead>
             <tbody>
@@ -84,7 +84,7 @@ export function Users() {
           </Table>
         </div>
       )}
-      <AddUser onAdd={(request) => change(request.username, api.createUser(request), 'User added')} />
+      <AddUser onAdd={(request) => change(request.username, api.createUser(request), tr('User added'))} />
     </section>
   )
 }
@@ -99,7 +99,7 @@ interface LineProps {
   onRemove: () => void
 }
 /** The server refuses it too: an only administrator could not get in again. */
-const ownAccess = 'You cannot remove your own administrator access'
+const ownAccess = tr('You cannot remove your own administrator access')
 function UserLine({ account: u, self, saving, onChange, onReset, onRemove }: LineProps) {
   const { owners } = useData()
   const teams = (u.groups ?? []).map((g) => owners.find((o) => o.id === g)?.name ?? g).join(', ')
@@ -111,7 +111,7 @@ function UserLine({ account: u, self, saving, onChange, onReset, onRemove }: Lin
       </Cell>
       <Cell data-cut className="max-desk:hidden" title={u.name}>{u.name}</Cell>
       <Cell>
-        <Select name="role" aria-label={'Role of ' + u.username} className="h-7 w-full" disabled={self || saving} title={self ? ownAccess : undefined} value={basicOf(u.role)} onChange={(e) => onChange({ role: roleWith(e.target.value as Basic, isOwn(u.role)) }, 'Role changed')}>
+        <Select name="role" aria-label={tr('Role of {username}', { username: u.username })} className="h-7 w-full" disabled={self || saving} title={self ? ownAccess : undefined} value={basicOf(u.role)} onChange={(e) => onChange({ role: roleWith(e.target.value as Basic, isOwn(u.role)) }, tr('Role changed'))}>
           {roles.map(([role, name]) => (
             <option key={role} value={role}>
               {name}
@@ -120,7 +120,7 @@ function UserLine({ account: u, self, saving, onChange, onReset, onRemove }: Lin
         </Select>
       </Cell>
       <Cell className="max-sm:hidden">
-        <Select name="hosts" aria-label={'Hosts of ' + u.username} className="h-7 w-full" disabled={saving || basicOf(u.role) === 'admin'} title={basicOf(u.role) === 'admin' ? 'Administrators see all hosts' : undefined} value={isOwn(u.role) ? 'own' : 'all'} onChange={(e) => onChange({ role: roleWith(basicOf(u.role), e.target.value === 'own') }, 'Hosts changed')}>
+        <Select name="hosts" aria-label={tr('Hosts of {username}', { username: u.username })} className="h-7 w-full" disabled={saving || basicOf(u.role) === 'admin'} title={basicOf(u.role) === 'admin' ? tr('Administrators see all hosts') : undefined} value={isOwn(u.role) ? 'own' : 'all'} onChange={(e) => onChange({ role: roleWith(basicOf(u.role), e.target.value === 'own') }, tr('Hosts changed'))}>
           {hostChoices.map(([id, name]) => (
             <option key={id} value={id}>
               {name}
@@ -128,27 +128,27 @@ function UserLine({ account: u, self, saving, onChange, onReset, onRemove }: Lin
           ))}
         </Select>
       </Cell>
-      <Cell data-cut className="max-desk:hidden" title={teams}>{teams || (isOwn(u.role) ? <span className="text-warn">None: sees no hosts</span> : '–')}</Cell>
-      <Cell className={u.locked && !u.disabled ? 'text-late max-sm:hidden' : 'max-sm:hidden'} title={u.locked && !u.disabled ? 'Many wrong passwords. For now only browsers and addresses that were used before can sign in' : undefined}>{statusOf(u)}</Cell>
-      <Cell value={u.lastLogin ?? ''} className="max-desk:hidden">{u.lastLogin ? moment(u.lastLogin) : 'Never'}</Cell>
+      <Cell data-cut className="max-desk:hidden" title={teams}>{teams || (isOwn(u.role) ? <span className="text-warn">{tr('None: sees no hosts')}</span> : '–')}</Cell>
+      <Cell className={u.locked && !u.disabled ? 'text-late max-sm:hidden' : 'max-sm:hidden'} title={u.locked && !u.disabled ? tr('Many wrong passwords. For now only browsers and addresses that were used before can sign in') : undefined}>{statusOf(u)}</Cell>
+      <Cell value={u.lastLogin ?? ''} className="max-desk:hidden">{u.lastLogin ? moment(u.lastLogin) : tr('Never')}</Cell>
       <Cell>
         <span className="flex flex-wrap justify-end gap-x-3">
           {u.locked && (
-            <Button variant="link" data-user-act="unlock" onClick={() => onChange({ locked: false }, 'User unlocked')}>
-              Unlock
+            <Button variant="link" data-user-act="unlock" onClick={() => onChange({ locked: false }, tr('User unlocked'))}>
+              {tr('Unlock')}
             </Button>
           )}
-          <Button variant="link" data-user-act="teams" disabled={!owners.length} title={owners.length ? undefined : 'There is no owner team yet'} onClick={() => dialog.set({ kind: 'userteams', username: u.username, groups: u.groups ?? [], save: (groups) => onChange({ groups }, 'Teams changed') })}>
-            Teams
+          <Button variant="link" data-user-act="teams" disabled={!owners.length} title={owners.length ? undefined : tr('There is no owner team yet')} onClick={() => dialog.set({ kind: 'userteams', username: u.username, groups: u.groups ?? [], save: (groups) => onChange({ groups }, tr('Teams changed')) })}>
+            {tr('Teams')}
           </Button>
-          <Button variant="link" data-user-act="reset" disabled={self} title={self ? 'You cannot reset your own password here. Change it in your profile' : undefined} onClick={onReset}>
-            Reset password
+          <Button variant="link" data-user-act="reset" disabled={self} title={self ? tr('You cannot reset your own password here. Change it in your profile') : undefined} onClick={onReset}>
+            {tr('Reset password')}
           </Button>
-          <Button variant="link" data-user-act={u.disabled ? 'enable' : 'disable'} disabled={self} title={self ? ownAccess : undefined} onClick={() => onChange({ disabled: !u.disabled }, u.disabled ? 'User enabled' : 'User disabled')}>
-            {u.disabled ? 'Enable' : 'Disable'}
+          <Button variant="link" data-user-act={u.disabled ? 'enable' : 'disable'} disabled={self} title={self ? ownAccess : undefined} onClick={() => onChange({ disabled: !u.disabled }, u.disabled ? tr('User enabled') : tr('User disabled'))}>
+            {u.disabled ? tr('Enable') : tr('Disable')}
           </Button>
-          <Button variant="link" data-user-act="delete" disabled={self} title={self ? 'You cannot delete your own account' : undefined} onClick={onRemove}>
-            Delete
+          <Button variant="link" data-user-act="delete" disabled={self} title={self ? tr('You cannot delete your own account') : undefined} onClick={onRemove}>
+            {tr('Delete')}
           </Button>
         </span>
       </Cell>

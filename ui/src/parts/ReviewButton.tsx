@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { ListChecks } from 'lucide-react'
 import { linkTo, type Params } from '@/address'
 import { Button } from './ui/button'
@@ -7,7 +8,7 @@ export const ReviewButton = ({ filters }: { filters?: Params }) => (
   <Button asChild variant="primary">
     <a data-action="queue" href={linkTo('Vulnerabilities', { state: 'needs-review', ...filters })}>
       <ListChecks />
-      Review vulnerabilities
+      {tr('Review vulnerabilities')}
     </a>
   </Button>
 )

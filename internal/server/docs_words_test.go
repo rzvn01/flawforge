@@ -21,9 +21,9 @@ func TestDocumentsNameWhatTheProgramSays(t *testing.T) {
 		{"`UNABLE_TO_VERIFY_LEAF_SIGNATURE`", "internal/server/log.go", `"UNABLE_TO_VERIFY_LEAF_SIGNATURE"`},
 		{"`ENOTFOUND`", "internal/server/log.go", `"ENOTFOUND"`},
 		{"`ECONNREFUSED`", "internal/server/log.go", `"ECONNREFUSED"`},
-		{"*Start tour*", "ui/src/parts/shell/DemoBar.tsx", "Start tour\n"},
-		{"*Possible duplicate host*", "ui/src/pages/Scanners.tsx", `text="Possible duplicate host"`},
-		{`"Medium, custom rating: High"`, "ui/src/panels/cve/HostTable.tsx", ">, custom rating: {nameOf(h.rated)}<"},
+		{"*Start tour*", "ui/src/parts/shell/DemoBar.tsx", "<link>Start tour</link>"},
+		{"*Possible duplicate host*", "ui/src/pages/Scanners.tsx", `text={tr('Possible duplicate host')}`},
+		{`"Medium, custom rating: High"`, "ui/src/panels/cve/HostTable.tsx", "rich(', custom rating: {rated}', { rated: nameOf(h.rated) })"},
 		{"*Gone with its Wazuh server*", "internal/app/many_life.go", `"Gone with its Wazuh server, `},
 	} {
 		if !strings.Contains(notes, x.said) {

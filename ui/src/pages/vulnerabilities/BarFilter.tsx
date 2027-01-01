@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { filterBy, useKnown } from '@/filters'
 import { cn } from '@/lib/cn'
 import { useShown } from '@/navigation'
@@ -27,7 +28,7 @@ export function BarFilter({ name, label, first, options, count, unusable, classN
   const nothing = !value && (count === 0 || !!unusable)
   const [only] = options.length === 1 ? options : []
   return (
-    <Select name={name} aria-label={label} disabled={nothing} title={nothing ? unusable || 'Nothing matches this filter' : undefined} className={cn(value && 'border-action', className)} value={value} onChange={(e) => filterBy(changeTo(params, name, e.target.value))}>
+    <Select name={name} aria-label={label} disabled={nothing} title={nothing ? unusable || tr('Nothing matches this filter') : undefined} className={cn(value && 'border-action', className)} value={value} onChange={(e) => filterBy(changeTo(params, name, e.target.value))}>
       <option value="">{nothing && count === 0 && only ? only[1] + ' (0)' : first}</option>
       {options.map(([id, text, none]) => (
         <option key={id} value={id} disabled={none && id !== value}>{none ? text + ' (0)' : text}</option>

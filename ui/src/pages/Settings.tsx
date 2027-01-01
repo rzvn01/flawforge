@@ -1,3 +1,5 @@
+import { tr } from '@/lang'
+import { rich } from '@/rich'
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { Tabs } from 'radix-ui'
 import { useLayoutEffect, useRef, useState, type SyntheticEvent } from 'react'
@@ -32,21 +34,21 @@ export function Settings() {
   if (user.admin) return <Form />
   return (
     <>
-      <PageHeader title="Settings" about="Only administrators can change settings." />
-      <NoRows>Ask an administrator when a deadline, a team or a notification should change.</NoRows>
+      <PageHeader title={tr('Settings')} about={tr('Only administrators can change settings.')} />
+      <NoRows>{tr('Ask an administrator when a deadline, a team or a notification should change.')}</NoRows>
     </>
   )
 }
 
 const tabs: [SettingsTab, string][] = [
-  ['general', 'General'],
+  ['general', tr('General')],
   ['teams', 'Teams'],
-  ['host-facts', 'Host facts'],
-  ['notifications', 'Notifications'],
-  ['ticket-systems', 'Ticket systems'],
-  ['appearance', 'Appearance'],
-  ['access', 'Access'],
-  ['history', 'Change history'],
+  ['host-facts', tr('Host facts')],
+  ['notifications', tr('Notifications')],
+  ['ticket-systems', tr('Ticket systems')],
+  ['appearance', tr('Appearance')],
+  ['access', tr('Access')],
+  ['history', tr('Change history')],
 ]
 const editors = { general: GeneralTab, teams: TeamsTab, 'host-facts': HostFactsTab, notifications: NotifyTab, appearance: AppearanceTab }
 const isEdited = (tab: SettingsTab): tab is keyof typeof editors => tab in editors
@@ -81,7 +83,7 @@ function Form() {
       } catch (e) {
         if (!(e instanceof api.ConflictError)) throw e
         await client.invalidateQueries({ queryKey: settingsQuery.queryKey })
-        throw Error('Another person saved settings meanwhile. The form shows them now and keeps your changes: check it, then save again.')
+        throw Error(tr('Another person saved settings meanwhile. The form shows them now and keeps your changes: check it, then save again.'))
       }
     },
     onSuccess: async () => {
@@ -92,7 +94,7 @@ function Form() {
   })
   function change(next: Partial<Draft>) {
     setDraft((d) => ({ ...d, ...next }))
-    unsaved.set({ page: 'Settings', title: 'Leave Settings?' })
+    unsaved.set({ page: 'Settings', title: tr('Leave Settings?') })
     editedMeanwhile.current = true
     save.reset()
   }
@@ -109,7 +111,7 @@ function Form() {
     if (found.at) setTimeout(() => form.querySelector<HTMLElement>(found.at ?? '')?.focus(), 100)
   }
   async function reset(key: SettingKey) {
-    if (!(await ask({ title: `Reset "${settingNames[key]}"?`, text: 'The value from the configuration of the server counts again, at once.' + (unsaved.get() ? ' Unsaved changes on this page will be lost.' : ''), ok: 'Reset' }))) return
+    if (!(await ask({ title: tr('Reset "{x1}"?', { x1: settingNames[key] }), text: tr('The value from the configuration of the server counts again, at once.{x1}', { x1: (unsaved.get() ? ' ' + tr('Unsaved changes on this page will be lost.') : '') }), ok: tr('Reset') }))) return
     setProblem('')
     // The button goes away with the value; the keyboard goes on to the page.
     await drawn()
@@ -126,12 +128,12 @@ function Form() {
       setProblem('')
       showTab(next)
     }} className="flex min-w-0 flex-1 flex-col">
-      <PageHeader title="Settings" about="What you save applies to everyone at once. Until you change a value here, the one from the configuration of the server applies." />
-      <Tabs.List ref={line} aria-label="Settings" className={tabList}>
+      <PageHeader title={tr('Settings')} about={tr('What you save applies to everyone at once. Until you change a value here, the one from the configuration of the server applies.')} />
+      <Tabs.List ref={line} aria-label={tr('Settings')} className={tabList}>
         {tabs.map(([name, text]) => (
           <Tabs.Trigger key={name} value={name} data-tabto={name} className={tabLook}>
             {text}
-            {edited.includes(name) && <span data-slot="unsaved" className="ml-1.5 text-xs text-warn">not saved</span>}
+            {edited.includes(name) && <span data-slot="unsaved" className="ml-1.5 text-xs text-warn">{tr('not saved')}</span>}
           </Tabs.Trigger>
         ))}
       </Tabs.List>
@@ -142,11 +144,11 @@ function Form() {
             {/* The save button stays in view while a long tab scrolls. */}
             <div hidden={tab === 'notifications' && !hasChannel(settings.channels)} className="sticky bottom-0 mt-auto flex min-h-13 items-center gap-4 border-t bg-pane px-(--edge) py-2">
               <Button type="submit" variant="primary" aria-disabled={save.isPending || undefined}>
-                Save settings
+                {tr('Save settings')}
               </Button>
-              {edited.some((name) => name !== tab) && <p data-slot="also-saved" className="text-muted">Also saves {listed(tabs.flatMap(([name, text]) => (name !== tab && edited.includes(name) ? [text] : [])))}.</p>}
+              {edited.some((name) => name !== tab) && <p data-slot="also-saved" className="text-muted">{rich('Also saves {x1}.', { x1: listed(tabs.flatMap(([name, text]) => (name !== tab && edited.includes(name) ? [text] : []))) })}</p>}
               <p role="status" data-slot="saved" className="text-muted empty:hidden">
-                {save.isSuccess && 'Saved.'}
+                {save.isSuccess && tr('Saved.')}
               </p>
               <ErrorText>{problem || (save.error ? messageOf(save.error) : '')}</ErrorText>
             </div>
@@ -160,7 +162,7 @@ function Form() {
         {tab === 'ticket-systems' && <TicketSystems />}
         {tab === 'access' && (
           <>
-            {demo ? <p className="border-t px-(--edge) py-4 text-muted">API tokens and accounts are off in this demo.</p> : <Tokens />}
+            {demo ? <p className="border-t px-(--edge) py-4 text-muted">{tr('API tokens and accounts are off in this demo.')}</p> : <Tokens />}
             {signIn.local && <Users />}
           </>
         )}

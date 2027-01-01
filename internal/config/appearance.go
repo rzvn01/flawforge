@@ -16,6 +16,7 @@ type Appearance struct {
 	Mode         string `json:"mode" about:"light, dark, or system for that of the computer."`
 	Density      string `json:"density" about:"compact or comfortable."`
 	Layout       string `json:"layout" about:"classic, dashboard or workbench."`
+	Language     string `json:"language" about:"auto for that of the browser, or a code such as de."`
 	Overview     string `json:"overview" about:"The blocks of Overview in their order, each with a width of 1 to 3, such as figures:3 next:2 todo:1. Empty: as FlawForge comes. A dash: none."`
 	Accent       string `json:"accent" about:"The colour of links and buttons, such as #0b5fa5. Empty: that of the look."`
 	Organization string `json:"organization" about:"A name beside that of FlawForge."`
@@ -27,6 +28,8 @@ var (
 	Modes     = []string{"system", "light", "dark"}
 	Densities = []string{"compact", "comfortable"}
 	Layouts   = []string{"classic", "dashboard", "workbench"}
+	// Each but English has a file in ui/src/lang.
+	Languages = []string{"auto", "en", "de", "ro", "fr", "es", "it", "pt-BR", "nl", "pl", "cs", "hu", "tr", "ja", "ko", "zh"}
 )
 
 var colour = regexp.MustCompile(`^#[0-9a-f]{6}$`)
@@ -35,7 +38,7 @@ func readAppearance(v any) (Appearance, error) {
 	out := Standard().Appearance
 	given, ok := v.(map[string]any)
 	if !ok {
-		return out, errors.New("The appearance is an object with look, mode, density, layout, overview, accent and organization")
+		return out, errors.New("The appearance is an object with look, mode, density, layout, language, overview, accent and organization")
 	}
 	for key, v := range given {
 		text, isText := v.(string)
@@ -53,6 +56,8 @@ func readAppearance(v any) (Appearance, error) {
 			to, words = &out.Density, Densities
 		case "layout":
 			to, words = &out.Layout, Layouts
+		case "language":
+			to, words = &out.Language, Languages
 		case "overview":
 			if out.Overview = trim(text); strings.Contains(out.Overview, "view=") {
 				return out, errors.New("A saved view belongs to one person, so it cannot be a block for everyone")

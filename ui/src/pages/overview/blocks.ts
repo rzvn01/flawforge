@@ -1,17 +1,18 @@
 // The blocks of Overview: which there are, how wide each is, and in which order they stand. An arrangement is kept with
 // the account as a line such as "figures:3 next:2"; internal/config/appearance.go checks the same words.
+import { tr } from '@/lang'
 export const names = {
-  figures: 'Figures',
-  next: 'CVEs to review first',
-  todo: 'Needs attention',
-  hosts: 'Hosts with most past-due findings',
-  trend: 'Findings, last 30 days',
-  plan: 'Updates to install first',
-  teams: 'Past due by team',
-  ending: 'My decisions that end soon',
-  scanners: 'State of the scanners',
-  scanned: 'Hosts scanned lately',
-  restart: 'Restart needed',
+  figures: tr('Figures'),
+  next: tr('CVEs to review first'),
+  todo: tr('Needs attention'),
+  hosts: tr('Hosts with most past-due findings'),
+  trend: tr('Findings, last 30 days'),
+  plan: tr('Updates to install first'),
+  teams: tr('Past due by team'),
+  ending: tr('My decisions that end soon'),
+  scanners: tr('State of the scanners'),
+  scanned: tr('Hosts scanned lately'),
+  restart: tr('Restart needed'),
 } as const
 export type Own = keyof typeof names
 /** One of them, or a saved view as "view=<ID>". */

@@ -1,3 +1,5 @@
+import { rich } from '@/rich'
+import { tr } from '@/lang'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import * as api from '@/api'
@@ -34,20 +36,17 @@ export function ChangeDialog({ decision, extend }: { decision: DecisionRow; exte
     mutationFn: () => onCurrent(api.editDecision({ ...toSend(data, terms), id, revision: data.revision })),
     onSuccess: ({ waiting }) => {
       closeDialog()
-      return refreshAndTell(waiting ? 'Sent for approval. The earlier version stays in force until then.' : extend ? 'Decision extended ' + (terms.expires === noEnd ? 'without an end date' : 'to ' + shortDate(terms.expires)) : 'Decision updated')
+      return refreshAndTell(waiting ? tr('Sent for approval. The earlier version stays in force until then.') : extend ? tr('Decision extended {x1}', { x1: (terms.expires === noEnd ? tr('without an end date') : tr('to {expires}', { expires: shortDate(terms.expires) })) }) : tr('Decision updated'))
     },
   })
   const change = (next: Partial<Terms>) => setTerms({ ...terms, ...next })
   return (
     <DialogFrame
-      title={extend ? 'Extend decision' : 'Edit decision'}
+      title={extend ? tr('Extend decision') : tr('Edit decision')}
       about={
-        <>
-          <strong className="font-semibold">{[cve, scopeText(decision, data.kinds), openText(decision), nameOf(severity ?? '')].filter(Boolean).join(', ')}</strong>
-          {decision.scope === 'image' ? 'It stays for any version of the image' : decision.future ? 'The rule stays for the same group, also for hosts that come later' : 'The hosts stay the same'}; the earlier version stays in the history.
-        </>
+        <>{rich('{strong}{x1}; the earlier version stays in the history.', { strong: <strong className="font-semibold">{[cve, scopeText(decision, data.kinds), openText(decision), nameOf(severity ?? '')].filter(Boolean).join(', ')}</strong>, x1: decision.scope === 'image' ? tr('It stays for any version of the image') : decision.future ? tr('The rule stays for the same group, also for hosts that come later') : tr('The hosts stay the same') })}</>
       }
-      ok={approvalNote(data, terms.state) ? 'Send for approval' : extend ? 'Extend' : 'Save changes'}
+      ok={approvalNote(data, terms.state) ? tr('Send for approval') : extend ? tr('Extend') : tr('Save changes')}
       busy={save.isPending}
       error={save.error}
       onSubmit={save.mutate}

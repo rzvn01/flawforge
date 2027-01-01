@@ -1,20 +1,20 @@
 // Several kernels can be installed, and only one of them runs. These are the words for it. FlawForge only shows which
 // one runs and where a restart is needed: it never restarts anything.
+import { many, tr } from '@/lang'
 import type { Installed } from './types'
-import { plural } from './words'
 
 /** What a version of a kernel package is to the kernel that its host runs. */
 export type KernelMark = 'running' | 'not-running' | 'unknown'
 export type KernelMarks = Partial<Record<string, KernelMark>>
 
 export const kernelMarkNames: Record<KernelMark, string> = {
-  running: 'the running kernel',
-  'not-running': 'installed, not the running kernel',
-  unknown: 'running kernel not known',
+  running: tr('the running kernel'),
+  'not-running': tr('installed, not the running kernel'),
+  unknown: tr('running kernel not known'),
 }
-export const neverRestarts = 'FlawForge only shows this. It never restarts anything.'
-export const restartNeeded = 'Restart needed'
-export const restartAbout = 'The fixed kernel is installed, and the host still runs the one before. ' + neverRestarts
+export const neverRestarts = tr('FlawForge only shows this. It never restarts anything.')
+export const restartNeeded = tr('Restart needed')
+export const restartAbout = tr('The fixed kernel is installed, and the host still runs the one before. {neverRestarts}', { neverRestarts })
 
 export const markOf = (marks: KernelMarks | undefined, { pkg, version }: Pick<Installed, 'pkg' | 'version'>) => marks?.[pkg + ' ' + version]
 
@@ -29,12 +29,12 @@ export function markOfFinding(marks: KernelMarks | undefined, found: Pick<Instal
 }
 
 /** "Running kernel" on the page of a host. */
-export const runningText = (running: string) => running || 'not known'
+export const runningText = (running: string) => running || tr('not known')
 
 /** What the page of a host says when only a restart removes findings. */
 export function restartText({ running, restart }: { running: string; restart: string[] }, kind = 'host') {
-  const few = restart.slice(0, 5).join(', ') + (restart.length > 5 ? ` and ${restart.length - 5} more` : '')
-  return `${restartNeeded}: the fixed kernel is installed, and this ${kind} still runs ${running ? 'kernel ' + running : 'the one before'}. Until a restart, ${plural(restart.length, 'finding')} ${restart.length === 1 ? 'stays' : 'stay'} open: ${few}. ${neverRestarts}`
+  const few = restart.slice(0, 5).join(', ') + (restart.length > 5 ? ' ' + tr('and {x1} more', { x1: restart.length - 5 }) : '')
+  return many(restart.length, '{restartNeeded}: the fixed kernel is installed, and this {kind} still runs {x3}. Until a restart, {n} finding stays open: {few}. {neverRestarts}', '{restartNeeded}: the fixed kernel is installed, and this {kind} still runs {x3}. Until a restart, {n} findings stay open: {few}. {neverRestarts}', { restartNeeded, kind: tr(kind), x3: running ? tr('kernel {running}', { running }) : tr('the one before'), few, neverRestarts })
 }
 
 /** For the title of a version: " (the running kernel)", and nothing for a package that is no kernel. */
@@ -43,4 +43,4 @@ export function markWords(marks: KernelMarks | undefined, p: Pick<Installed, 'pk
   return mark ? ` (${kernelMarkNames[mark]})` : ''
 }
 /** Above the list of hosts, when only those are listed that need a restart. */
-export const restartListAbout = 'Hosts where the fixed kernel is installed and the one before still runs. ' + neverRestarts
+export const restartListAbout = tr('Hosts where the fixed kernel is installed and the one before still runs. {neverRestarts}', { neverRestarts })

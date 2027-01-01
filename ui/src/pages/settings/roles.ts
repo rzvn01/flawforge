@@ -1,15 +1,16 @@
+import { tr } from '@/lang'
 import type { Role, User } from '@/types'
 
 /** What somebody can do. Which hosts that is about is the other question. */
 export type Basic = 'reader' | 'analyst' | 'admin'
 export const roles: [Basic, string][] = [
-  ['reader', 'Reader'],
-  ['analyst', 'Analyst'],
-  ['admin', 'Administrator'],
+  ['reader', tr('Reader')],
+  ['analyst', tr('Analyst')],
+  ['admin', tr('Administrator')],
 ]
 export const hostChoices = [
-  ['all', 'All hosts'],
-  ['own', 'Own teams only'],
+  ['all', tr('All hosts')],
+  ['own', tr('Own teams only')],
 ] as const
 
 /** An account has both in one word. */
@@ -21,5 +22,5 @@ export const roleWith = (basic: Basic, own: boolean): Role => (basic === 'admin'
 export const roleOf = (user: User): Role => (user.admin ? 'admin' : user.edit ? 'analyst' : user.teamDecides ? 'team-analyst' : user.teamReader ? 'team-reader' : 'reader')
 export function roleName(user: User) {
   const role = roleOf(user)
-  return (roles.find(([id]) => id === basicOf(role))?.[1] ?? '') + (isOwn(role) ? ', own teams only' : '')
+  return (roles.find(([id]) => id === basicOf(role))?.[1] ?? '') + (isOwn(role) ? tr(', own teams only') : '')
 }

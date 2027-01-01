@@ -225,6 +225,7 @@
         "look": { "enum": ["flawforge", "blue", "contrast", "quiet"] },
         "mode": { "enum": ["system", "light", "dark"] },
         "density": { "enum": ["compact", "comfortable"] },
+        "language": { "enum": ["auto", "en", "de", "ro", "fr", "es", "it", "pt-BR", "nl", "pl", "cs", "hu", "tr", "ja", "ko", "zh"] },
         "layout": { "enum": ["classic", "dashboard", "workbench"] },
         "overview": { "type": "string" },
         "accent": { "type": "string", "pattern": "^(#[0-9a-fA-F]{6})?$" },

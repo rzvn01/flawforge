@@ -1,5 +1,7 @@
 // Sorting and filtering a table that has all its rows on the page, by what its cells say.
-import { levels } from '@/words'
+import { language } from '@/lang'
+import { readDay, readNumber } from '@/reading'
+import { levels, nameOf } from '@/words'
 
 export interface Order {
   column: number
@@ -14,22 +16,21 @@ export interface ColumnFilter {
   not?: string[]
 }
 
-const months = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ')
 /** What a text is worth: numbers and dates by their size, severities by their weight. */
 export function worth(text: string): number | string {
   const plain = text.trim()
   if (!plain || plain === '–') return ''
   // A moment as the server writes it, which a cell gives as its value.
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:/.test(plain)) return Date.parse(plain)
-  const day = /^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})/.exec(plain)
-  if (day) return Date.UTC(Number(day[3]), months.indexOf((day[2] ?? '').toLowerCase()), Number(day[1]))
-  const level = (levels as readonly string[]).indexOf(plain.toLowerCase().split(/[\s,]/)[0] ?? '')
+  const day = readDay(plain)
+  if (day != null) return day
+  const first = plain.toLowerCase()
+  const level = levels.findIndex((l) => [l, nameOf(l).toLowerCase()].some((name) => first.startsWith(name) && !/^[\p{L}\d-]/u.test(first.slice(name.length))))
   if (level >= 0) return level
   // "24 of 40", "1,203", "55%", but not a version such as 2.17 or 8.0.4
-  const n = /^(-?\d{1,3}(?:,\d{3})+|-?\d+)(\.\d)?(?=$|%|\s)/.exec(plain)
-  return n ? Number(n[0].replaceAll(',', '')) : plain.toLowerCase()
+  return readNumber(plain) ?? plain.toLowerCase()
 }
-const words = new Intl.Collator('en', { numeric: true })
+const words = new Intl.Collator(language(), { numeric: true })
 /** Empty cells come last in both directions. */
 export function compareTexts(a: string, b: string, down: boolean) {
   const x = worth(a), y = worth(b)
@@ -40,11 +41,10 @@ export function compareTexts(a: string, b: string, down: boolean) {
 /** Tells whether a cell has a text, or is a figure as large or small as asked for: ">= 9". internal/columns does the same for the lists of the server. */
 export function hasText(cell: string, asked: string) {
   const text = asked.trim().toLowerCase()
-  const [, sign, limit = ''] = /^(>=|<=|>|<)\s*([\d,]+(?:\.\d+)?)%?$/.exec(text) ?? []
+  const [, sign, limit = ''] = /^(>=|<=|>|<)\s*([\d][\d.,\s]*)%?$/.exec(text) ?? []
   if (!sign) return cell.toLowerCase().includes(text)
-  const n = /^[\d,]+(?:\.\d+)?(?=%?$)/.exec(cell.trim())
-  if (!n) return false
-  const a = Number(n[0].replaceAll(',', '')), b = Number(limit.replaceAll(',', ''))
+  const a = /^\d[\d.,\s]*%?$/.test(cell.trim()) ? readNumber(cell) : null, b = readNumber(limit)
+  if (a == null || b == null) return false
   return sign === '>=' ? a >= b : sign === '<=' ? a <= b : sign === '>' ? a > b : a < b
 }
 /** The filters of a list that filters its rows by itself, by the names of its columns. */

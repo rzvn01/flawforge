@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ComponentType } from 'react'
 import type { Address, PageName } from '@/address'
@@ -37,7 +38,7 @@ function fromFile(name: string, load: () => Promise<ComponentType>) {
     return <Shown />
   }
 }
-const Reports = fromFile('Reports', () => import('./Reports').then((m) => m.Reports))
+const Reports = fromFile(tr('Reports'), () => import('./Reports').then((m) => m.Reports))
 const Fixes = fromFile('Fixes', () => import('./Fixes').then((m) => m.Fixes))
 const Evidence = fromFile('Evidence', () => import('./Evidence').then((m) => m.Evidence))
 const Summary = fromFile('Summary', () => import('./Summary').then((m) => m.Summary))

@@ -1,10 +1,10 @@
+import { many, tr } from '@/lang'
 import { groupHead, sectionHead } from '@/parts/ui/headings'
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { createStore, useStore } from '@/lib/store'
 import { useShown } from '@/navigation'
-import { plural } from '@/words'
 
 // Which groups are folded, and whether the whole column is, in this browser.
 const place = 'flawforge.filters'
@@ -33,7 +33,7 @@ const useSet = (names: string[]) => {
   const { params } = useShown()
   return names.filter((name) => params[name]).length
 }
-const SetCount = ({ n }: { n: number }) => (n ? <b data-slot="set-count" className="rounded-xs bg-action-soft px-1 font-figures text-xs font-semibold text-action" title={plural(n, 'filter') + ' set here'}>{n}</b> : null)
+const SetCount = ({ n }: { n: number }) => (n ? <b data-slot="set-count" className="rounded-xs bg-action-soft px-1 font-figures text-xs font-semibold text-action" title={many(n, '{n} filter set here', '{n} filters set here')}>{n}</b> : null)
 
 /** Some filters under a heading that folds them. */
 export function FacetGroup({ slot, title, names, children }: { slot: string; title: string; /** The filters in it. */ names: string[]; children: ReactNode }) {
@@ -60,9 +60,9 @@ export function FacetColumn({ children }: { children: ReactNode }) {
   const n = useSet(all)
   const Icon = closed ? PanelLeftOpen : PanelLeftClose
   return (
-    <section data-slot="facets" data-folded={closed || undefined} aria-label="Filters" className={cn('flex shrink-0 flex-col gap-4 overflow-auto border-r py-3 max-desk:hidden', closed ? 'w-11 items-center px-1.5' : 'w-70 px-2.5')}>
-      <button type="button" data-action="filters" aria-expanded={!closed} title={closed ? 'Show the filters' : 'Hide the filters'} aria-label={closed ? 'Show the filters' : 'Hide the filters'} className={cn('flex h-8 shrink-0 items-center gap-2 rounded-control text-muted hover:bg-hover hover:text-ink', closed ? 'w-8 justify-center' : cn('px-2.5', sectionHead))} onClick={() => toggle(column)}>
-        {!closed && 'Filters'}
+    <section data-slot="facets" data-folded={closed || undefined} aria-label={tr('Filters')} className={cn('flex shrink-0 flex-col gap-4 overflow-auto border-r py-3 max-desk:hidden', closed ? 'w-11 items-center px-1.5' : 'w-70 px-2.5')}>
+      <button type="button" data-action="filters" aria-expanded={!closed} title={closed ? tr('Show the filters') : tr('Hide the filters')} aria-label={closed ? tr('Show the filters') : tr('Hide the filters')} className={cn('flex h-8 shrink-0 items-center gap-2 rounded-control text-muted hover:bg-hover hover:text-ink', closed ? 'w-8 justify-center' : cn('px-2.5', sectionHead))} onClick={() => toggle(column)}>
+        {!closed && tr('Filters')}
         <Icon aria-hidden="true" className={cn('size-4', !closed && 'ml-auto')} />
       </button>
       {closed ? <SetCount n={n} /> : children}

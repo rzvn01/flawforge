@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { Cell, HeadCell, NoRows, Row, SecondLine, Table, TableHead } from '@/parts/ui/table'
 import type { Settings } from '@/types'
 import { momentWithYear } from '@/words'
@@ -8,13 +9,13 @@ export function HistoryTab({ history }: Pick<Settings, 'history'>) {
   return (
     <section data-slot="settings-history" className="border-t">
       {!history.length ? (
-        <NoRows>No changes yet. Every setting comes from the configuration of the server.</NoRows>
+        <NoRows>{tr('No changes yet. Every setting comes from the configuration of the server.')}</NoRows>
       ) : (
         <Table>
           <TableHead>
-            <HeadCell className="w-51">When</HeadCell>
-            <HeadCell className="w-1/5 max-sm:hidden">Who</HeadCell>
-            <HeadCell>Changed</HeadCell>
+            <HeadCell className="w-51">{tr('When')}</HeadCell>
+            <HeadCell className="w-1/5 max-sm:hidden">{tr('Who')}</HeadCell>
+            <HeadCell>{tr('Changed')}</HeadCell>
           </TableHead>
           <tbody>
             {history.map((h) => {

@@ -1,5 +1,6 @@
 // How the pages look: what the person chose, and for the rest what the administrator set for everybody. It stands in
 // the attributes of <html>, where the server writes it into the page and public/theme.js reads it.
+import { languages, tr } from '@/lang'
 import { useSyncExternalStore } from 'react'
 import * as api from './api'
 import { createStore, useStore } from './lib/store'
@@ -8,27 +9,31 @@ import { client, lookQuery } from './queries'
 import type { CurrentLook, Look } from './types'
 
 export type Choice = Exclude<keyof Look, 'overview'>
+const ofBrowser = ['auto', tr('As in the browser')] as const
+// English needs no pack.
+const packs = import.meta.glob('./lang/*.json')
 type Choices = readonly (readonly [value: string, name: string, about?: string])[]
 /** What there is to choose. The blocks of Overview are arranged on that page. */
 export const choices = {
-  mode: [['light', 'Light'], ['dark', 'Dark'], ['system', 'System', 'Follows your computer']],
+  mode: [['light', tr('Light')], ['dark', tr('Dark')], ['system', tr('System'), tr('Follows your computer')]],
   look: [
-    ['flawforge', 'FlawForge', 'White and green'],
-    ['blue', 'Clear blue', 'White and blue, tables as grids'],
-    ['contrast', 'High contrast', 'Strong text and lines, and shapes beside colours'],
-    ['quiet', 'Quiet grey', 'For long hours: only what is urgent has a colour'],
+    ['flawforge', 'FlawForge', tr('White and green')],
+    ['blue', tr('Clear blue'), tr('White and blue, tables as grids')],
+    ['contrast', tr('High contrast'), tr('Strong text and lines, and shapes beside colours')],
+    ['quiet', tr('Quiet grey'), tr('For long hours: only what is urgent has a colour')],
   ],
-  density: [['compact', 'Compact', 'As much as possible in view'], ['comfortable', 'Comfortable', 'Larger rows and text']],
+  language: [ofBrowser, ...Object.entries(languages).filter(([code]) => code === 'en' || `./lang/${code}.json` in packs)],
+  density: [['compact', tr('Compact'), tr('As much as possible in view')], ['comfortable', tr('Comfortable'), tr('Larger rows and text')]],
   // The same words as in config.Layouts.
   layout: [
-    ['classic', 'Classic', 'A menu on the left, and a CVE opens in a panel over the page'],
-    ['dashboard', 'Dashboard', 'A bar at the top, the menu behind a button, and the full width for data'],
-    ['workbench', 'Workbench', 'The list and the open finding side by side, and a key for each decision. For wide screens'],
+    ['classic', tr('Classic'), tr('A menu on the left, and a CVE opens in a panel over the page')],
+    ['dashboard', tr('Dashboard'), tr('A bar at the top, the menu behind a button, and the full width for data')],
+    ['workbench', tr('Workbench'), tr('The list and the open finding side by side, and a key for each decision. For wide screens')],
   ],
 } satisfies Record<Choice, Choices> as Record<Choice, Choices>
 
 const page = document.documentElement.dataset
-const names = ['look', 'mode', 'density', 'layout', 'overview'] as const
+const names = ['look', 'mode', 'density', 'layout', 'language', 'overview'] as const
 interface Shown extends Look {
   /** What the person chose. */
   own: Partial<Look>
@@ -36,7 +41,7 @@ interface Shown extends Look {
   logo: string
 }
 const read = (): Shown => {
-  const now: Look = { look: page.look ?? 'flawforge', mode: page.mode ?? 'system', density: page.density ?? 'compact', layout: page.layout ?? 'classic', overview: page.overview ?? '' }
+  const now: Look = { look: page.look ?? 'flawforge', mode: page.mode ?? 'system', density: page.density ?? 'compact', layout: page.layout ?? 'classic', language: page.language ?? 'auto', overview: page.overview ?? '' }
   const own = (page.chosen ?? '').split(' ')
   return { ...now, own: Object.fromEntries(names.filter((name) => own.includes(name)).map((name) => [name, now[name]])), organization: page.organization ?? '', logo: page.logo ?? '' }
 }
@@ -100,6 +105,8 @@ export function chooseLook(change: Partial<Record<keyof Look, string | null>>) {
       const now = await api.chooseLook(own)
       client.setQueryData(lookQuery.queryKey, now)
       if (mine === latest) show(now)
+      // The texts are made when a page loads.
+      if ('language' in change) location.reload()
     } catch (e) {
       if (mine === latest) await readLook().catch(() => undefined)
       report(e)

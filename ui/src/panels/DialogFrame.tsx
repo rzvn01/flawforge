@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { useLayoutEffect, type ReactNode, type Ref, type SyntheticEvent } from 'react'
 import { closeDialog, filledIn } from '@/panels'
 import { Button } from '@/parts/ui/button'
@@ -35,7 +36,7 @@ export function DialogFrame({ title, about, children, error, ok, busy, onSubmit,
         {children}
         <ErrorText>{error ? messageOf(error) : ''}</ErrorText>
         <div className="flex justify-end gap-2 pt-1">
-          <Button data-action="cancel" onClick={closeDialog}>Cancel</Button>
+          <Button data-action="cancel" onClick={closeDialog}>{tr('Cancel')}</Button>
           <Button ref={button} type="submit" data-autofocus={startAtButton || undefined} variant="primary" aria-disabled={busy || undefined}>{ok}</Button>
         </div>
       </form>

@@ -1,3 +1,4 @@
+import { many, tr } from '@/lang'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { ClipboardCopy, SquareTerminal } from 'lucide-react'
 import { useState } from 'react'
@@ -33,20 +34,20 @@ export function Plan() {
   useOpenStep(linked)
   return (
     <>
-      <PageHeader title={params.host ? `Updates for ${params.name ?? 'one host'}` : 'All updates'} from={params.host ? { page: 'Host', name: params.name ?? 'Host', params: { id: params.host } } : undefined} about={(plan.kind === 'host' ? 'Which updates to install first.' : `Which packages to update first when ${kindNames[plan.kind][1].toLowerCase()} are built again.`) + ' Each row counts only what the rows above it leave. Closed findings, such as accepted risks, do not count.' + leftOut(plan.kind, plan.kinds)}>
+      <PageHeader title={params.host ? tr('Updates for {x1}', { x1: params.name ?? tr('one host') }) : tr('All updates')} from={params.host ? { page: 'Host', name: params.name ?? 'Host', params: { id: params.host } } : undefined} about={tr('{x1} Each row counts only what the rows above it leave. Closed findings, such as accepted risks, do not count.{kind}', { x1: (plan.kind === 'host' ? tr('Which updates to install first.') : tr('Which packages to update first when {x1} are built again.', { x1: kindNames[plan.kind][1].toLowerCase() })), kind: leftOut(plan.kind, plan.kinds) })}>
         <Button data-action="copyplan" onClick={() => void copyText(planText(plan, scopeName(params, data, plan.kind), dayFromNow(0), location.origin + linkTo('Plan', { ...params, step: undefined })))}>
           <ClipboardCopy />
-          Copy as text
+          {tr('Copy as text')}
         </Button>
         {plan.kind === 'host' && (
-          <Button data-action="allcommands" aria-expanded={commands} disabled={!plan.steps.length} title={plan.steps.length ? 'The commands for all of these updates, host by host' : 'There is no update to list'} onClick={() => setCommands(!commands)}>
+          <Button data-action="allcommands" aria-expanded={commands} disabled={!plan.steps.length} title={plan.steps.length ? tr('The commands for all of these updates, host by host') : tr('There is no update to list')} onClick={() => setCommands(!commands)}>
             <SquareTerminal />
-            Commands
+            {tr('Commands')}
           </Button>
         )}
-        <FileLinks url={exportUrl('plan.csv', query)} title={`One row for each ${plan.kind} of each update, for a deployment tool`} />
+        <FileLinks url={exportUrl('plan.csv', query)} title={tr('One row for each {kind} of each update, for a deployment tool', { kind: tr(plan.kind) })} />
       </PageHeader>
-      <Choices plan={plan} hint="Search update or package" />
+      <Choices plan={plan} hint={tr('Search update or package')} />
       {commands && (
         <div className="max-h-[60dvh] overflow-auto border-t bg-raised py-3">
           <StepCommands query={query} />
@@ -54,7 +55,7 @@ export function Plan() {
       )}
       {params.step && !linked && <LinkedStep name={params.step} query={query} />}
       <Gains plan={plan} />
-      <section data-slot="steps" className="min-w-0 border-t" aria-label="Updates in order">
+      <section data-slot="steps" className="min-w-0 border-t" aria-label={tr('Updates in order')}>
         {note && <p data-slot="shortfall" className="border-b px-(--edge) py-2 text-muted">{note}</p>}
         {plan.steps.length ? <StepTable plan={plan} query={query} /> : <NoRows>{narrowed ? noMatch : emptyText(plan)}</NoRows>}
       </section>
@@ -71,34 +72,34 @@ function Beside({ plan: { kind, noFix, windows, support } }: { plan: PatchPlan }
   const link = 'text-action underline underline-offset-3'
   return (
     <ul data-slot="beside" className="grid gap-1 border-t px-(--edge) py-3 text-[13px] text-muted">
-      <li>{noFix.findings ? `${plural(noFix.findings, 'finding')} on ${plural(noFix.hosts, kind)} ${noFix.findings === 1 ? 'has' : 'have'} no fix: ` : 'Every open finding here has a fix. '}<a className={link} href={linkTo('NoFix', within)}>No fix available</a></li>
-      <li>{support.length ? `${num(support.length)} ${support.length === 1 ? 'system or program' : 'systems and programs'} without vendor support, or not for long: ` : ''}<a className={link} href={linkTo('EndOfLife', within)}>End of life</a></li>
-      {kind === 'host' && data.windows && <li>{next?.day ? `The next maintenance window is on ${shortDate(next.day)}, for ${plural(next.hosts, 'host')}: ` : ''}<a className={link} href={linkTo('Maintenance', within)}>Maintenance</a></li>}
+      <li>{noFix.findings ? many(noFix.findings, '{n} finding on {hosts} has no fix:', '{n} findings on {hosts} have no fix:', { hosts: plural(noFix.hosts, kind) }) + ' ' : tr('Every open finding here has a fix.') + ' '}<a className={link} href={linkTo('NoFix', within)}>{tr('No fix available')}</a></li>
+      <li>{support.length ? many(support.length, '{n} system or program without vendor support, or not for long:', '{n} systems and programs without vendor support, or not for long:') + ' ' : ''}<a className={link} href={linkTo('EndOfLife', within)}>{tr('End of life')}</a></li>
+      {kind === 'host' && data.windows && <li>{next?.day ? many(next.hosts, 'The next maintenance window is on {day}, for {n} host:', 'The next maintenance window is on {day}, for {n} hosts:', { day: shortDate(next.day) }) + ' ' : ''}<a className={link} href={linkTo('Maintenance', within)}>{tr('Maintenance')}</a></li>}
     </ul>
   )
 }
-const emptyText = ({ kind, hosts, all }: PatchPlan) => (!hosts ? `No ${kind} matches. Choose other ${kind}s.` : !all.findings ? `These ${kind}s have no open findings.` : 'No update to list.')
+const emptyText = ({ kind, hosts, all }: PatchPlan) => (!hosts ? tr('None of the {kinds} match. Choose others.', { kinds: tr(kind + 's') }) : !all.findings ? tr('These {kinds} have no open findings.', { kinds: tr(kind + 's') }) : tr('No update to list.'))
 
 const kinds: [keyof Tally, string][] = [
-  ['exploited', 'known exploited'],
-  ['critical', 'critical'],
-  ['late', 'past due'],
-  ['findings', 'all findings'],
+  ['exploited', tr('known exploited')],
+  ['critical', tr('critical')],
+  ['late', tr('past due')],
+  ['findings', tr('all findings')],
 ]
 /** Effect of these updates, as shares of all open findings on these hosts. */
 function Gains({ plan: { all, steps } }: { plan: PatchPlan }) {
   const { feeds } = useData()
   const after = steps.at(-1)?.after
   return (
-    <section data-slot="figures" aria-label="Effect of these updates" className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-t px-(--edge) py-2.5 text-[13px]">
-      <p className="font-medium">{steps.length === 1 ? 'This update removes' : `These ${num(steps.length)} updates remove`}</p>
+    <section data-slot="figures" aria-label={tr('Effect of these updates')} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-t px-(--edge) py-2.5 text-[13px]">
+      <p className="font-medium">{steps.length === 1 ? tr('This update removes') : tr('These {length} updates remove', { length: num(steps.length) })}</p>
       <dl className="contents">
       {kinds.map(([kind, name]) => {
         const gone = after?.[kind] ?? 0
         const unknown = kind === 'exploited' && !feeds.loaded
-        const note = unknown ? 'the list of exploited CVEs is not loaded' : all[kind] ? `${num(gone)} of ${num(all[kind])}` : 'none are open'
+        const note = unknown ? tr('the list of exploited CVEs is not loaded') : all[kind] ? tr('{gone} of {x2}', { gone: num(gone), x2: num(all[kind]) }) : tr('none are open')
         return (
-          <div key={kind} data-slot="figure" className="flex items-baseline gap-2" title={`After ${plural(steps.length, 'update')}`}>
+          <div key={kind} data-slot="figure" className="flex items-baseline gap-2" title={many(steps.length, 'After {n} update', 'After {n} updates')}>
             <dt className="text-muted">{name}</dt>
             <dd><b className="text-base font-semibold">{unknown ? '–' : share(gone, all[kind])}</b><span className="ml-2 text-muted">({note})</span></dd>
           </div>

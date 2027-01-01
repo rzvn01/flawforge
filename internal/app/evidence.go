@@ -721,7 +721,7 @@ func settingText(key string, s *config.Settings) string {
 
 func appearanceText(a *config.Appearance) string {
 	var parts []string
-	for _, x := range [][2]string{{"look", a.Look}, {"mode", a.Mode}, {"density", a.Density}, {"layout", a.Layout}, {"overview", a.Overview}, {"accent", a.Accent}, {"organization", a.Organization}} {
+	for _, x := range [][2]string{{"look", a.Look}, {"mode", a.Mode}, {"density", a.Density}, {"layout", a.Layout}, {"language", a.Language}, {"overview", a.Overview}, {"accent", a.Accent}, {"organization", a.Organization}} {
 		if x[1] != "" {
 			parts = append(parts, x[0]+" "+x[1])
 		}

@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useStore } from '@/lib/store'
@@ -21,7 +22,7 @@ export function Toast() {
         </button>
       )}
       {message?.failed && (
-        <button type="button" className="self-center" aria-label="Close this message" title="Close this message" onClick={closeToast}>
+        <button type="button" className="self-center" aria-label={tr('Close this message')} title={tr('Close this message')} onClick={closeToast}>
           <X className="size-4" />
         </button>
       )}

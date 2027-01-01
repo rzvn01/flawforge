@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { linkTo } from '@/address'
 import { stateName } from '@/decisions'
 import { useShown } from '@/navigation'
@@ -15,9 +16,9 @@ export function StatusMatrix({ byStatus }: { byStatus: number[][] }) {
   return (
     <Table>
       <TableHead>
-        <HeadCell>Status</HeadCell>
+        <HeadCell>{tr('Status')}</HeadCell>
         {shown.map((i) => <HeadCell key={i} numeric className="w-28">{levelName(i)}</HeadCell>)}
-        <HeadCell numeric className="w-32">All</HeadCell>
+        <HeadCell numeric className="w-32">{tr('All')}</HeadCell>
       </TableHead>
       <tbody>
         {states.map((state, at) => {

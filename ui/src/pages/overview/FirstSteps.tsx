@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { useQuery } from '@tanstack/react-query'
 import { linkTo } from '@/address'
 import { aboutSteps, PlanSteps } from '@/parts/PlanSteps'
@@ -17,7 +18,7 @@ const first = 10
 export function FirstSteps() {
   const { kinds } = useData()
   return (
-    <Part name="steps" title={names.plan} about={aboutSteps(kindsOf(kinds)[0] ?? 'host', kinds)} link={<a className="text-action hover:underline" href={linkTo('Plan')}>Show all updates</a>}>
+    <Part name="steps" title={names.plan} about={aboutSteps(kindsOf(kinds)[0] ?? 'host', kinds)} link={<a className="text-action hover:underline" href={linkTo('Plan')}>{tr('Show all updates')}</a>}>
       <Steps />
       <Doable />
     </Part>
@@ -29,14 +30,14 @@ function Doable() {
   if (!work?.open) return null
   return (
     <p data-slot="work" className="border-t px-(--edge) py-2 text-[13px] text-muted">
-      {workText(work)} {work.fixable < work.open && <a className="text-action underline" href={linkTo('Vulnerabilities', { state: 'open', fix: 'no' })}>Show them</a>}
+      {workText(work)} {work.fixable < work.open && <a className="text-action underline" href={linkTo('Vulnerabilities', { state: 'open', fix: 'no' })}>{tr('Show them')}</a>}
     </p>
   )
 }
 function Steps() {
   const { data: plan, error } = useQuery(planQuery(planParams({})))
   if (error) return <div className="px-(--edge) py-3"><ErrorText>{messageOf(error)}</ErrorText></div>
-  if (!plan) return <div className="min-h-55"><Nothing>Loading the updates…</Nothing></div>
-  if (!plan.steps.length) return <Nothing>No update with a known fixed version is waiting.</Nothing>
+  if (!plan) return <div className="min-h-55"><Nothing>{tr('Loading the updates…')}</Nothing></div>
+  if (!plan.steps.length) return <Nothing>{tr('No update with a known fixed version is waiting.')}</Nothing>
   return <PlanSteps steps={plan.steps.slice(0, first)} kind={plan.kind} />
 }

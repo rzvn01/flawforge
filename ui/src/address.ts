@@ -1,5 +1,6 @@
 // The address of a page: a path in small letters and its filters behind the question mark, so bookmarks, Back and shared
 // links work. internal/server/addresses.go has the same list of pages.
+import { tr } from '@/lang'
 import { readColumns, writeColumns } from './columnFilters'
 import filters from './filters.json'
 import type { CvePanel } from './panels'
@@ -163,7 +164,7 @@ export const listKinds: Partial<Record<PageName, ListKind>> = {
 export const isDecisionPage = (page: PageName) => ['Exceptions', 'Rules', 'Expiring', 'Approvals', 'Mine', 'Many', 'Requests'].includes(page)
 
 const labels: Partial<Record<PageName, string>> = {
-  Configuration: 'Insecure settings', OtherResults: 'Other results', Plan: 'All updates', Systems: 'Operating systems', EndOfLife: 'End of life', NoFix: 'No fix available', Dashboard: 'Reports', Summary: 'Reports: summary', Fixes: 'Reports: fixes', Evidence: 'Reports: evidence', Host: 'Hosts', Exceptions: 'Decisions', Rules: 'Decisions: rules', Expiring: 'Decisions: expiring',
-  HandIn: 'Upload a report', Reported: 'Scanners: reports', Approvals: 'Decisions: approvals', Mine: 'Decisions: my teams', Many: 'Decisions: for many findings', Requests: 'Decisions: requests', Password: 'Change password', Profile: 'Your profile',
+  Configuration: tr('Insecure settings'), OtherResults: tr('Other results'), Plan: tr('All updates'), Systems: tr('Operating systems'), EndOfLife: tr('End of life'), NoFix: tr('No fix available'), Dashboard: tr('Reports'), Summary: tr('Reports: summary'), Fixes: tr('Reports: fixes'), Evidence: tr('Reports: evidence'), Host: 'Hosts', Exceptions: tr('Decisions'), Rules: tr('Decisions: rules'), Expiring: tr('Decisions: expiring'),
+  HandIn: tr('Upload a report'), Reported: tr('Scanners: reports'), Approvals: tr('Decisions: approvals'), Mine: tr('Decisions: my teams'), Many: tr('Decisions: for many findings'), Requests: tr('Decisions: requests'), Password: tr('Change password'), Profile: tr('Your profile'),
 }
-export const label = (page: PageName) => labels[page] ?? page
+export const label = (page: PageName) => labels[page] ?? tr(page)

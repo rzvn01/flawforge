@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { linkTo } from '@/address'
 import { cn } from '@/lib/cn'
 import { go } from '@/navigation'
@@ -12,8 +13,8 @@ export const HostRows = ({ hosts, criticalName }: { hosts: Summary['topHosts']; 
   <Part value="first"><Table>
     <TableHead>
       <HeadCell>{headOfOne(countKinds(hosts))}</HeadCell>
-      <HeadCell className="w-36 max-wide:hidden">Group</HeadCell>
-      <HeadCell numeric className="w-23">Past due</HeadCell>
+      <HeadCell className="w-36 max-wide:hidden">{tr('Group')}</HeadCell>
+      <HeadCell numeric className="w-23">{tr('Past due')}</HeadCell>
       <HeadCell numeric className={criticalName.length > 10 ? 'w-26 wide:w-46' : 'w-22'}>{criticalName}</HeadCell>
     </TableHead>
     <tbody>

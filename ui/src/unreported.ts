@@ -1,4 +1,5 @@
 // What nobody reports any more, although nothing proves that it was fixed.
+import { tr } from '@/lang'
 import type { Params } from './address'
 import { whyText } from './changes'
 import type { HostDetail, Summary } from './types'
@@ -11,16 +12,16 @@ export const tooMuch = 'too-much-gone'
 /** The program is missing in the list of its host. The word is from the time when this was only so on Windows. */
 export const signedOut = 'only-while-signed-in'
 /** The reasons that a list can be narrowed to, in a few words. */
-const whyNames: Partial<Record<string, string>> = { [tooMuch]: 'Gone all at once', [signedOut]: 'Program not in the list' }
-export const whyTitle = (why?: string) => whyNames[why ?? ''] ?? 'No longer reported'
+const whyNames: Partial<Record<string, string>> = { [tooMuch]: tr('Gone all at once'), [signedOut]: tr('Program not in the list') }
+export const whyTitle = (why?: string) => whyNames[why ?? ''] ?? tr('No longer reported')
 export const whyName = (why: string) => whyNames[why] ?? (upperFirst(whyText(why)) || whyTitle())
 const upperFirst = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1)
 
 /** The same words as on the page Scanners. */
 export const noListsText = (admin: boolean, why?: string) =>
   why
-    ? `FlawForge cannot read the installed programs in Wazuh any more, so nothing proves that something was fixed: what is no longer reported stays open. ${why}`
-    : `FlawForge sees no installed programs in Wazuh, so nothing proves that something was fixed: what is no longer reported stays open.${admin ? ' Give its user the right to read wazuh-states-inventory-packages-*, then fixes are proven.' : ''}`
+    ? tr('FlawForge cannot read the installed programs in Wazuh any more, so nothing proves that something was fixed: what is no longer reported stays open. {why}', { why })
+    : tr('FlawForge sees no installed programs in Wazuh, so nothing proves that something was fixed: what is no longer reported stays open.{x1}', { x1: admin ? ' ' + tr('Give its user the right to read wazuh-states-inventory-packages-*, then fixes are proven.') : '' })
 
 /** The filters of a list as the server takes them: how it is sorted does not matter. */
 export const filtersOf = (params: Params) => new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => !!e[1] && e[0] !== 'sort' && e[0] !== 'direction')).toString()
@@ -30,5 +31,5 @@ export function unreportedOn({ cves }: Pick<HostDetail, 'cves'>, data: Pick<Summ
   const open = [data.states[0], ...openDecisions]
   const all = cves.filter((c) => c.lost && open.includes(c.state))
   const held = all.filter((c) => c.lost?.why === tooMuch)
-  return { all: all.length, held: held.length, by: held[0]?.lost?.by ?? 'the scanner' }
+  return { all: all.length, held: held.length, by: held[0]?.lost?.by ?? tr('the scanner') }
 }

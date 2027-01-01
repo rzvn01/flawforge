@@ -1,3 +1,5 @@
+import { tr } from '@/lang'
+import { rich } from '@/rich'
 import { ListOrdered } from 'lucide-react'
 import { useState } from 'react'
 import { linkTo, type Params } from '@/address'
@@ -36,39 +38,39 @@ const sorts = ['id', 'pkg', 'scanner', 'severity', 'score', 'hosts', 'critical',
 const listOf = (words: string, name: (word: string) => string) => listed(words.split(',').map(name))
 /** What the control offers, and what the address asks for when that is more than one. */
 const orSeveral = (words: readonly string[], asked = '') => [...words, ...(asked && !words.includes(asked) ? [asked] : [])]
-const teamName = (data: Summary, id: string) => (id === 'none' ? 'No owner team' : (data.owners.find((o) => o.id === id)?.name ?? id))
+const teamName = (data: Summary, id: string) => (id === 'none' ? tr('No owner team') : (data.owners.find((o) => o.id === id)?.name ?? id))
 
 /** The same answers as in the column. */
 const fixOptions = (risk: Rows<CveRow>['risk']): Option[] => {
   const { fixable, noFix } = risk ?? {}
-  return [['yes', 'Fix available', fixable === 0], ['no', 'No fix available', noFix && !reasonsOf(noFix).length], ...Object.entries(noFixNames).map(([id, name]): Option => [id, name, noFix && !noFix[id]])]
+  return [['yes', tr('Fix available'), fixable === 0], ['no', tr('No fix available'), noFix && !reasonsOf(noFix).length], ...Object.entries(noFixNames).map(([id, name]): Option => [id, name, noFix && !noFix[id]])]
 }
 
 /** What the list is narrowed to, in the order people ask for it. */
-function narrowedTo(data: Summary, p: Params, host = 'One host') {
+function narrowedTo(data: Summary, p: Params, host = tr('One host')) {
   return [
     p.host && host,
     p.pkg,
-    p.update && 'Update of ' + p.update,
-    p.unfixed && 'No update for ' + (p.unfixed === 'operating-system' ? 'the operating system' : p.unfixed),
-    p.critical === 'yes' && 'Business-critical',
-    p.exposed === 'yes' && 'Reachable from the internet',
-    p.window && 'Window ' + p.window,
+    p.update && tr('Update of {update}', { update: p.update }),
+    p.unfixed && tr('No update for {x1}', { x1: (p.unfixed === 'operating-system' ? tr('the operating system') : p.unfixed) }),
+    p.critical === 'yes' && tr('Business-critical'),
+    p.exposed === 'yes' && tr('Reachable from the internet'),
+    p.window && tr('Window {window}', { window: p.window }),
     p.system,
     p.team && teamName(data, p.team),
     [
-      p.kev === 'yes' && 'Known exploited',
-      p.overdue === 'yes' && 'Past due',
-      p.mine === 'yes' && (data.kinds.image || data.kinds.app ? 'Owned by my teams' : "My teams' hosts"),
+      p.kev === 'yes' && tr('Known exploited'),
+      p.overdue === 'yes' && tr('Past due'),
+      p.mine === 'yes' && (data.kinds.image || data.kinds.app ? tr('Owned by my teams') : tr('My teams\' hosts')),
     ]
       .filter(Boolean)
       .join(isAny(p) ? ' or ' : ', '),
-    p.fix && (p.fix === 'yes' ? 'Fix available' : p.fix === 'no' ? 'No fix available' : noFixNames[p.fix]),
+    p.fix && (p.fix === 'yes' ? tr('Fix available') : p.fix === 'no' ? tr('No fix available') : noFixNames[p.fix]),
     takenNames[p.taken ?? ''],
-    p.unconfirmed === 'yes' && 'Fix not confirmed',
+    p.unconfirmed === 'yes' && tr('Fix not confirmed'),
     (p.unreported === 'yes' || p.why) && whyTitle(p.why),
     p.severity && listOf(p.severity, nameOf),
-    p.scanner && 'Found by ' + p.scanner,
+    p.scanner && tr('Found by {scanner}', { scanner: p.scanner }),
     kindsOf({ [p.kind ?? '']: 1 }).map((kind) => kindNames[kind][1]).join(),
     p.state && p.state !== 'needs-review' && listOf(p.state, stateName),
   ]
@@ -76,7 +78,7 @@ function narrowedTo(data: Summary, p: Params, host = 'One host') {
     .join(', ')
 }
 
-const parts = [{ name: 'cves', title: 'CVEs' }, { name: 'matrix', title: 'By status and severity' }]
+const parts = [{ name: 'cves', title: 'CVEs' }, { name: 'matrix', title: tr('By status and severity') }]
 export const Vulnerabilities = () => (
   <PageParts parts={parts}>
     <List />
@@ -97,12 +99,12 @@ function List() {
   /** The list of exploited CVEs never loaded: say so instead of counting zero. */
   const kevUnknown = params.kev === 'yes' && !data.feeds.loaded
   const findings = list.findings == null ? '' : ', ' + plural(list.findings, 'finding')
-  const count = kevUnknown ? 'Not available' : num(list.total) + (list.total === 1 ? ' CVE' : ' CVEs') + findings + (params.state === 'needs-review' ? ' awaiting review' : '')
+  const count = kevUnknown ? tr('Not available') : num(list.total) + (list.total === 1 ? ' CVE' : ' CVEs') + findings + (params.state === 'needs-review' ? ' ' + tr('awaiting review') : '')
   const canReset = !!typed || isNarrowed(params, ['state', 'direction'])
   return (
     <div data-slot="vulnerabilities" className="flex min-w-0 flex-col desk:min-h-0 desk:flex-1">
-      <PageHeader title={narrowed || 'Vulnerabilities'} from={narrowed ? { page: 'Vulnerabilities', name: 'Vulnerabilities', params: { state: 'needs-review' } } : undefined} about={<span id="rowcount" aria-live="polite">{count}</span>}>
-        {params.pkg && <LinkButton data-action="to-update" href={linkTo('Plan', { q: params.pkg })}>Update and hosts</LinkButton>}
+      <PageHeader title={narrowed || 'Vulnerabilities'} from={narrowed ? { page: 'Vulnerabilities', name: tr('Vulnerabilities'), params: { state: 'needs-review' } } : undefined} about={<span id="rowcount" aria-live="polite">{count}</span>}>
+        {params.pkg && <LinkButton data-action="to-update" href={linkTo('Plan', { q: params.pkg })}>{tr('Update and hosts')}</LinkButton>}
         <ExportLink />
       </PageHeader>
       <PartTabs />
@@ -116,34 +118,34 @@ function List() {
         </FacetColumn>
         <div className="flex min-w-0 flex-1 flex-col">
         <Filters>
-          <SearchBox name="Search CVE or primary package" hint="Search CVE or package" onType={setTyped} />
-          <BarFilter className={beside} name="state" label="Review status" first="All findings" options={orSeveral(data.states, params.state).map((s) => [s, listOf(s, stateName), counts.states[data.states.indexOf(s)] === 0] as const)} />
-          <BarFilter className={beside} count={counts.kev} name="kev" label="Exploit status" first="Any exploit status" options={[['yes', 'Known exploited']]} />
-          <BarFilter className={beside} count={counts.overdue} name="overdue" label="Due date" first="Any due date" options={[['yes', 'Past due']]} />
-          <BarFilter className={beside} count={counts.mine} unusable={!data.myHosts && nothingOwned} name="mine" label="Hosts" first="All owners" options={[['yes', 'My teams']]} />
-          <BarFilter className={beside} unusable={risksSet(params).length < 2 && tooFewRisks} name="match" label="How these filters go together" first="All of these" options={[['any', 'Any of these']]} />
-          <BarFilter className={beside} name="fix" label="Fix" first="With or without a fix" options={fixOptions(list.risk)} />
-          <BarFilter className={beside} name="taken" label="Assignment" first="Any assignment" options={Object.entries(takenNames).map(([value, name = '']) => [value, name, value === 'me' && counts.me === 0] as const)} />
-          <BarFilter className={beside} count={counts.unconfirmed} name="unconfirmed" label="Fix confirmed" first="Confirmed or not" options={[['yes', 'Not confirmed']]} />
-          <BarFilter className={beside} count={counts.unreported} name="unreported" label="Reported" first="Reported or not" options={[['yes', 'No longer reported']]} />
-          <BarFilter className={beside} count={counts.unlisted} name="why" label="Why it is still open" first="For any reason" options={orSeveral([signedOut], params.why).map((w) => [w, whyName(w)] as const)} />
-          <FilterSelect name="group" label="Host group" first="All groups" options={data.groups} />
-          <FilterSelect name="exposed" label="Reachable from" first="Reachable from anywhere" unusable={!data.exposedHosts && !params.exposed && 'No host is marked as reachable from the internet. Administrators do that under Settings, Host facts'} options={[['yes', 'From the internet']]} />
-          <FilterSelect name="severity" label="Severity" first="All severities" options={orSeveral(data.levels.toReversed(), params.severity).map((l) => [l, listOf(l, nameOf)] as const)} />
+          <SearchBox name={tr('Search CVE or primary package')} hint={tr('Search CVE or package')} onType={setTyped} />
+          <BarFilter className={beside} name="state" label={tr('Review status')} first={tr('All findings')} options={orSeveral(data.states, params.state).map((s) => [s, listOf(s, stateName), counts.states[data.states.indexOf(s)] === 0] as const)} />
+          <BarFilter className={beside} count={counts.kev} name="kev" label={tr('Exploit status')} first={tr('Any exploit status')} options={[['yes', tr('Known exploited')]]} />
+          <BarFilter className={beside} count={counts.overdue} name="overdue" label={tr('Due date')} first={tr('Any due date')} options={[['yes', tr('Past due')]]} />
+          <BarFilter className={beside} count={counts.mine} unusable={!data.myHosts && nothingOwned} name="mine" label={tr('Hosts')} first={tr('All owners')} options={[['yes', tr('My teams')]]} />
+          <BarFilter className={beside} unusable={risksSet(params).length < 2 && tooFewRisks} name="match" label={tr('How these filters go together')} first={tr('All of these')} options={[['any', tr('Any of these')]]} />
+          <BarFilter className={beside} name="fix" label={tr('Fix')} first={tr('With or without a fix')} options={fixOptions(list.risk)} />
+          <BarFilter className={beside} name="taken" label={tr('Assignment')} first={tr('Any assignment')} options={Object.entries(takenNames).map(([value, name = '']) => [value, name, value === 'me' && counts.me === 0] as const)} />
+          <BarFilter className={beside} count={counts.unconfirmed} name="unconfirmed" label={tr('Fix confirmed')} first={tr('Confirmed or not')} options={[['yes', tr('Not confirmed')]]} />
+          <BarFilter className={beside} count={counts.unreported} name="unreported" label={tr('Reported')} first={tr('Reported or not')} options={[['yes', tr('No longer reported')]]} />
+          <BarFilter className={beside} count={counts.unlisted} name="why" label={tr('Why it is still open')} first={tr('For any reason')} options={orSeveral([signedOut], params.why).map((w) => [w, whyName(w)] as const)} />
+          <FilterSelect name="group" label={tr('Host group')} first={tr('All groups')} options={data.groups} />
+          <FilterSelect name="exposed" label={tr('Reachable from')} first={tr('Reachable from anywhere')} unusable={!data.exposedHosts && !params.exposed && tr('No host is marked as reachable from the internet. Administrators do that under Settings, Host facts')} options={[['yes', tr('From the internet')]]} />
+          <FilterSelect name="severity" label={tr('Severity')} first={tr('All severities')} options={orSeveral(data.levels.toReversed(), params.severity).map((l) => [l, listOf(l, nameOf)] as const)} />
           <ScannerFilters />
-          {params.host && <DropFilter names={['host']} text={list.host ?? 'One host'} />}
-          {params.pkg && <DropFilter names={['pkg']} text={'Package: ' + params.pkg} />}
-          {params.update && <DropFilter names={['update', 'take', 'first', 'of']} text={'Update: ' + params.update} />}
-          {params.unfixed && <DropFilter names={['unfixed']} text={'No update: ' + (params.unfixed === 'operating-system' ? 'operating system' : params.unfixed)} />}
-          {params.critical && <DropFilter names={['critical']} text="Business-critical" />}
-          {params.window && <DropFilter names={['window']} text={'Window: ' + params.window} />}
-          {params.system && <DropFilter names={['system']} text={'System: ' + params.system} />}
-          {params.team && <DropFilter names={['team']} text={'Team: ' + teamName(data, params.team)} />}
+          {params.host && <DropFilter names={['host']} text={list.host ?? tr('One host')} />}
+          {params.pkg && <DropFilter names={['pkg']} text={tr('Package: {pkg}', { pkg: params.pkg })} />}
+          {params.update && <DropFilter names={['update', 'take', 'first', 'of']} text={tr('Update: {update}', { update: params.update })} />}
+          {params.unfixed && <DropFilter names={['unfixed']} text={tr('No update: {x1}', { x1: (params.unfixed === 'operating-system' ? tr('operating system') : params.unfixed) })} />}
+          {params.critical && <DropFilter names={['critical']} text={tr('Business-critical')} />}
+          {params.window && <DropFilter names={['window']} text={tr('Window: {window}', { window: params.window })} />}
+          {params.system && <DropFilter names={['system']} text={tr('System: {system}', { system: params.system })} />}
+          {params.team && <DropFilter names={['team']} text={tr('Team: {data}', { data: teamName(data, params.team) })} />}
           {params.why && !asTabs && <DropFilter names={['why']} text={whyName(params.why)} />}
           <ColumnsFilter />
-          <Button data-action="priority" disabled={!params.sort} title={params.sort ? undefined : 'The list is in priority order'} onClick={() => filterBy({ sort: undefined, direction: undefined })}>
+          <Button data-action="priority" disabled={!params.sort} title={params.sort ? undefined : tr('The list is in priority order')} onClick={() => filterBy({ sort: undefined, direction: undefined })}>
             <ListOrdered />
-            Priority order
+            {tr('Priority order')}
           </Button>
           <ResetButton off={!canReset} onClick={() => go('Vulnerabilities', { state: where.get().params.state })} />
         </Filters>
@@ -175,15 +177,12 @@ function KevUnknown() {
   const { feeds, user, demo } = useData()
   return (
     <div className="grid justify-items-center gap-3 px-4 py-12 text-center text-muted">
-      <strong className="text-ink">The list of known exploited CVEs is not loaded.</strong>
-      <p className="max-w-[70ch]">
-        FlawForge cannot tell which of your CVEs are on it. This does not mean there are none.
-        {feeds.error && ` Last error: ${feeds.error}.`}
-      </p>
+      <strong className="text-ink">{tr('The list of known exploited CVEs is not loaded.')}</strong>
+      <p className="max-w-[70ch]">{rich('FlawForge cannot tell which of your CVEs are on it. This does not mean there are none.{x1}', { x1: feeds.error && ' ' + tr('Last error: {error}.', { error: feeds.error }) })}</p>
       <div className="flex gap-2">
-        <LinkButton variant="primary" href="/about" why={whyNotAdmin({ user, demo }, 'upload the list')}>Upload the list manually</LinkButton>
+        <LinkButton variant="primary" href="/about" why={whyNotAdmin({ user, demo }, tr('upload the list'))}>{tr('Upload the list manually')}</LinkButton>
         <Button asChild>
-          <a href="/vulnerabilities?state=needs-review">Show all vulnerabilities</a>
+          <a href="/vulnerabilities?state=needs-review">{tr('Show all vulnerabilities')}</a>
         </Button>
       </div>
     </div>

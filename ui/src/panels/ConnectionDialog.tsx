@@ -1,3 +1,5 @@
+import { tr } from '@/lang'
+import { rich } from '@/rich'
 import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useState, type ReactNode, type SyntheticEvent } from 'react'
 import * as api from '@/api'
@@ -28,19 +30,16 @@ function Chosen({ id, to, all }: { id?: string; to: To; all: Lists }) {
   const { data, error } = useQuery({ ...connectionQuery(id ?? '', to), enabled: !!id })
   const [kind, setKind] = useState(all.kinds[0]?.id ?? '')
   const of = all.kinds.find((k) => k.id === (id ? data?.connection.kind : kind))
-  if (id && !data) return <div className="p-5"><h2 id="modal-title" className="text-lg font-semibold">Connection</h2><ErrorText>{error ? messageOf(error) : ''}</ErrorText></div>
+  if (id && !data) return <div className="p-5"><h2 id="modal-title" className="text-lg font-semibold">{tr('Connection')}</h2><ErrorText>{error ? messageOf(error) : ''}</ErrorText></div>
   return (
     <div className="p-5">
-      <h2 id="modal-title" className="text-lg font-semibold">{data ? data.connection.name : to === 'connections' ? 'Add a connection' : 'Add a ticket system'}</h2>
+      <h2 id="modal-title" className="text-lg font-semibold">{data ? data.connection.name : to === 'connections' ? tr('Add a connection') : tr('Add a ticket system')}</h2>
       {!id && (
-        <label className="mt-3 grid gap-1 text-[13px] font-semibold">
-          What to connect
-          <Select name="kind" className="w-full max-w-none font-normal" value={kind} onChange={(e) => setKind(e.target.value)}>
+        <label className="mt-3 grid gap-1 text-[13px] font-semibold">{rich('What to connect{select}', { select: <Select name="kind" className="w-full max-w-none font-normal" value={kind} onChange={(e) => setKind(e.target.value)}>
             {all.kinds.map((k) => (
               <option key={k.id} value={k.id}>{k.title}</option>
             ))}
-          </Select>
-        </label>
+          </Select> })}</label>
       )}
       {of ? <Form key={of.id + (data?.mark ?? '')} to={to} kind={of} detail={data} mayEdit={all.editing.may} hasKey={all.editing.key} /> : <Vanished to={to} detail={data} />}
     </div>
@@ -75,10 +74,10 @@ function Form({ to, kind, detail, mayEdit, hasKey }: { to: To; kind: ConnectionK
     await Promise.all((to === 'connections' ? [connectionsQuery, syncQuery] : [ticketSystemsQuery]).map(({ queryKey }) => client.invalidateQueries({ queryKey })))
     await refreshAndTell(text)
   }
-  const save = useMutation({ mutationKey: ['decision'], mutationFn: () => (detail ? api.changeConnection(detail.connection.id, { mark: detail.mark, ...settings() }, to) : api.addConnection({ kind: kind.id, ...settings() }, to)), onSuccess: () => done((to === 'connections' ? 'Connection ' : 'Ticket system ') + (detail ? 'changed' : 'added')) })
-  const set = useMutation({ mutationKey: ['decision'], mutationFn: (values: Typed) => api.changeConnection(detail?.connection.id ?? '', { mark: detail?.mark, values }, to), onSuccess: (_, values) => done(values.paused ? 'Paused' : 'Goes on') })
-  const reset = useMutation({ mutationKey: ['decision'], mutationFn: () => api.changeConnection(detail?.connection.id ?? '', { mark: detail?.mark, reset: true }, to), onSuccess: () => done('Back to the configuration') })
-  if (removing && detail) return <Remove to={to} detail={detail} onBack={() => setRemoving(false)} onDone={() => void done(to === 'connections' ? 'Connection removed' : 'Ticket system removed')} />
+  const save = useMutation({ mutationKey: ['decision'], mutationFn: () => (detail ? api.changeConnection(detail.connection.id, { mark: detail.mark, ...settings() }, to) : api.addConnection({ kind: kind.id, ...settings() }, to)), onSuccess: () => done((to === 'connections' ? tr('Connection') + ' ' : tr('Ticket system') + ' ') + (detail ? 'changed' : 'added')) })
+  const set = useMutation({ mutationKey: ['decision'], mutationFn: (values: Typed) => api.changeConnection(detail?.connection.id ?? '', { mark: detail?.mark, values }, to), onSuccess: (_, values) => done(values.paused ? tr('Paused') : tr('Goes on')) })
+  const reset = useMutation({ mutationKey: ['decision'], mutationFn: () => api.changeConnection(detail?.connection.id ?? '', { mark: detail?.mark, reset: true }, to), onSuccess: () => done(tr('Back to the configuration')) })
+  if (removing && detail) return <Remove to={to} detail={detail} onBack={() => setRemoving(false)} onDone={() => void done(to === 'connections' ? tr('Connection removed') : tr('Ticket system removed'))} />
   const field = (f: ConnectionField) =>
     f.type === 'secret' ? (
       <SecretField key={f.id} field={f} detail={detail} value={password} moved={moved} back={back} hasKey={hasKey} mayEdit={mayEdit} onChange={(text) => (setPassword(text), setBack(false), filledIn.set(true), check.reset())} onBack={() => (setBack(true), setPassword(''), filledIn.set(true), check.reset())} />
@@ -89,14 +88,14 @@ function Form({ to, kind, detail, mayEdit, hasKey }: { to: To; kind: ConnectionK
   const paused = detail?.connection.state === 'paused'
   const result: CheckResult | 'running' | undefined = check.isPending ? 'running' : check.data
   const off = mayEdit ? undefined : switchedOff
-  const noReset = off ?? (detail && (Object.keys(detail.set).length > 0 || detail.connection.state === 'unreadable') ? undefined : 'Nothing was changed on this page')
+  const noReset = off ?? (detail && (Object.keys(detail.set).length > 0 || detail.connection.state === 'unreadable') ? undefined : tr('Nothing was changed on this page'))
   /** Our own words instead of those of the browser, which would lie over the explanation of the field. */
   function submit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault()
     const empty = [...e.currentTarget.elements].find((el): el is HTMLInputElement => el instanceof HTMLInputElement && !el.validity.valid)
     if (empty) {
       const name = labelOf(kind, empty.name)
-      setMissing(!empty.validity.valueMissing ? `${name}: ${empty.validationMessage}` : empty.name === 'password' && moved ? `Type the ${name.toLowerCase()} again: you changed where it goes.` : `${name} is needed.`)
+      setMissing(!empty.validity.valueMissing ? `${name}: ${empty.validationMessage}` : empty.name === 'password' && moved ? tr('Type the {x1} again: you changed where it goes.', { x1: name.toLowerCase() }) : tr('{name} is needed.', { name }))
       return empty.focus()
     }
     setMissing('')
@@ -105,21 +104,21 @@ function Form({ to, kind, detail, mayEdit, hasKey }: { to: To; kind: ConnectionK
   return (
     <form noValidate className="mt-3 grid gap-3" onSubmit={submit}>
       <p className="text-[13px] text-muted">
-        {kind.about} <a className="text-action underline underline-offset-3" href={to === 'connections' ? guideTo(kind.id) : ticketGuide} target="_blank" rel="noreferrer">How to prepare {kind.title}</a>
+        {kind.about} <a className="text-action underline underline-offset-3" href={to === 'connections' ? guideTo(kind.id) : ticketGuide} target="_blank" rel="noreferrer">{rich('How to prepare {title}', { title: kind.title })}</a>
       </p>
-      {configured && <p data-slot="configured" className="rounded-control bg-raised px-3 py-2 text-[13px]">Set by the configuration of the server. What you change here counts instead; everything else keeps following the configuration.</p>}
+      {configured && <p data-slot="configured" className="rounded-control bg-raised px-3 py-2 text-[13px]">{tr('Set by the configuration of the server. What you change here counts instead; everything else keeps following the configuration.')}</p>}
       {detail?.connection.problem && <p className="text-[13px] text-late">{[detail.connection.problem, detail.connection.do].filter(Boolean).join(' ')}</p>}
       {fields.filter((f) => !f.more).map(field)}
-      <More id="connection-more" title="More" open={fields.some((f) => f.more && detail?.set[f.id])}>
+      <More id="connection-more" title={tr('More')} open={fields.some((f) => f.more && detail?.set[f.id])}>
         <div className="grid gap-3 pr-1">{fields.filter((f) => f.more).map(field)}</div>
       </More>
       {!!detail?.history.length && (
-        <More id="connection-history" title="Changes on this page">
+        <More id="connection-history" title={tr('Changes on this page')}>
           <ul className="grid gap-1.5 text-[13px]">
             {detail.history.map((h) => (
               <li key={h.at + h.action} className="wrap-anywhere">
                 <span className="text-muted">{momentWithYear(h.at)}, {personOf(h)}: </span>
-                {(h.changes ?? []).map((c) => (c.field === 'password' ? (c.to ? 'password typed' : 'password taken away') : `${labelOf(kind, c.field)} from ${valueText(c.from)} to ${valueText(c.to)}`)).join('; ')}
+                {(h.changes ?? []).map((c) => (c.field === 'password' ? (c.to ? tr('password typed') : tr('password taken away')) : tr('{kind} from {from} to {to}', { kind: labelOf(kind, c.field), from: valueText(c.from), to: valueText(c.to) }))).join('; ')}
               </li>
             ))}
           </ul>
@@ -130,14 +129,14 @@ function Form({ to, kind, detail, mayEdit, hasKey }: { to: To; kind: ConnectionK
       <div className="flex flex-wrap justify-end gap-2 pt-1">
         {detail && (
           <span className="flex basis-full flex-wrap items-center gap-4 pb-1">
-            <Button variant="link" data-action="pause" disabled={!!off} title={off} onClick={() => set.mutate({ paused: paused ? (configured?.paused ? false : null) : true })}>{paused ? 'Go on' : 'Pause'}</Button>
-            {!configured && <Button variant="link" data-action="remove" disabled={!!off} title={off} onClick={() => setRemoving(true)}>Remove</Button>}
-            {configured && <Button variant="link" data-action="reset" disabled={!!noReset} title={noReset} onClick={() => reset.mutate()}>Everything back to the configuration</Button>}
+            <Button variant="link" data-action="pause" disabled={!!off} title={off} onClick={() => set.mutate({ paused: paused ? (configured?.paused ? false : null) : true })}>{paused ? tr('Go on') : tr('Pause')}</Button>
+            {!configured && <Button variant="link" data-action="remove" disabled={!!off} title={off} onClick={() => setRemoving(true)}>{tr('Remove')}</Button>}
+            {configured && <Button variant="link" data-action="reset" disabled={!!noReset} title={noReset} onClick={() => reset.mutate()}>{tr('Everything back to the configuration')}</Button>}
           </span>
         )}
-        <Button data-action="cancel" onClick={closeDialog}>{mayEdit ? 'Cancel' : 'Close'}</Button>
-        <Button data-action="check" disabled={paused} title={paused ? 'It is paused' : undefined} aria-disabled={check.isPending || undefined} onClick={() => check.isPending || check.mutate()}>Check the connection</Button>
-        <Button type="submit" variant="primary" disabled={!!off} title={off} aria-disabled={save.isPending || undefined}>{detail ? 'Save' : 'Add'}</Button>
+        <Button data-action="cancel" onClick={closeDialog}>{mayEdit ? tr('Cancel') : tr('Close')}</Button>
+        <Button data-action="check" disabled={paused} title={paused ? tr('It is paused') : undefined} aria-disabled={check.isPending || undefined} onClick={() => check.isPending || check.mutate()}>{tr('Check the connection')}</Button>
+        <Button type="submit" variant="primary" disabled={!!off} title={off} aria-disabled={save.isPending || undefined}>{detail ? tr('Save') : tr('Add')}</Button>
       </div>
     </form>
   )
@@ -163,10 +162,7 @@ function ValueField({ field: f, value, detail, typed, mayEdit, onChange }: { fie
   const who = detail?.set[f.id]
   const configured = detail?.configuration
   const note = configured && (who || typed) && !same(value, configured[f.id]) && (
-    <small data-slot="overruled" className="text-xs text-warn">
-      {who && !typed ? `Changed here on ${localDay(who.at)} by ${who.by}` : 'Changed here'}; the configuration says {valueText(configured[f.id])}.{' '}
-      <Button variant="link" className="text-xs" data-back={f.id} disabled={!mayEdit} title={mayEdit ? undefined : switchedOff} onClick={() => (setText(shownValue(configured[f.id])), onChange(null))}>Back to the configuration</Button>
-    </small>
+    <small data-slot="overruled" className="text-xs text-warn">{rich('{x1}; the configuration says {x2}. <link>Back to the configuration</link>', { x1: who && !typed ? tr('Changed here on {at} by {by}', { at: localDay(who.at), by: who.by }) : tr('Changed here'), x2: valueText(configured[f.id]), link: (text) => <Button variant="link" className="text-xs" data-back={f.id} disabled={!mayEdit} title={mayEdit ? undefined : switchedOff} onClick={() => (setText(shownValue(configured[f.id])), onChange(null))}>{text}</Button> })}</small>
   )
   if (f.type === 'switch')
     return (
@@ -188,7 +184,7 @@ function ValueField({ field: f, value, detail, typed, mayEdit, onChange }: { fie
           {f.choices?.map((c) => <option key={c}>{c}</option>)}
         </Select>
       ) : f.type === 'list' || f.type === 'certificate' ? (
-        <Textarea {...own} rows={f.type === 'list' ? 2 : 4} spellCheck={false} placeholder={f.type === 'list' ? 'One on each line' : '-----BEGIN CERTIFICATE-----'} value={text} onChange={(e) => type(e.target.value)} />
+        <Textarea {...own} rows={f.type === 'list' ? 2 : 4} spellCheck={false} placeholder={f.type === 'list' ? tr('One on each line') : '-----BEGIN CERTIFICATE-----'} value={text} onChange={(e) => type(e.target.value)} />
       ) : (
         <Input {...own} type={f.type === 'number' ? 'number' : 'text'} min={f.min} max={f.max} required={f.needed} placeholder={f.example} value={text} onChange={(e) => type(e.target.value)} />
       )}
@@ -208,7 +204,7 @@ function TeamsField({ field: f, value, disabled, note, onChange }: { field: Conn
   }
   return (
     <fieldset data-field={f.id} className="grid gap-1 text-[13px]" disabled={disabled}>
-      <legend className="mb-1 font-semibold">{f.label} (optional)</legend>
+      <legend className="mb-1 font-semibold">{rich('{label} (optional)', { label: f.label })}</legend>
       <div className="grid gap-1 sm:grid-cols-2">
         {teams.map((t) => (
           <label key={t.id} className="flex min-w-0 items-center gap-2">
@@ -227,22 +223,22 @@ function TeamsField({ field: f, value, disabled, note, onChange }: { field: Conn
 function SecretField({ field: f, detail, value, moved, back, hasKey, mayEdit, onChange, onBack }: { field: ConnectionField; detail?: ConnectionDetail; value: string; moved: boolean; back: boolean; hasKey: boolean; mayEdit: boolean; onChange: (text: string) => void; onBack: () => void }) {
   const p = detail?.password
   const state = back
-    ? 'The one of the configuration counts again after saving.'
+    ? tr('The one of the configuration counts again after saving.')
     : p?.here && p.at
-      ? `Set on ${localDay(p.at)} by ${p.by ?? 'someone'}. It cannot be shown.`
+      ? tr('Set on {at} by {x2}. It cannot be shown.', { at: localDay(p.at), x2: p.by ?? tr('someone') })
       : p?.set
-        ? 'Set by the configuration of the server.'
+        ? tr('Set by the configuration of the server.')
         : ''
   return (
     <Labelled id={f.id} label={f.label + (f.needed ? '' : ' (optional)')} hint={f.hint}>
       {hasKey ? (
-        <Input id={'connection-' + f.id} name={f.id} type="password" autoComplete="new-password" disabled={!mayEdit} required={(f.needed && !p?.set) || (moved && !!p?.set && !back)} placeholder={!p?.set ? '' : moved && !back ? 'Type it again' : 'Leave empty to keep it'} value={value} onChange={(e) => onChange(e.target.value)} />
+        <Input id={'connection-' + f.id} name={f.id} type="password" autoComplete="new-password" disabled={!mayEdit} required={(f.needed && !p?.set) || (moved && !!p?.set && !back)} placeholder={!p?.set ? '' : moved && !back ? tr('Type it again') : tr('Leave empty to keep it')} value={value} onChange={(e) => onChange(e.target.value)} />
       ) : (
-        <p data-slot="no-key" className="rounded-control bg-raised px-3 py-2">A {f.label.toLowerCase()} can only be stored here when the server has a key for it: set <code>CONNECTIONS_KEY</code>, for example to the output of <code>openssl rand -base64 32</code>, and {startAgain}. Until then, set this connection in the configuration.</p>
+        <p data-slot="no-key" className="rounded-control bg-raised px-3 py-2">{rich('A {x1} can only be stored here when the server has a key for it: set {code}, for example to the output of {code2}, and {startAgain}. Until then, set this connection in the configuration.', { x1: f.label.toLowerCase(), code: <code>CONNECTIONS_KEY</code>, code2: <code>{tr('openssl rand -base64 32')}</code>, startAgain })}</p>
       )}
       {state && <small className="text-xs text-muted">{state}</small>}
-      {moved && p?.set && !value && <small className="text-xs text-warn">You changed where it goes. Type the {f.label.toLowerCase()} again: the stored one is not sent anywhere else.</small>}
-      {p?.here && p.configured && !back && <small><Button variant="link" className="text-xs" data-back={f.id} disabled={!mayEdit} title={mayEdit ? undefined : switchedOff} onClick={onBack}>Back to the configuration</Button></small>}
+      {moved && p?.set && !value && <small className="text-xs text-warn">{rich('You changed where it goes. Type the {x1} again: the stored one is not sent anywhere else.', { x1: f.label.toLowerCase() })}</small>}
+      {p?.here && p.configured && !back && <small><Button variant="link" className="text-xs" data-back={f.id} disabled={!mayEdit} title={mayEdit ? undefined : switchedOff} onClick={onBack}>{tr('Back to the configuration')}</Button></small>}
     </Labelled>
   )
 }
@@ -255,11 +251,11 @@ function RemoveSystem({ detail, onBack, onDone }: { detail: ConnectionDetail; on
   const remove = useMutation({ mutationKey: ['decision'], mutationFn: () => api.removeConnection(detail.connection.id, { mark: detail.mark }, 'ticket-systems'), onSuccess: onDone })
   return (
     <div className="mt-3 grid gap-3">
-      <p className="text-[13px]">FlawForge forgets the token of {detail.connection.name}. Its tickets stay there and in the list, but FlawForge no longer reads whether they are closed.</p>
+      <p className="text-[13px]">{rich('FlawForge forgets the token of {name}. Its tickets stay there and in the list, but FlawForge no longer reads whether they are closed.', { name: detail.connection.name })}</p>
       <ErrorText>{remove.error ? messageOf(remove.error) : ''}</ErrorText>
       <div className="flex justify-end gap-2">
-        <Button data-action="back" onClick={onBack}>Back</Button>
-        <Button variant="primary" data-action="confirmremove" aria-disabled={remove.isPending || undefined} onClick={() => remove.isPending || remove.mutate()}>Remove</Button>
+        <Button data-action="back" onClick={onBack}>{tr('Back')}</Button>
+        <Button variant="primary" data-action="confirmremove" aria-disabled={remove.isPending || undefined} onClick={() => remove.isPending || remove.mutate()}>{tr('Remove')}</Button>
       </div>
     </div>
   )
@@ -272,22 +268,22 @@ function RemoveScanner({ detail, onBack, onDone }: { detail: ConnectionDetail; o
   const [missing, setMissing] = useState('')
   const remove = useMutation({ mutationKey: ['decision'], mutationFn: (what: 'keep' | 'forget') => api.removeConnection(detail.connection.id, { mark: detail.mark, findings: what }), onSuccess: onDone })
   const choices = [
-    ['keep', 'Keep its findings', 'They stay as they were read last and are marked as old after a while. Someone has to remove them one day.'],
-    ['forget', 'Remove its findings', 'What only this connection found goes away. Decisions stay stored and apply again when it is back.'],
+    ['keep', tr('Keep its findings'), tr('They stay as they were read last and are marked as old after a while. Someone has to remove them one day.')],
+    ['forget', tr('Remove its findings'), tr('What only this connection found goes away. Decisions stay stored and apply again when it is back.')],
   ] as const
   return (
     <form
       className="mt-3 grid gap-3"
       onSubmit={(e) => {
         e.preventDefault()
-        if (!findings) return setMissing('Choose what happens with its findings.')
+        if (!findings) return setMissing(tr('Choose what happens with its findings.'))
         if (!remove.isPending) remove.mutate(findings)
       }}
     >
       {server ? (
-        <p data-slot="server-leaves" className="text-[13px]">FlawForge does not read {detail.connection.name} any more and forgets its password. The hosts that only this server knows leave with all their findings, which is no fix. To keep them as they were read last, pause the connection instead.</p>
+        <p data-slot="server-leaves" className="text-[13px]">{rich('FlawForge does not read {name} any more and forgets its password. The hosts that only this server knows leave with all their findings, which is no fix. To keep them as they were read last, pause the connection instead.', { name: detail.connection.name })}</p>
       ) : <fieldset className="grid gap-3">
-        <legend className="mb-2 text-sm font-semibold">FlawForge does not read {detail.connection.name} any more and forgets its password. Neither choice counts as fixed.</legend>
+        <legend className="mb-2 text-sm font-semibold">{rich('FlawForge does not read {name} any more and forgets its password. Neither choice counts as fixed.', { name: detail.connection.name })}</legend>
         {choices.map(([value, title, text]) => (
           <label key={value} className="grid cursor-pointer grid-cols-[16px_minmax(0,1fr)] gap-x-2.5">
             <input type="radio" name="findings" value={value} className="mt-0.5 size-4 accent-action" checked={findings === value} onChange={() => (setFindings(value), setMissing(''))} />
@@ -297,8 +293,8 @@ function RemoveScanner({ detail, onBack, onDone }: { detail: ConnectionDetail; o
       </fieldset>}
       <ErrorText>{missing || (remove.error ? messageOf(remove.error) : '')}</ErrorText>
       <div className="flex justify-end gap-2">
-        <Button data-action="back" onClick={onBack}>Back</Button>
-        <Button type="submit" variant="primary" aria-disabled={remove.isPending || undefined}>Remove</Button>
+        <Button data-action="back" onClick={onBack}>{tr('Back')}</Button>
+        <Button type="submit" variant="primary" aria-disabled={remove.isPending || undefined}>{tr('Remove')}</Button>
       </div>
     </form>
   )
@@ -309,7 +305,7 @@ function Vanished({ to, detail }: { to: To; detail?: ConnectionDetail }) {
   const done = async () => {
     closeDialog()
     if (to === 'ticket-systems') await client.invalidateQueries({ queryKey: ticketSystemsQuery.queryKey })
-    await refreshAndTell('Removed')
+    await refreshAndTell(tr('Removed'))
   }
   if (!detail) return null
   return <Remove to={to} detail={detail} onBack={closeDialog} onDone={() => void done()} />

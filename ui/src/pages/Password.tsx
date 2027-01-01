@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import * as api from '@/api'
@@ -17,10 +18,10 @@ export function Password() {
   if (change.isSuccess)
     return (
       <>
-        <PageHeader title="Password changed" about="Sign in again with your new password." />
+        <PageHeader title={tr('Password changed')} about={tr('Sign in again with your new password.')} />
         <form action="/logout" method="post" className="px-(--edge)">
           <Button ref={(button) => button?.focus()} type="submit" variant="primary">
-            Sign in again
+            {tr('Sign in again')}
           </Button>
         </form>
       </>
@@ -40,20 +41,20 @@ export function Password() {
   }
   return (
     <>
-      <PageHeader title="Change password" about={user.mustChange ? 'Your password is temporary. Choose your own before you continue.' : `For your FlawForge account${user.username ? ' ' + user.username : ''}.`} />
+      <PageHeader title={tr('Change password')} about={user.mustChange ? tr('Your password is temporary. Choose your own before you continue.') : tr('For your FlawForge account{x1}.', { x1: user.username ? ' ' + user.username : '' })} />
       <form id="pwform" className="grid gap-4 border-t px-(--edge) py-4 *:max-w-[420px]" onSubmit={submit}>
-        <Field name="Current password">
+        <Field name={tr('Current password')}>
           <Input ref={first} type="password" name="current" autoComplete="current-password" required />
         </Field>
-        <Field name="New password" hint="At least 12 characters. A few words make a good one.">
+        <Field name={tr('New password')} hint={tr('At least 12 characters. A few words make a good one.')}>
           <Input type="password" name="next" autoComplete="new-password" minLength={12} maxLength={200} required />
         </Field>
-        <Field name="New password again">
+        <Field name={tr('New password again')}>
           <Input type="password" name="again" autoComplete="new-password" required />
         </Field>
-        <ErrorText>{differ ? 'The new passwords are not the same.' : change.error ? messageOf(change.error) : ''}</ErrorText>
+        <ErrorText>{differ ? tr('The new passwords are not the same.') : change.error ? messageOf(change.error) : ''}</ErrorText>
         <Button type="submit" variant="primary" className="justify-self-start" aria-disabled={change.isPending || undefined}>
-          Change password
+          {tr('Change password')}
         </Button>
       </form>
     </>

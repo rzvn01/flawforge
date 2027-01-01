@@ -24,6 +24,7 @@ type ownLook struct {
 	Mode     *string `json:"mode,omitempty" about:"light, dark, or system for that of the computer."`
 	Density  *string `json:"density,omitempty" about:"compact or comfortable."`
 	Layout   *string `json:"layout,omitempty" about:"classic, dashboard or workbench."`
+	Language *string `json:"language,omitempty" about:"auto for that of the browser, or a code such as de."`
 	Overview *string `json:"overview,omitempty" about:"The blocks of Overview in their order, each with a width of 1 to 3, such as figures:3 next:2 todo:1. A dash: none."`
 }
 
@@ -39,7 +40,7 @@ func (s *Server) appearanceOf(ctx context.Context, actor string) (out currentLoo
 	if actor != "" {
 		var own *store.Look
 		if own, err = s.db.Look(ctx, actor); own != nil {
-			out.Own = ownLook{optional(own.Look), optional(own.Mode), optional(own.Density), optional(own.Layout), optional(own.Overview)}
+			out.Own = ownLook{optional(own.Look), optional(own.Mode), optional(own.Density), optional(own.Layout), optional(own.Language), optional(own.Overview)}
 		}
 	}
 	return out, err
@@ -54,7 +55,7 @@ func (s *Server) chooseLook(c *call) (any, error) {
 		chosen *string
 		words  []string
 		to     *string
-	}{{"look", in.Look, config.Looks, &own.Look}, {"mode", in.Mode, config.Modes, &own.Mode}, {"density", in.Density, config.Densities, &own.Density}, {"layout", in.Layout, config.Layouts, &own.Layout}} {
+	}{{"look", in.Look, config.Looks, &own.Look}, {"mode", in.Mode, config.Modes, &own.Mode}, {"density", in.Density, config.Densities, &own.Density}, {"layout", in.Layout, config.Layouts, &own.Layout}, {"language", in.Language, config.Languages, &own.Language}} {
 		if x.chosen == nil {
 			continue
 		}
@@ -94,7 +95,7 @@ func (s *Server) dress(ctx context.Context, page []byte, actor string) []byte {
 		own = append(own, name)
 		return *chosen
 	}
-	attributes := [][2]string{{"look", pick("look", a.Own.Look, a.Everyone.Look)}, {"mode", pick("mode", a.Own.Mode, a.Everyone.Mode)}, {"density", pick("density", a.Own.Density, a.Everyone.Density)}, {"layout", pick("layout", a.Own.Layout, a.Everyone.Layout)},
+	attributes := [][2]string{{"look", pick("look", a.Own.Look, a.Everyone.Look)}, {"mode", pick("mode", a.Own.Mode, a.Everyone.Mode)}, {"density", pick("density", a.Own.Density, a.Everyone.Density)}, {"layout", pick("layout", a.Own.Layout, a.Everyone.Layout)}, {"language", pick("language", a.Own.Language, a.Everyone.Language)},
 		{"overview", pick("overview", a.Own.Overview, a.Everyone.Overview)},
 		{"chosen", strings.Join(own, " ")}, {"accent", a.Everyone.Accent}, {"organization", a.Everyone.Organization}}
 	if a.Logo != nil {

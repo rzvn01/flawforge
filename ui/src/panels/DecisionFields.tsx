@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { useState } from 'react'
 import { expiryRule, hintFor, isUndecided, needsReason, noEnd, openDecisions, stateName, withState } from '@/decisions'
 import { Checkbox, Field, Input, Select, Textarea } from '@/parts/ui/form'
@@ -27,7 +28,7 @@ interface Props {
 export function OwnerField({ owner, onChange }: { owner: string; onChange: (owner: string) => void }) {
   const { owners } = useData()
   return (
-    <Field name={owners.length ? 'Owner team' : 'Owner'}>
+    <Field name={owners.length ? tr('Owner team') : tr('Owner')}>
       {owners.length ? (
         <Select name="owner" required value={owner} onChange={(e) => onChange(e.target.value)}>
           {owners.map((o) => (
@@ -46,7 +47,7 @@ export function OwnerField({ owner, onChange }: { owner: string; onChange: (owne
 export const NoEnd = ({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) => (
   <label className="flex w-fit items-center gap-2">
     <Checkbox name="endless" checked={on} onChange={(e) => onChange(e.target.checked)} />
-    No end date
+    {tr('No end date')}
   </label>
 )
 /** Decision, owner, end date and note: the same fields in every decision dialog. */
@@ -58,9 +59,9 @@ export function DecisionFields({ terms, onChange, forRule, noFix, existing, gone
   // "Needs review" is the absence of a decision, so it is not offered.
   const closed = data.states.filter((s) => !isUndecided(data, s) && s !== 'fixed' && !openDecisions.includes(s) && (s !== unreportedState || gone || state === s))
   const groups: [string, string[]][] = [
-    ['Still open', openDecisions],
-    [`Waiting for ${theScanners(data)} to confirm`, ['fixed']],
-    ['Closed', closed],
+    [tr('Still open'), openDecisions],
+    [tr('Waiting for {data} to confirm', { data: theScanners(data) }), ['fixed']],
+    [tr('Closed'), closed],
   ]
   const rule = expiryRule(data, state)
   const endless = expires === noEnd
@@ -68,7 +69,7 @@ export function DecisionFields({ terms, onChange, forRule, noFix, existing, gone
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field name="Decision">
+        <Field name={tr('Decision')}>
           <Select name="state" value={state} onChange={(e) => onChange(withState(data, e.target.value, terms))}>
             {groups.map(([name, states]) => (
               <optgroup key={name} label={name}>
@@ -85,9 +86,9 @@ export function DecisionFields({ terms, onChange, forRule, noFix, existing, gone
       </div>
       <p data-slot="decision-hint" className="-mt-1 min-h-5 text-[13px] text-muted">{hintFor(data, state, gone)}</p>
       {state === 'not-affected' && (
-        <Field name="Why not affected (optional)">
+        <Field name={tr('Why not affected (optional)')}>
           <Select name="justification" value={justification} onChange={(e) => onChange({ justification: e.target.value })}>
-            <option value="">No reason given</option>
+            <option value="">{tr('No reason given')}</option>
             {Object.entries(data.justifications).map(([key, text]) => (
               <option key={key} value={key}>
                 {text}
@@ -98,7 +99,7 @@ export function DecisionFields({ terms, onChange, forRule, noFix, existing, gone
       )}
       {rule !== 'none' && (
         <div className="grid gap-1.5">
-        <Field name="Ends at 00:00 UTC" hint={endless ? 'It stays accepted until someone ends it, the severity rises or a fix is confirmed.' : rule === 'required' ? 'An accepted risk is looked at again on this date.' : 'Leave empty for no end date.'}>
+        <Field name={tr('Ends at 00:00 UTC')} hint={endless ? tr('It stays accepted until someone ends it, the severity rises or a fix is confirmed.') : rule === 'required' ? tr('An accepted risk is looked at again on this date.') : tr('Leave empty for no end date.')}>
           <Input type="date" name="expires" data-autofocus={focusEnd || undefined} required={rule === 'required' && !endless} disabled={endless} min={existing ? undefined : dayFromNow(1)} max={dayFromNow(data.maxExpiryDays)} value={endless ? '' : expires} onChange={(e) => onChange({ expires: e.target.value })} />
         </Field>
         {rule === 'required' && <NoEnd on={endless} onChange={(on) => {
@@ -107,7 +108,7 @@ export function DecisionFields({ terms, onChange, forRule, noFix, existing, gone
         }} />}
         </div>
       )}
-      <Field name={why ? 'Reason' : 'Note (optional)'} hint={[why && (endless ? 'Required: it has no end date.' : data.reasonRequired === 'always' ? 'Required: this closes findings without a fix.' : 'Required: this closes critical or known exploited findings without a fix.'), data.teamReaders && 'People who see only the hosts of their own team can read this too, so do not name hosts of other teams.'].filter(Boolean).join(' ') || undefined}>
+      <Field name={why ? tr('Reason') : tr('Note (optional)')} hint={[why && (endless ? tr('Required: it has no end date.') : data.reasonRequired === 'always' ? tr('Required: this closes findings without a fix.') : tr('Required: this closes critical or known exploited findings without a fix.')), data.teamReaders && tr('People who see only the hosts of their own team can read this too, so do not name hosts of other teams.')].filter(Boolean).join(' ') || undefined}>
         <Textarea name="reason" required={why} maxLength={1000} value={reason} onChange={(e) => onChange({ reason: e.target.value })} />
       </Field>
     </>

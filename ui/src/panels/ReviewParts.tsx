@@ -1,11 +1,13 @@
+import { tr } from '@/lang'
+import { rich, richMany } from '@/rich'
 import { isUndecided, stateName } from '@/decisions'
 import type { Review } from '@/panels'
 import { claimant } from '@/parts/DecisionCell'
 import { Checkbox, Field, Select } from '@/parts/ui/form'
 import { useData } from '@/queries'
-import { countKinds, countOf, kindsOf, listed, manyOf, oneOf } from '@/scanners'
+import { countKinds, countOf, manyOf, oneOf } from '@/scanners'
 import type { CveHost, Kinds, Preview } from '@/types'
-import { levelName, levels, nameOf, num, plural } from '@/words'
+import { levelName, levels, nameOf, num } from '@/words'
 import { Impact } from './DialogFrame'
 import { matching, scopeFor, severitiesUpTo, valuesFor, type Scope } from './scope'
 
@@ -18,21 +20,17 @@ export function Target({ review: { cve, how, hosts } }: { review: Review }) {
   const current = host && !isUndecided(data, host.state) && !host.unconfirmed
   return (
     <>
-      <strong className="font-semibold">
-        {cve.id} on {how === 'scope' && `the ${many} that match when you save`}
-        {few.map((h, i) => (
+      <strong className="font-semibold">{rich('{id} on {x2}{x3}{x4}', { id: cve.id, x2: how === 'scope' && tr('the {many} that match when you save', { many }), x3: few.map((h, i) => (
           <span key={h.id}>
             {i > 0 && ', '}
             <span data-slot="host-name" className="inline-block max-w-full">{h.name}</span>
           </span>
-        ))}
-        {hosts.length > few.length && ` and ${num(hosts.length - few.length)} more`}
-      </strong>
-      {current && <span>Currently: {stateName(host.state)}{host.owner && ', ' + host.owner}.</span>}
-      {host?.waiting && <span className="text-action">{stateName(host.waiting.state)} by {claimant(host.waiting)} is awaiting approval.</span>}
-      {how === 'scope' && <span>{nameOf(many)} with a decision of their own keep it.</span>}
-      {host?.context?.exposed && <span>Reachable from the internet.</span>}
-      {host?.context?.control && <span>Compensating control: {host.context.control}.</span>}
+        )), x4: hosts.length > few.length && ' ' + tr('and {x1} more', { x1: num(hosts.length - few.length) }) })}</strong>
+      {current && <span>{rich('Currently: {state}{x2}.', { state: stateName(host.state), x2: host.owner && ', ' + host.owner })}</span>}
+      {host?.waiting && <span className="text-action">{rich('{state} by {waiting} is awaiting approval.', { state: stateName(host.waiting.state), waiting: claimant(host.waiting) })}</span>}
+      {how === 'scope' && <span>{rich('{many} with a decision of their own keep it.', { many: nameOf(many) })}</span>}
+      {host?.context?.exposed && <span>{tr('Reachable from the internet.')}</span>}
+      {host?.context?.control && <span>{rich('Compensating control: {control}.', { control: host.context.control })}</span>}
     </>
   )
 }
@@ -51,17 +49,17 @@ export function ScopeFields({ hosts, scope, onChange, rule, onRule }: ScopeProps
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field name="Scope">
+        <Field name={tr('Scope')}>
           <Select name="scope" value={scope.scope} onChange={(e) => onChange(scopeFor(hosts, e.target.value as Scope['scope']))}>
-            {hosts.some((h) => h.image) && <option value="image">Image, any version</option>}
-            <option value="group">Host group</option>
-            <option value="os">Operating system</option>
-            <option value="all">All {listed(kindsOf(countKinds(hosts)).map((kind) => kind + 's')) || 'hosts'}</option>
+            {hosts.some((h) => h.image) && <option value="image">{tr('Image, any version')}</option>}
+            <option value="group">{tr('Host group')}</option>
+            <option value="os">{tr('Operating system')}</option>
+            <option value="all">{rich('All {x1}', { x1: manyOf(countKinds(hosts)) })}</option>
           </Select>
         </Field>
         {/* "All hosts" has nothing to choose. */}
         {scope.scope !== 'all' && (
-          <Field name="Applies to">
+          <Field name={tr('Applies to')}>
             <Select name="value" value={scope.value} onChange={(e) => onChange({ ...scope, value: e.target.value, severity: 'all' })}>
               {valuesFor(hosts, scope.scope).map(([name, n]) => (
                 <option key={name} value={name}>
@@ -72,25 +70,20 @@ export function ScopeFields({ hosts, scope, onChange, rule, onRule }: ScopeProps
           </Field>
         )}
         {upTo.length > 0 && (
-          <Field name="Severity">
+          <Field name={tr('Severity')}>
             <Select name="severity" value={scope.severity} onChange={(e) => onChange({ ...scope, severity: e.target.value })}>
-              <option value="all">All severities ({count(covered.length)})</option>
+              <option value="all">{rich('All severities ({length})', { length: count(covered.length) })}</option>
               {upTo.map(({ severity, n }) => (
-                <option key={severity} value={levels[severity]}>
-                  Up to {levelName(severity)} only ({count(n)})
-                </option>
+                <option key={severity} value={levels[severity]}>{rich('Up to {severity} only ({n2})', { severity: levelName(severity), n2: count(n) })}</option>
               ))}
             </Select>
           </Field>
         )}
       </div>
       {scope.scope === 'image' ? (
-        <p className="text-[13px] text-muted">Versions that come later are covered too, up to this severity.</p>
+        <p className="text-[13px] text-muted">{tr('Versions that come later are covered too, up to this severity.')}</p>
       ) : (
-        <label className="flex min-h-8 items-center gap-2">
-          <Checkbox name="rule" checked={rule} onChange={(e) => onRule(e.target.checked)} />
-          Also apply to {manyOf(countKinds(covered))} that appear later (a rule)
-        </label>
+        <label className="flex min-h-8 items-center gap-2">{rich('{checkbox}Also apply to {x1} that appear later (a rule)', { checkbox: <Checkbox name="rule" checked={rule} onChange={(e) => onRule(e.target.checked)} />, x1: manyOf(countKinds(covered)) })}</label>
       )}
     </>
   )
@@ -98,14 +91,12 @@ export function ScopeFields({ hosts, scope, onChange, rule, onRule }: ScopeProps
 
 /** What saving would change. */
 export function ReviewImpact({ found: { count, protectedCount, previous }, kinds, forRule, anyVersion, note, still }: { found: Preview; kinds: Kinds; forRule: boolean; anyVersion?: boolean; note: string; still: string }) {
-  const all = count === 1 ? 'This ' + oneOf(kinds) : 'All ' + countOf(count, kinds)
+  const all = count === 1 ? tr('This {kinds}', { kinds: oneOf(kinds) }) : tr('All {count}', { count: countOf(count, kinds) })
   return (
     <Impact>
-      <strong className="font-semibold">
-        {protectedCount ? `${num(count - protectedCount)} of ${countOf(count, kinds)}` : all} will receive this decision{anyVersion ? ', and every version that comes later' : forRule && `, and ${manyOf(kinds)} that match later`}.
-      </strong>
-      {previous > 0 && <span>It replaces {plural(previous, 'earlier decision')}.</span>}
-      {protectedCount > 0 && <span>{protectedCount === 1 ? '1 of them keeps its own decision' : num(protectedCount) + ' of them keep their own decision'}, made for a smaller scope.</span>}
+      <strong className="font-semibold">{rich('{x1} will receive this decision{x2}.', { x1: protectedCount ? tr('{x1} of {count}', { x1: num(count - protectedCount), count: countOf(count, kinds) }) : all, x2: anyVersion ? tr(', and every version that comes later') : forRule && tr(', and {kinds} that match later', { kinds: manyOf(kinds) }) })}</strong>
+      {previous > 0 && <span>{richMany(previous, 'It replaces {n} earlier decision.', 'It replaces {n} earlier decisions.', {  })}</span>}
+      {protectedCount > 0 && <span>{rich('{x1}, made for a smaller scope.', { x1: protectedCount === 1 ? tr('1 of them keeps its own decision') : tr('{protectedCount} of them keep their own decision', { protectedCount: num(protectedCount) }) })}</span>}
       {still && <span data-slot="still-installed" className="text-late">{still}</span>}
       {note && <span>{note}</span>}
     </Impact>

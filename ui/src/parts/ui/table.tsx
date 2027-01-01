@@ -1,3 +1,5 @@
+import { rich } from '@/rich'
+import { tr } from '@/lang'
 import { ArrowDown, ArrowUp, ListFilter } from 'lucide-react'
 import { Children, cloneElement, createContext, isValidElement, use, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type MouseEvent, type ReactElement, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
@@ -195,7 +197,7 @@ export function Table({ className, children, addressed = false, show, whileFilte
       restart()
     },
     menu: (th, byList) => setMenu({ th, byList }),
-    noFilter: part === 'page' ? 'This list has more pages. The search and the filters above it cover all of them' : part === 'choice' ? 'The search and the filters above the list decide which rows are here' : undefined,
+    noFilter: part === 'page' ? tr('This list has more pages. The search and the filters above it cover all of them') : part === 'choice' ? tr('The search and the filters above the list decide which rows are here') : undefined,
     fitted: fit,
   }
   return (
@@ -206,9 +208,9 @@ export function Table({ className, children, addressed = false, show, whileFilte
       </Controls>
       {(filtered || own) && (
         <p data-slot="table-state" className="sticky left-0 flex w-fit flex-wrap gap-x-4 px-(--edge) py-2 text-[13px] text-muted print:hidden">
-          {filtered && <span aria-live="polite">{shown} of {texts.size} rows match the filter.{part === 'paged' && ' The files and a saved view have all of them.'}{whileFiltered && ' ' + whileFiltered}</span>}
-          {filtered && <button type="button" data-action="clear-columns" className="text-action hover:underline" onClick={() => { setFilters({}); restart() }}>Clear filter</button>}
-          {own && <button type="button" data-action="reset-columns" className="text-action hover:underline" onClick={() => { if (table.current) forgetColumns(table.current); fit() }}>Reset column widths</button>}
+          {filtered && <span aria-live="polite">{rich('{shown} of {size} rows match the filter.{x3}{x4}', { shown, size: texts.size, x3: part === 'paged' && ' ' + tr('The files and a saved view have all of them.'), x4: whileFiltered && ' ' + whileFiltered })}</span>}
+          {filtered && <button type="button" data-action="clear-columns" className="text-action hover:underline" onClick={() => { setFilters({}); restart() }}>{tr('Clear filter')}</button>}
+          {own && <button type="button" data-action="reset-columns" className="text-action hover:underline" onClick={() => { if (table.current) forgetColumns(table.current); fit() }}>{tr('Reset column widths')}</button>}
         </p>
       )}
       {menu && open && (
@@ -246,7 +248,7 @@ export const TableHead = ({ children }: ComponentProps<'thead'>) => (
 )
 /** Always in sight, pale while nothing is filtered. A phone has no room for it: the filters above a list are there. */
 export const FilterButton = ({ name, filtered, off, onClick }: { name: string; filtered: boolean; off?: string; onClick: (e: MouseEvent<HTMLButtonElement>) => void }) => (
-  <button type="button" data-column-filter disabled={!!off} aria-haspopup="dialog" aria-label={`Filter ${name}`} title={off ?? `Sort or filter by ${name}`} className={cn('-mx-1.25 -my-1 shrink-0 rounded-xs p-1.5 max-sm:hidden print:hidden', off ? 'cursor-not-allowed opacity-25' : 'hover:bg-hover hover:text-action focus-visible:opacity-100', !off && (filtered ? 'text-action' : 'opacity-50 group-hover/th:opacity-80'))} onClick={onClick}>
+  <button type="button" data-column-filter disabled={!!off} aria-haspopup="dialog" aria-label={tr('Filter {name}', { name })} title={off ?? tr('Sort or filter by {name}', { name })} className={cn('-mx-1.25 -my-1 shrink-0 rounded-xs p-1.5 max-sm:hidden print:hidden', off ? 'cursor-not-allowed opacity-25' : 'hover:bg-hover hover:text-action focus-visible:opacity-100', !off && (filtered ? 'text-action' : 'opacity-50 group-hover/th:opacity-80'))} onClick={onClick}>
     <ListFilter aria-hidden="true" className="size-3" />
   </button>
 )
@@ -296,7 +298,7 @@ export function HeadCell({ numeric, tail, called, byList, ofList, className, chi
         <span
           data-resize
           aria-hidden="true"
-          title="Drag to change the width. Double-click to fit."
+          title={tr('Drag to change the width. Double-click to fit.')}
           className="absolute inset-y-0 right-0 w-2 cursor-col-resize touch-none after:absolute after:inset-y-1.5 after:right-0 after:w-px after:bg-line-strong after:opacity-0 group-hover/th:after:opacity-100 hover:after:w-0.5 hover:after:bg-action max-desk:hidden print:hidden"
           onPointerDown={(e) => {
             if (e.button || !cell.current) return
@@ -379,4 +381,4 @@ export const RowButton = ({ className, ...rest }: ComponentProps<'button'>) => <
 export const SecondLine = ({ className, ...rest }: ComponentProps<'span'> & { title: string }) => <span data-second {...rest} className={cn('block truncate font-text text-[13px] font-normal text-muted sm:hidden', className)} />
 /** What a table shows when it has no rows. */
 export const NoRows = ({ children }: ComponentProps<'p'>) => <p className="px-(--edge) py-12 text-center text-muted">{children}</p>
-export const noMatch = 'No matching records. Change the search or reset the filters.'
+export const noMatch = tr('No matching records. Change the search or reset the filters.')

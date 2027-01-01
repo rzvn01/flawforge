@@ -1,3 +1,5 @@
+import { many, tr } from '@/lang'
+import { rich } from '@/rich'
 import { useState, type ReactNode } from 'react'
 import { linkTo } from '@/address'
 import { stateName } from '@/decisions'
@@ -19,30 +21,30 @@ export function Reports() {
   const [days, setDays] = useState(30)
   return (
     <>
-      <PageHeader title="Reports" about={`${plural(total, 'finding')} (a CVE on ${aOneOf(kinds)}) across ${placesText(kinds)}${records ? `, from ${plural(records, 'Wazuh record')}` : ''}`}>
+      <PageHeader title={tr('Reports')} about={many(total, '{n} finding (a CVE on {kinds}) across {kinds2}{x3}', '{n} findings (a CVE on {kinds}) across {kinds2}{x3}', { kinds: aOneOf(kinds), kinds2: placesText(kinds), x3: records ? tr(', from {records}', { records: many(records, '{n} Wazuh record', '{n} Wazuh records') }) : '' })}>
         <ReviewButton />
       </PageHeader>
       <ReportTabs />
       <div className="grid desk:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <Part
-          title="Findings by severity"
+          title={tr('Findings by severity')}
           action={
-            <Select id="days" aria-label="Chart range" value={days} onChange={(e) => setDays(Number(e.target.value))}>
-              <option value="30">Last 30 days</option>
-              <option value="14">Last 14 days</option>
-              <option value="7">Last 7 days</option>
+            <Select id="days" aria-label={tr('Chart range')} value={days} onChange={(e) => setDays(Number(e.target.value))}>
+              <option value="30">{tr('Last 30 days')}</option>
+              <option value="14">{tr('Last 14 days')}</option>
+              <option value="7">{tr('Last 7 days')}</option>
             </Select>
           }
         >
           <SeverityChart days={days} className="px-(--edge) pb-3" />
         </Part>
-        <Part title="Review status" beside>
+        <Part title={tr('Review status')} beside>
           <ReviewStatus />
         </Part>
-        <Part title="Past due by severity">
+        <Part title={tr('Past due by severity')}>
           <PastDue />
         </Part>
-        <Part title="Known exploited" beside>
+        <Part title={tr('Known exploited')} beside>
           <KnownExploited />
         </Part>
       </div>
@@ -85,7 +87,7 @@ function PastDue() {
             <SeverityGauge severity={i} />
             {levelName(i)}
             <small className="text-[13px] text-muted">
-              {ownDeadlines ? 'normally ' : ''}{plural(sla.days[level as keyof Sla['days']], 'day')}, {open ? share(open - late, open) : '100%'} of {plural(open, 'open finding')} on time, past due:
+              {ownDeadlines ? 'normally ' : ''}{plural(sla.days[level as keyof Sla['days']], 'day')}, {open ? share(open - late, open) : '100%'} of {plural(open, 'open finding')}{' '}{tr('on time, past due:')}
             </small>
           </>
         }
@@ -100,16 +102,11 @@ function KnownExploited() {
   const count = (n: number) => (feeds.loaded ? num(n) : '–')
   return (
     <>
-      <Line href="/vulnerabilities?state=needs-review&kev=yes" name="CVEs awaiting review" value={count(kevPending)} />
-      <Line href="/vulnerabilities?kev=yes" name="CVEs found" value={count(kevCVEs)} />
-      <Line href="/vulnerabilities?kev=yes&overdue=yes&match=all" name="Past-due findings" value={count(kevOverdue)} late={feeds.loaded && kevOverdue > 0} />
+      <Line href="/vulnerabilities?state=needs-review&kev=yes" name={tr('CVEs awaiting review')} value={count(kevPending)} />
+      <Line href="/vulnerabilities?kev=yes" name={tr('CVEs found')} value={count(kevCVEs)} />
+      <Line href="/vulnerabilities?kev=yes&overdue=yes&match=all" name={tr('Past-due findings')} value={count(kevOverdue)} late={feeds.loaded && kevOverdue > 0} />
       {!feeds.loaded && (
-        <p className="border-t px-(--edge) py-2 text-[13px] text-muted">
-          The list of exploited CVEs is not loaded.{' '}
-          <a className="text-action underline underline-offset-3" href="/about">
-            See why
-          </a>
-        </p>
+        <p className="border-t px-(--edge) py-2 text-[13px] text-muted">{rich('The list of exploited CVEs is not loaded. <link>See why</link>', { link: (text) => <a className="text-action underline underline-offset-3" href="/about">{text}</a> })}</p>
       )}
     </>
   )

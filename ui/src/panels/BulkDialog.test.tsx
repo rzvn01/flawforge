@@ -19,7 +19,7 @@ beforeEach(() => {
 const dialog = (data: Summary) => (
   <QueryClientProvider client={client}>
     <DataProvider value={data}>
-      <BulkDialog host={{ id: '1', name: 'web-1', cves: [{ id: 'CVE-2027-1', severity: 'high' }] } as HostDetail} cves={['CVE-2027-1']} />
+      <BulkDialog host={{ id: '1', name: 'web-1', kind: 'host', cves: [{ id: 'CVE-2027-1', severity: 'high' }] } as HostDetail} cves={['CVE-2027-1']} />
     </DataProvider>
   </QueryClientProvider>
 )

@@ -15,7 +15,7 @@ func TestReasonsAreThoseOfThePages(t *testing.T) {
 		t.Fatal(err)
 	}
 	pages := map[string]string{}
-	for _, m := range regexp.MustCompile("(?m)^  '?([a-z-]+)'?:\\s+'([^']+)',$").FindAllStringSubmatch(string(text), -1) {
+	for _, m := range regexp.MustCompile(`(?m)^  '?([a-z-]+)'?:\s+tr\('([^']+)'\),$`).FindAllStringSubmatch(string(text), -1) {
 		pages[m[1]] = m[2]
 	}
 	for _, why := range append([]string{triage.WhyBefore}, triage.Whys...) {

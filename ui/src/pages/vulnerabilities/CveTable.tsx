@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { memo } from 'react'
 import { cn } from '@/lib/cn'
 import { isNarrowed } from '@/filters'
@@ -8,7 +9,7 @@ import { TakeButton } from '@/parts/TakenMark'
 import { Cell, inRow, NoRows, Row, RowLink, SecondLine, Table, TableHead } from '@/parts/ui/table'
 import { NoMatch } from '@/parts/ListPage'
 import { openCve, useData } from '@/queries'
-import { countOf, hasSeveral, headOf, kindsIn, manyOf, theScanners } from '@/scanners'
+import { onlyOne, countOf, hasSeveral, headOf, kindsIn, manyOf, theScanners } from '@/scanners'
 import type { CveRow } from '@/types'
 import { linkToCve } from '@/address'
 import { epssText, levelName, levels, num } from '@/words'
@@ -26,26 +27,26 @@ export function CveTable({ rows }: { rows: CveRow[] }) {
   const data = useData()
   const { severities } = data
   const kinds = kindsIn(data, params)
-  const rated = `${theScanners(data) === 'the scanners' ? 'How the scanners rate' : `How ${theScanners(data)} rates`} the CVE on its ${manyOf(kinds)}`
+  const rated = tr('{x1} the CVE on its {kinds}', { x1: !onlyOne(data) ? tr('How the scanners rate') : tr('How {data} rates', { data: theScanners(data) }), kinds: manyOf(kinds) })
   const shownLevels = worstFirst(!!severities[0])
   // A filter in a heading that lets nothing through keeps the headings: that is where it is changed.
-  const nothing = rows.length ? null : params.state === 'needs-review' && !isNarrowed(params, ['state', 'sort', 'direction']) ? <NoRows>Nothing is awaiting review here.</NoRows> : <NoMatch />
+  const nothing = rows.length ? null : params.state === 'needs-review' && !isNarrowed(params, ['state', 'sort', 'direction']) ? <NoRows>{tr('Nothing is awaiting review here.')}</NoRows> : <NoMatch />
   if (nothing && !params.columns) return nothing
   return (
     <>
     <Table>
       <TableHead>
-        <SortCell column="id" name="CVE ID" className="sm:w-56 desk:w-58" />
-        <SortCell column="pkg" name="Package" className="max-sm:hidden" />
-        {hasSeveral(data) && <SortCell column="scanner" name="Scanner" className={cn(scannerHead, besideFilters)} />}
-        <SortCell column="severity" name="Severity" className="w-26 max-mid:hidden" />
+        <SortCell column="id" name={tr('CVE ID')} className="sm:w-56 desk:w-58" />
+        <SortCell column="pkg" name={tr('Package')} className="max-sm:hidden" />
+        {hasSeveral(data) && <SortCell column="scanner" name={tr('Scanner')} className={cn(scannerHead, besideFilters)} />}
+        <SortCell column="severity" name={tr('Severity')} className="w-26 max-mid:hidden" />
         <SortCell column="score" name="CVSS" numeric className="w-15 sm:w-21" />
         <SortCell column="hosts" name={headOf(kinds)} numeric className={cn('w-17 sm:w-21 wide:w-31 wide:whitespace-normal', rows.some((r) => r.total < r.allHosts) && 'sm:w-29')} />
         {shownLevels.map((i) => (
           <SortCell key={i} column={levels[i] ?? ''} name={levelName(i)} numeric className={cn('w-18 wide:w-20', !i && 'w-20 wide:w-23', onPhone(i))} title={rated} />
         ))}
-        <SortCell column="epss" name="EPSS" numeric className={cn('w-21', epssAt(!!severities[0]))} title="Probability of exploitation in the next 30 days" />
-        <SortCell column="due" name="Due" numeric tail className={dueHead} />
+        <SortCell column="epss" name="EPSS" numeric className={cn('w-21', epssAt(!!severities[0]))} title={tr('Probability of exploitation in the next 30 days')} />
+        <SortCell column="due" name={tr('Due')} numeric tail className={dueHead} />
       </TableHead>
       <tbody>
         {rows.map((row) => (
@@ -64,7 +65,7 @@ const besideFilters = 'max-[1500px]:hidden'
 /** Drawn again only when the CVE itself changed, so a list of 500 rows stays quick. */
 const CveLine = memo(function CveLine({ row, severities, several }: { row: CveRow; severities: string; several: boolean }) {
   const { id, multiple, total, counts, epss, due, overdue } = row
-  const pkg = row.pkg + (multiple ? ' + more' : '')
+  const pkg = row.pkg + (multiple ? ' ' + tr('+ more') : '')
   return (
     <Row data-cve={id} onClick={inRow(() => void openCve(id))}>
       <Cell className="font-medium">
@@ -96,7 +97,7 @@ const CveLine = memo(function CveLine({ row, severities, several }: { row: CveRo
         return (
           <Cell key={level} data-column={levels[severity]} numeric className={onPhone(severity)}>
             {n ? (
-              <CveLink id={id} severity={severity} data-own data-level={level} title={what} aria-label={`${what} for ${id}`} className={cn('-mx-1.5 rounded-xs px-1.5 hover:text-action hover:underline', severity === 4 && 'font-bold')}>
+              <CveLink id={id} severity={severity} data-own data-level={level} title={what} aria-label={tr('{what} for {id}', { what, id })} className={cn('-mx-1.5 rounded-xs px-1.5 hover:text-action hover:underline', severity === 4 && 'font-bold')}>
                 {num(n)}
               </CveLink>
             ) : (

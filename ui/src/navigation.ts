@@ -1,6 +1,7 @@
 // Going from page to page. `where` is what the address says; it changes at the click. What is on screen follows when
 // everything it needs is there: src/App.tsx draws it with useDeferredValue, so the old page stays until then.
 // An open CVE is a step of its own in the history, over the page it was opened from.
+import { tr } from '@/lang'
 import { createContext, use } from 'react'
 import { createStore } from '@/lib/store'
 import { signedOut } from './api'
@@ -34,7 +35,7 @@ export const ShownProvider = Context.Provider
 /** The address of the page on screen, for its components. */
 export function useShown() {
   const shown = use(Context)
-  if (!shown) throw Error('There is no page on screen')
+  if (!shown) throw Error(tr('There is no page on screen'))
   return shown
 }
 /** Called when a visit is on screen. */
@@ -68,10 +69,10 @@ export const unsaved = createStore<{ page: PageName; title: string } | null>(nul
 export const unsent = createStore<{ page: PageName; title: string } | null>(null)
 const mayLose = async (title: string, text: string, ok: string) => !!(await ask({ title, text, ok, loses: true }))
 /** Asks before a comment or a ticket note in the open CVE is lost. */
-export const mayLeaveCve = async () => !halfWritten() || (await mayLose('Leave this CVE?', 'What you typed is not saved.', 'Leave without saving'))
+export const mayLeaveCve = async () => !halfWritten() || (await mayLose(tr('Leave this CVE?'), tr('What you typed is not saved.'), tr('Leave without saving')))
 
 /** Asks before what was filled in in the open dialog is lost. */
-export const mayCloseDialog = async () => !filledIn.get() || (await mayLose('Close this form?', 'What you filled in is not saved.', 'Close without saving'))
+export const mayCloseDialog = async () => !filledIn.get() || (await mayLose(tr('Close this form?'), tr('What you filled in is not saved.'), tr('Close without saving')))
 
 /** Something is open or unsaved that a step in the history must not take away. The answer says whether to go there after all. */
 function holds(next: Address, isNew: boolean): (() => Promise<boolean>) | undefined {
@@ -95,7 +96,7 @@ function holds(next: Address, isNew: boolean): (() => Promise<boolean>) | undefi
   const open = unsaved.get() ?? unsent.get()
   if (open && next.page !== open.page)
     return async () => {
-      const yes = await mayLose(open.title, 'Your changes are not saved.', 'Leave without saving')
+      const yes = await mayLose(open.title, tr('Your changes are not saved.'), tr('Leave without saving'))
       if (yes) {
         unsaved.set(null)
         unsent.set(null)

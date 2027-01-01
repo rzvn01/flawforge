@@ -1,10 +1,11 @@
+import { many, tr } from '@/lang'
 import { ExternalLink } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { PartNotForRole } from '@/pages/NotForRole'
 import { useData } from '@/queries'
 import { countKinds, manyOf } from '@/scanners'
 import type { CveDetail, CveInfo } from '@/types'
-import { localDay, plural } from '@/words'
+import { localDay } from '@/words'
 import { Changes } from './Changes'
 import { Comments } from './Comments'
 import { History } from './History'
@@ -17,7 +18,7 @@ export function CveAbout({ cve, info, failed, chosen }: { cve: CveDetail; info?:
   if (user.teamReader) {
     return (
       <>
-        <PartNotForRole what="The description, installed versions, comments, tickets and fixes are" />
+        <PartNotForRole what={tr('The description, installed versions, comments, tickets and fixes are')} />
         <div className="mt-3 border-b">
           <History cve={cve} history={cve.history} />
         </div>
@@ -26,7 +27,7 @@ export function CveAbout({ cve, info, failed, chosen }: { cve: CveDetail; info?:
   }
   return (
     <>
-      {info === undefined && (failed || <p className="text-muted">Loading description and installed versions…</p>)}
+      {info === undefined && (failed || <p className="text-muted">{tr('Loading description and installed versions…')}</p>)}
       {info && <Description cve={cve} info={info} />}
       <div className="mt-3 border-b">
         <Changes id={cve.id} />
@@ -42,10 +43,10 @@ export function CveAbout({ cve, info, failed, chosen }: { cve: CveDetail; info?:
 function Description({ cve, info }: { cve: CveDetail; info: CveInfo }) {
   const { description, published, source, evaluating, links } = info
   const facts = [
-    published && 'Published ' + localDay(published),
+    published && tr('Published {published}', { published: localDay(published) }),
     cvssText(cve, info),
-    source && 'Source: ' + source,
-    evaluating && plural(evaluating, 'record') + ' still under evaluation in Wazuh',
+    source && tr('Source: {source}', { source }),
+    evaluating && many(evaluating, '{n} record still under evaluation in Wazuh', '{n} records still under evaluation in Wazuh'),
   ]
   return (
     <div data-slot="cve-info" className="grid gap-1.5">
@@ -69,5 +70,5 @@ function cvssText({ hosts }: CveDetail, { cvss }: CveInfo) {
   if (!scores.length) return cvss && `CVSS ${cvss.base}${version}`
   const low = Math.min(...scores).toFixed(1)
   const high = Math.max(...scores).toFixed(1)
-  return low === high ? `CVSS ${high}${version}` : `CVSS ${low} to ${high} across ${manyOf(countKinds(hosts))}${version}`
+  return low === high ? `CVSS ${high}${version}` : tr('CVSS {low} to {high} across {x3}{version}', { low, high, x3: manyOf(countKinds(hosts)), version })
 }

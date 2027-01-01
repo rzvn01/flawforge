@@ -1,6 +1,7 @@
 // How the app is arranged. The words are those of public/theme.js and internal/config: classic, dashboard, workbench.
 // A layout changes the frame and never the address, so a link opens in the layout of whoever follows it. A window without
 // room for the menu beside the page has one arrangement only, and so has paper.
+import { tr } from '@/lang'
 import { useEffect } from 'react'
 import { createStore, useStore } from './lib/store'
 import { useNarrow } from './lib/useNarrow'
@@ -18,7 +19,7 @@ export function useTooNarrow() {
   useEffect(() => {
     if (layout !== 'workbench' || !narrow || told || innerWidth < 761) return
     told = true
-    notify('This window is too narrow for the Workbench, so it looks as in Classic. The Workbench needs 1,281 pixels.')
+    notify(tr('This window is too narrow for the Workbench, so it looks as in Classic. The Workbench needs 1,281 pixels.'))
   }, [layout, narrow])
 }
 

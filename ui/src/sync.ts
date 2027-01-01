@@ -2,6 +2,7 @@
 // on Show, and comes with the next page or list that somebody opens, so that nothing moves under the mouse. Only a pause
 // of the decisions and its end are shown without a click. One small question a minute finds out; while a read is
 // running, or was asked for with Sync, the question comes more often.
+import { tr } from '@/lang'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useEffectEvent } from 'react'
 import { placeOfKeyboard } from '@/lib/keyboard'
@@ -121,10 +122,10 @@ export function useNews(page: PageName) {
     if (!sync) return
     const end = endOfSync(state, data, sync)
     asked.set(end ? null : { ...sync, idle: state.reading ? 0 : sync.idle + 1 })
-    if (end === 'nothing') notify(state.wazuh && state.connections < 2 ? 'Nothing changed in Wazuh since the last look' : 'Nothing changed since the last look')
-    else if (end === 'failed') notifyFailed(state.problem ? 'Wazuh still cannot be read' : 'No new data. The last read did not finish; it is tried again by itself.')
+    if (end === 'nothing') notify(state.wazuh && state.connections < 2 ? tr('Nothing changed in Wazuh since the last look') : tr('Nothing changed since the last look'))
+    else if (end === 'failed') notifyFailed(state.problem ? tr('Wazuh still cannot be read') : tr('No new data. The last read did not finish; it is tried again by itself.'))
     // Under a dialog the button beside the time shows it afterwards.
-    else if (end === 'data' && !busy) void show('New data loaded')
+    else if (end === 'data' && !busy) void show(tr('New data loaded'))
   })
   useEffect(() => {
     if (answer) onAnswer(answer)

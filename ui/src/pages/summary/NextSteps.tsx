@@ -1,3 +1,4 @@
+import { many, tr } from '@/lang'
 import { HostRows } from '@/parts/HostRows'
 import { aboutSteps, PlanSteps } from '@/parts/PlanSteps'
 import { SupportLines } from '@/parts/SupportLines'
@@ -18,18 +19,18 @@ export function NextSteps({ next, scope, kinds, accepted }: Pick<Report, 'next' 
   const late = sum(overdue)
   return (
     <>
-      <Part name="steps" title={steps.length === 3 ? 'Three updates to install first' : 'Updates to install first'} about={aboutSteps(kind, kinds)}>
-        {steps.length ? <PlanSteps steps={steps} kind={kind} filters={only} /> : <p className="px-(--edge) pb-4 text-muted">No update with a known fixed version is waiting.</p>}
+      <Part name="steps" title={steps.length === 3 ? tr('Three updates to install first') : tr('Updates to install first')} about={aboutSteps(kind, kinds)}>
+        {steps.length ? <PlanSteps steps={steps} kind={kind} filters={only} /> : <p className="px-(--edge) pb-4 text-muted">{tr('No update with a known fixed version is waiting.')}</p>}
         {!!work?.open && <p data-slot="work" className="border-t px-(--edge) pt-2 text-[13px] text-muted">{workText(work)}</p>}
       </Part>
       <div className="grid desk:grid-cols-2 print:grid-cols-2">
-        <Part name="late" title="Past due" about={late ? `${plural(late, 'open finding')} on ${placesText(lateKinds)}. The oldest is ${plural(oldest, 'day')} past due.` : onTimeText(sum(open), accepted)}>
+        <Part name="late" title={tr('Past due')} about={late ? tr('{findings} on {lateKinds}. The oldest is {days} past due.', { findings: many(late, '{n} open finding', '{n} open findings'), lateKinds: placesText(lateKinds), days: plural(oldest, 'day') }) : onTimeText(sum(open), accepted)}>
           <Table>
             <TableHead>
-              <HeadCell>Severity</HeadCell>
-              <HeadCell numeric className="w-28 print:w-25">Open</HeadCell>
-              <HeadCell numeric className="w-28 print:w-25">Past due</HeadCell>
-              <HeadCell numeric className="w-18 max-sm:hidden print:table-cell">Share</HeadCell>
+              <HeadCell>{tr('Severity')}</HeadCell>
+              <HeadCell numeric className="w-28 print:w-25">{tr('Open')}</HeadCell>
+              <HeadCell numeric className="w-28 print:w-25">{tr('Past due')}</HeadCell>
+              <HeadCell numeric className="w-18 max-sm:hidden print:table-cell">{tr('Share')}</HeadCell>
             </TableHead>
             <tbody>
               {[4, 3, 2, 1, 0].filter((i) => i || open[0] || overdue[0]).map((i) => (
@@ -48,12 +49,12 @@ export function NextSteps({ next, scope, kinds, accepted }: Pick<Report, 'next' 
             </tbody>
           </Table>
         </Part>
-        <Part name="hosts" title={nameOf(manyOf(countKinds(topHosts))) + ' with most past-due findings'} beside>
-          {topHosts.length ? <HostRows hosts={topHosts} criticalName="Critical awaiting review" /> : <p className="px-(--edge) pb-4 text-muted">Nothing is past due.</p>}
+        <Part name="hosts" title={tr('{x1} with most past-due findings', { x1: nameOf(manyOf(countKinds(topHosts))) })} beside>
+          {topHosts.length ? <HostRows hosts={topHosts} criticalName={tr('Critical awaiting review')} /> : <p className="px-(--edge) pb-4 text-muted">{tr('Nothing is past due.')}</p>}
         </Part>
       </div>
       {!!support?.length && (
-        <Part name="support" title="End of life">
+        <Part name="support" title={tr('End of life')}>
           <div className="px-(--edge) pb-4">
             <SupportLines support={support} />
           </div>

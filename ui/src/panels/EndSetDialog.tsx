@@ -1,10 +1,10 @@
+import { many, tr } from '@/lang'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import * as api from '@/api'
 import { closeDialog } from '@/panels'
 import { Field, Textarea } from '@/parts/ui/form'
 import { refreshAndTell } from '@/queries'
-import { plural } from '@/words'
 import { DialogFrame } from './DialogFrame'
 
 export interface SetToEnd {
@@ -20,13 +20,13 @@ export function EndSetDialog({ set: { id, verb, holds } }: { set: SetToEnd }) {
     mutationFn: () => api.endSet(id, reason),
     onSuccess: () => {
       closeDialog()
-      return refreshAndTell({ Revoke: 'Decision revoked', Withdraw: 'Withdrawn', Reject: 'Rejected' }[verb])
+      return refreshAndTell({ Revoke: tr('Decision revoked'), Withdraw: tr('Withdrawn'), Reject: tr('Rejected') }[verb])
     },
   })
-  const about = verb === 'Revoke' ? `${plural(holds, 'finding')} will await review again, with ${holds === 1 ? 'its' : 'their'} first day. What was fixed stays fixed. To take out one CVE only, decide on that CVE: such a decision always counts more.` : 'It never takes effect.'
+  const about = verb === 'Revoke' ? many(holds, '{n} finding will await review again, with its first day. What was fixed stays fixed. To take out one CVE only, decide on that CVE: such a decision always counts more.', '{n} findings will await review again, with their first day. What was fixed stays fixed. To take out one CVE only, decide on that CVE: such a decision always counts more.') : tr('It never takes effect.')
   return (
-    <DialogFrame title={verb + ' the decision for many findings'} about={about} ok={verb} busy={end.isPending} error={end.error} onSubmit={end.mutate}>
-      <Field name="Note (optional)">
+    <DialogFrame title={tr(verb + ' the decision for many findings')} about={about} ok={tr(verb)} busy={end.isPending} error={end.error} onSubmit={end.mutate}>
+      <Field name={tr('Note (optional)')}>
         <Textarea name="reason" maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} />
       </Field>
     </DialogFrame>

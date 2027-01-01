@@ -507,10 +507,10 @@ func TestMailAddressWithSpecialCharacters(t *testing.T) {
 
 func TestAppearance(t *testing.T) {
 	c, problems := load(liveWith("APPEARANCE", `{"look":"blue","accent":"#0B5FA5"}`))
-	if want := (Appearance{Look: "blue", Mode: "system", Density: "compact", Layout: "classic", Accent: "#0b5fa5"}); len(problems) > 0 || c.Settings.Appearance != want {
+	if want := (Appearance{Look: "blue", Mode: "system", Density: "compact", Layout: "classic", Language: "auto", Accent: "#0b5fa5"}); len(problems) > 0 || c.Settings.Appearance != want {
 		t.Errorf("%v %v", c, problems)
 	}
-	for _, wrong := range []string{`{"look":"pink"}`, `[]`, `"blue"`, `{"look":1}`, `{"accent":"#ffcc00"}`, `{"logo":"x"}`} {
+	for _, wrong := range []string{`{"look":"pink"}`, `[]`, `"blue"`, `{"look":1}`, `{"accent":"#ffcc00"}`, `{"language":"xx"}`, `{"logo":"x"}`} {
 		if _, problems := load(liveWith("APPEARANCE", wrong)); len(problems) != 1 || !strings.HasPrefix(problems[0], "APPEARANCE") {
 			t.Errorf("%s: %v", wrong, problems)
 		}

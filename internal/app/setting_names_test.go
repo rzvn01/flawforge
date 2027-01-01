@@ -12,7 +12,7 @@ func TestNameOfTheSettingForOwnTeams(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := "teamReaderNotes: '" + settingNames["teamReaderNotes"] + "'"; !strings.Contains(string(page), want) {
+	if want := "teamReaderNotes: tr('" + settingNames["teamReaderNotes"] + "')"; !strings.Contains(string(page), want) {
 		t.Error("the page does not have", want)
 	}
 }

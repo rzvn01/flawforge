@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { linkToCve } from '@/address'
 import { DueCell, DueDay, dueHead, HostsCell, KevTag, NoCveTag, Severity } from '@/parts/cells'
 import { Cell, HeadCell, Part as Shown, Row, RowLink, SecondLine, Table, TableHead } from '@/parts/ui/table'
@@ -8,16 +9,16 @@ import { Nothing } from './Part'
 
 export function NextCves() {
   const { priority, wazuh, kinds } = useData()
-  if (!priority.length) return <Nothing>{`Nothing is awaiting review. New findings appear here after the next ${wazuh ? 'read' : 'report'}.`}</Nothing>
+  if (!priority.length) return <Nothing>{wazuh ? tr('Nothing is awaiting review. New findings appear here after the next read.') : tr('Nothing is awaiting review. New findings appear here after the next report.')}</Nothing>
   return (
     <Shown value="first"><Table>
       <TableHead>
-        <HeadCell className="sm:w-58">CVE ID</HeadCell>
-        <HeadCell className="max-sm:hidden">Package</HeadCell>
-        <HeadCell className="w-22 sm:w-30">Severity</HeadCell>
+        <HeadCell className="sm:w-58">{tr('CVE ID')}</HeadCell>
+        <HeadCell className="max-sm:hidden">{tr('Package')}</HeadCell>
+        <HeadCell className="w-22 sm:w-30">{tr('Severity')}</HeadCell>
         <HeadCell numeric className="w-19 max-mid:hidden">EPSS</HeadCell>
         <HeadCell numeric className="w-19 sm:w-29 wide:whitespace-normal">{headOf(kinds)}</HeadCell>
-        <HeadCell numeric tail className={dueHead}>Due</HeadCell>
+        <HeadCell numeric tail className={dueHead}>{tr('Due')}</HeadCell>
       </TableHead>
       <tbody>
         {priority.map((c) => (

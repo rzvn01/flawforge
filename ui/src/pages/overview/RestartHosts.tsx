@@ -1,4 +1,5 @@
 // The block "Restart needed" of Overview. It asks for its own data, and only where it is shown.
+import { tr } from '@/lang'
 import { useQuery } from '@tanstack/react-query'
 import { linkTo } from '@/address'
 import { restartAbout } from '@/kernels'
@@ -21,12 +22,12 @@ export function RestartHosts() {
       {!data ? (
         <NotYet error={error} />
       ) : !data.items.length ? (
-        <Nothing>No host is known to wait for a restart.</Nothing>
+        <Nothing>{tr('No host is known to wait for a restart.')}</Nothing>
       ) : (
         <Table>
           <TableHead>
-            <HeadCell>Host</HeadCell>
-            <HeadCell numeric className="w-36">Open until restart</HeadCell>
+            <HeadCell>{tr('Host')}</HeadCell>
+            <HeadCell numeric className="w-36">{tr('Open until restart')}</HeadCell>
           </TableHead>
           <tbody>
             {data.items.slice(0, few).map((h) => (

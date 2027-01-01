@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { groupHead } from '@/parts/ui/headings'
 import { documentation } from '@/connections'
 import { BookOpen, ChevronDown, CircleUserRound, Info, KeyRound, LogOut, Settings, Palette, UserRound, type LucideIcon } from 'lucide-react'
@@ -40,16 +41,16 @@ function ViewAs() {
   }
   return (
     <div className="mt-1.5 border-t pt-1.5">
-      <p className={cn('px-2.5 py-1', groupHead)}>View as</p>
-      <MenuChoice name="View as" value={basic} onChange={(value) => choose(roleWith(value as Basic, isOwn(now)))}>
+      <p className={cn('px-2.5 py-1', groupHead)}>{tr('View as')}</p>
+      <MenuChoice name={tr('View as')} value={basic} onChange={(value) => choose(roleWith(value as Basic, isOwn(now)))}>
         {roles.toReversed().map(([role, name]) => (
           <MenuOption key={role} value={role} className={option}>{name}</MenuOption>
         ))}
       </MenuChoice>
-      <p className={cn('px-2.5 pt-2 pb-1', groupHead)}>Hosts</p>
-      <MenuChoice name="Hosts" value={isOwn(now) ? 'own' : 'all'} onChange={(value) => choose(roleWith(basic, value === 'own'))}>
+      <p className={cn('px-2.5 pt-2 pb-1', groupHead)}>{tr('Hosts')}</p>
+      <MenuChoice name={tr('Hosts')} value={isOwn(now) ? 'own' : 'all'} onChange={(value) => choose(roleWith(basic, value === 'own'))}>
         {hostChoices.map(([id, name]) => (
-          <MenuOption key={id} value={id} disabled={basic === 'admin'} title={basic === 'admin' ? 'Administrators see all hosts' : undefined} className={option}>{name}</MenuOption>
+          <MenuOption key={id} value={id} disabled={basic === 'admin'} title={basic === 'admin' ? tr('Administrators see all hosts') : undefined} className={option}>{name}</MenuOption>
         ))}
       </MenuChoice>
     </div>
@@ -63,7 +64,7 @@ export function UserMenu({ short }: { short: boolean }) {
   return (
     <Menu
       button={
-        <Button variant="ghost" data-slot="user-button" className={cn('min-w-0 px-2.5 desk:w-full desk:justify-start', short && 'desk:justify-center')} aria-label={'Your account: ' + user.name} title={user.name}>
+        <Button variant="ghost" data-slot="user-button" className={cn('min-w-0 px-2.5 desk:w-full desk:justify-start', short && 'desk:justify-center')} aria-label={tr('Your account: {name}', { name: user.name })} title={user.name}>
           <CircleUserRound />
           <span className={cn('min-w-0 truncate max-desk:hidden', short && 'desk:hidden')}>{user.name}</span>
           <ChevronDown className={cn(short && 'desk:hidden')} />
@@ -87,7 +88,7 @@ export function UserMenu({ short }: { short: boolean }) {
       <MenuItem>
         <a data-action="documentation" href={documentation} target="_blank" rel="noreferrer">
           <BookOpen />
-          Documentation
+          {tr('Documentation')}
         </a>
       </MenuItem>
       <LookMenu />
@@ -97,7 +98,7 @@ export function UserMenu({ short }: { short: boolean }) {
           <MenuItem>
             <button type="button" onClick={signOut}>
               <LogOut />
-              Sign out
+              {tr('Sign out')}
             </button>
           </MenuItem>
         </div>

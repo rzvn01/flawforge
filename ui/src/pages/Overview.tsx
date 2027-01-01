@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { LayoutGrid } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useLayout } from '@/layout'
@@ -30,7 +31,7 @@ import { TodoList } from './overview/TodoList'
 const spans = ['', 'desk:col-span-1', 'desk:col-span-2', 'desk:col-span-3', 'desk:col-span-4']
 const parts: Record<Own, () => ReactNode> = {
   figures: () => <><Figures /><Repeats /></>,
-  next: () => <Part name="next" title={names.next} about="Known exploited first, then most critical findings, business-critical hosts before others"><NextCves /></Part>,
+  next: () => <Part name="next" title={names.next} about={tr('Known exploited first, then most critical findings, business-critical hosts before others')}><NextCves /></Part>,
   todo: () => <TodoList />,
   hosts: () => <LateHosts />,
   trend: () => <Part name="trend" title={names.trend}><SeverityChart className="px-(--edge) py-3" /></Part>,
@@ -44,8 +45,8 @@ const parts: Record<Own, () => ReactNode> = {
 function LateHosts() {
   const { topHosts } = useData()
   return (
-    <Part name="hosts" title={nameOf(manyOf(countKinds(topHosts))) + ' with most past-due findings'}>
-      {topHosts.length ? <HostRows hosts={topHosts} criticalName="Critical awaiting review" /> : <Nothing>Nothing is past due.</Nothing>}
+    <Part name="hosts" title={tr('{x1} with most past-due findings', { x1: nameOf(manyOf(countKinds(topHosts))) })}>
+      {topHosts.length ? <HostRows hosts={topHosts} criticalName={tr('Critical awaiting review')} /> : <Nothing>{tr('Nothing is past due.')}</Nothing>}
     </Part>
   )
 }
@@ -56,7 +57,7 @@ function Repeats() {
   if (!text) return null
   return (
     <p data-slot="repeats" className="mt-3 text-[13px] text-muted">
-      {text} <a className="text-action underline" href={linkTo('Vulnerabilities', { versions: 'newest' })}>Show only the newest versions</a>
+      {text} <a className="text-action underline" href={linkTo('Vulnerabilities', { versions: 'newest' })}>{tr('Show only the newest versions')}</a>
     </p>
   )
 }
@@ -84,14 +85,14 @@ export function Overview() {
   // While somebody arranges them, they stand exactly in the order that is kept.
   const shown = arranging ? spanned : packed(spanned, columns)
   // Zeros would look like good news. What is wrong stands on top of the page.
-  if (sync.missing && !hosts) return <PageHeader title="Overview" about="There are no findings to show yet." />
+  if (sync.missing && !hosts) return <PageHeader title={tr('Overview')} about={tr('There are no findings to show yet.')} />
   return (
     <>
-      <PageHeader title="Overview">
+      <PageHeader title={tr('Overview')}>
         {!narrow && (
           <Button data-action="arrange" aria-pressed={arranging} onClick={() => setArranging(!arranging)}>
             <LayoutGrid />
-            {arranging ? 'Done' : 'Arrange'}
+            {arranging ? tr('Done') : tr('Arrange')}
           </Button>
         )}
         <ReviewButton />
@@ -104,7 +105,7 @@ export function Overview() {
             <div className="grid min-w-0 content-stretch" inert={arranging}>{contentOf({ name, width })}</div>
           </div>
         ))}
-        {!blocks.length && !arranging && <p className="py-8 text-muted desk:col-span-3">Every block is hidden. Arrange brings them back.</p>}
+        {!blocks.length && !arranging && <p className="py-8 text-muted desk:col-span-3">{tr('Every block is hidden. Arrange brings them back.')}</p>}
       </div>
     </>
   )

@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { stateName } from '@/decisions'
 import { countOf, theScanners } from '@/scanners'
 import type { DecisionRow, Summary } from '@/types'
@@ -13,15 +14,15 @@ export function noteFor(e: DecisionRow, data: Pick<Summary, 'justifications' | '
   const { justifications } = data
   const why = e.justification && justifications[e.justification]
   if (e.active) {
-    if (e.editWaiting) return { text: 'Edit awaiting approval', look: 'waits' }
-    if (e.confirmed) return { text: 'Confirmed by ' + theScanners(data) }
-    if (e.unconfirmed) return { text: `Not confirmed on ${countOf(e.unconfirmed, data.kinds)}`, look: 'late' }
-    if (e.state === unreportedState && !e.covered) return { text: 'Covers nothing now' }
-    if (e.state === 'fixed') return { text: 'waiting for ' + theScanners(data) }
+    if (e.editWaiting) return { text: tr('Edit awaiting approval'), look: 'waits' }
+    if (e.confirmed) return { text: tr('Confirmed by {data}', { data: theScanners(data) }) }
+    if (e.unconfirmed) return { text: tr('Not confirmed on {unconfirmed}', { unconfirmed: countOf(e.unconfirmed, data.kinds) }), look: 'late' }
+    if (e.state === unreportedState && !e.covered) return { text: tr('Covers nothing now') }
+    if (e.state === 'fixed') return { text: tr('waiting for {data}', { data: theScanners(data) }) }
     return why ? { text: why } : null
   }
-  if (!e.waiting) return { text: e.revokes ? (e.rejected ? 'Rejection' : 'Revocation') : e.approves ? 'Approval' : 'Inactive' }
-  if (e.outdated) return { text: 'Its decision has ended', look: 'late' }
-  if (e.before) return { text: `Edit, now ${stateName(e.before.state)}${e.before.expires ? ' to ' + shortDate(e.before.expires) : ''}` }
-  return { text: e.replaces ? 'Edit' : why || 'New decision' }
+  if (!e.waiting) return { text: e.revokes ? (e.rejected ? tr('Rejection') : tr('Revocation')) : e.approves ? tr('Approval') : tr('Inactive') }
+  if (e.outdated) return { text: tr('Its decision has ended'), look: 'late' }
+  if (e.before) return { text: tr('Edit, now {state}{x2}', { state: stateName(e.before.state), x2: e.before.expires ? ' ' + tr('to {expires}', { expires: shortDate(e.before.expires) }) : '' }) }
+  return { text: e.replaces ? tr('Edit#noun') : why || tr('New decision') }
 }

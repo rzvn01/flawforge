@@ -1,3 +1,5 @@
+import { rich } from '@/rich'
+import { tr } from '@/lang'
 import type { Params } from '@/address'
 import { filterBy, useKnown } from '@/filters'
 import { go, useShown } from '@/navigation'
@@ -13,7 +15,7 @@ import { takeOf } from './planText'
 /** Another choice closes the step that is open. */
 const everywhere: Params = { group: undefined, team: undefined, critical: undefined, window: undefined, host: undefined, name: undefined, step: undefined }
 
-const risks = [['exploited', 'Known exploited'], ['critical', 'Critical'], ['late', 'Past due']] as const
+const risks = [['exploited', tr('Known exploited')], ['critical', tr('Critical')], ['late', tr('Past due')]] as const
 
 /** Which hosts, how many updates, and what counts first. */
 export function Choices({ plan: { kind, kinds, windowNames }, updates = true, hint, states }: { plan: Plan; /** On the page of what has no support: what to choose from. */ states?: readonly (readonly [string, string])[]; /** What the search looks for, on a page that has one. */ hint?: string; /** Whether the page lists updates, so that there is something to put first. */ updates?: boolean }) {
@@ -32,23 +34,23 @@ export function Choices({ plan: { kind, kinds, windowNames }, updates = true, hi
   const several = kindsOf(kinds).length > 1
   const same = (names: string[]) => names.map((name) => [name, name] as const)
   const lists: [string, string, (readonly [string, string])[]][] = [
-    ['group', 'Host groups', same(groups)],
-    ['team', 'Owner teams', hostRules ? [...owners.map((o) => [o.id, o.name] as const), ['none', 'No owner team']] : []],
-    ['window', 'Maintenance windows', same(windowNames)],
+    ['group', tr('Host groups'), same(groups)],
+    ['team', tr('Owner teams'), hostRules ? [...owners.map((o) => [o.id, o.name] as const), ['none', tr('No owner team')]] : []],
+    ['window', tr('Maintenance windows'), same(windowNames)],
   ]
   return (
     <Filters className="items-center border-t">
       {hint && <SearchBox hint={hint} />}
-      <Select name="kind" aria-label="What to update" value={kind} disabled={!several} title={several ? undefined : 'All of them are of one kind'} onChange={(e) => filterBy({ kind: e.target.value, step: undefined })}>
+      <Select name="kind" aria-label={tr('What to update')} value={kind} disabled={!several} title={several ? undefined : tr('All of them are of one kind')} onChange={(e) => filterBy({ kind: e.target.value, step: undefined })}>
         {(several ? kindsOf(kinds) : [kind]).map((name) => (
           <option key={name} value={name}>
             {`${kindNames[name][1]} (${num(kinds[name] ?? 0)})`}
           </option>
         ))}
       </Select>
-      <Select name="scope" aria-label="Hosts" value={value} onChange={(e) => choose(e.target.value)}>
-        <option value="">{params.host ? (params.name ?? 'One host') : `All ${kind}s`}</option>
-        <option value="critical:yes" disabled={!contextRules && !critical}>Business-critical {kind}s{!contextRules && ' (none set)'}</option>
+      <Select name="scope" aria-label={tr('Hosts')} value={value} onChange={(e) => choose(e.target.value)}>
+        <option value="">{params.host ? (params.name ?? tr('One host')) : tr('All {kinds}', { kinds: tr(kind + 's') })}</option>
+        <option value="critical:yes" disabled={!contextRules && !critical}>{rich('Business-critical {kinds}{x2}', { kinds: tr(kind + 's'), x2: !contextRules && ' ' + tr('(none set)') })}</option>
         {lists.map(
           ([field, name, options]) =>
             options.length > 0 && (
@@ -62,13 +64,13 @@ export function Choices({ plan: { kind, kinds, windowNames }, updates = true, hi
             ),
         )}
       </Select>
-      {params.host && <DropFilter names={['host', 'name']} text={params.name || 'One host'} />}
+      {params.host && <DropFilter names={['host', 'name']} text={params.name || tr('One host')} />}
       {updates && page === 'Plan' && <Take />}
       <VersionFilter images={kind === 'image'} />
-      {page === 'Plan' && <FilterSelect name="of" label="Kind of update" first="Software and systems" options={[['programs', 'Software only'], ['systems', 'Operating systems only']]} />}
-      {hint && <FilterSelect name="risk" label="Findings" first="Any findings" options={risks} />}
-      {states && <FilterSelect name="support" label="Support" first="Any support" options={states} />}
-      {updates && <FilterSelect name="first" label="Priority" first="Known exploited first" options={[['critical', 'Critical first']]} />}
+      {page === 'Plan' && <FilterSelect name="of" label={tr('Kind of update')} first={tr('Software and systems')} options={[['programs', tr('Software only')], ['systems', tr('Operating systems only')]]} />}
+      {hint && <FilterSelect name="risk" label={tr('Findings')} first={tr('Any findings')} options={risks} />}
+      {states && <FilterSelect name="support" label={tr('Support')} first={tr('Any support')} options={states} />}
+      {updates && <FilterSelect name="first" label={tr('Priority')} first={tr('Known exploited first')} options={[['critical', tr('Critical first')]]} />}
       <ResetButton off={!value && !params.host && !params.system && !params.take && !params.first && !params.kind && !params.versions && !params.q && !params.risk && !params.support && !params.of} onClick={() => go(page)} />
     </Filters>
   )
@@ -76,14 +78,14 @@ export function Choices({ plan: { kind, kinds, windowNames }, updates = true, hi
 
 const usual = 'all'
 const lists: [string, string[]][] = [
-  ['By number', [usual, '1', '3', '5', '10', '15', '20', '30', '50']],
-  ['By target', ['50%', '75%', '90%', '100%']],
+  [tr('By number'), [usual, '1', '3', '5', '10', '15', '20', '30', '50']],
+  [tr('By target'), ['50%', '75%', '90%', '100%']],
 ]
-const takeText = (n: string) => (n === usual ? 'All updates' : n.endsWith('%') ? `${n} of critical findings removed` : plural(Number(n), 'update'))
+const takeText = (n: string) => (n === usual ? tr('All updates') : n.endsWith('%') ? tr('{n1} of critical findings removed', { n1: n }) : plural(Number(n), 'update'))
 function Take() {
   const take = takeOf(useShown().params)
   return (
-    <Select name="take" aria-label="How many updates" value={take} onChange={(e) => filterBy({ take: e.target.value === usual ? undefined : e.target.value, step: undefined })}>
+    <Select name="take" aria-label={tr('How many updates')} value={take} onChange={(e) => filterBy({ take: e.target.value === usual ? undefined : e.target.value, step: undefined })}>
       {!lists.some(([, all]) => all.includes(take)) && <option value={take}>{takeText(take)}</option>}
       {lists.map(([name, all]) => (
         <optgroup key={name} label={name}>

@@ -1,3 +1,5 @@
+import { tr } from '@/lang'
+import { rich } from '@/rich'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import * as api from '@/api'
@@ -80,7 +82,7 @@ export function ReviewDialog({ review: asked }: { review: Review }) {
       if (!review.onlyOpen || !found.previous || anyChosen) return found
       // Somebody was faster, and this page did not know it yet.
       await refresh()
-      throw Error('Another person decided on some of them meanwhile. These are left out now. Look at it again, then preview.')
+      throw Error(tr('Another person decided on some of them meanwhile. These are left out now. Look at it again, then preview.'))
     },
   })
   const save = useMutation({
@@ -90,7 +92,7 @@ export function ReviewDialog({ review: asked }: { review: Review }) {
       closeDialog()
       const { waiting, ids } = saved
       review.saved?.(ids[0] ?? saved.same)
-      return refreshAndTell(!ids.length ? savedText(saved) : waiting ? `${cve.id} sent for approval. In force once a colleague approves it.` : `Decision on ${cve.id} saved`, undoAction(ids)).then(review.then)
+      return refreshAndTell(!ids.length ? savedText(saved) : waiting ? tr('{id} sent for approval. In force once a colleague approves it.', { id: cve.id }) : tr('Decision on {id} saved', { id: cve.id }), undoAction(ids)).then(review.then)
     },
     // Something changed meanwhile: the preview has to be asked for again.
     onError: () => {
@@ -135,15 +137,15 @@ export function ReviewDialog({ review: asked }: { review: Review }) {
   }
   if (review.onlyOpen && !first)
     return (
-      <DialogFrame title="Review findings" about={`${cve.id}: another person decided on all of them meanwhile.`} ok="Close" busy={preview.isPending || save.isPending} onSubmit={closeDialog} startAtButton>
-        <p>There is nothing left to decide here. To change a decision, tick its host first.</p>
+      <DialogFrame title={tr('Review findings')} about={tr('{id}: another person decided on all of them meanwhile.', { id: cve.id })} ok={tr('Close')} busy={preview.isPending || save.isPending} onSubmit={closeDialog} startAtButton>
+        <p>{tr('There is nothing left to decide here. To change a decision, tick its host first.')}</p>
       </DialogFrame>
     )
   return (
     <DialogFrame
-      title={forRule ? 'Create rule' : how === 'scope' ? 'Decide for many ' + manyOf(countKinds(cve.hosts)) : 'Review findings'}
+      title={forRule ? tr('Create rule') : how === 'scope' ? tr('Decide for many {x1}', { x1: manyOf(countKinds(cve.hosts)) }) : tr('Review findings')}
       about={<Target review={review} />}
-      ok={atOnce ? 'Save decision' : !found ? 'Preview impact' : note ? 'Send for approval' : forRule ? 'Save rule' : review.state && found.count > 1 ? `Save for ${countOf(found.count, kinds)}` : 'Save decision'}
+      ok={atOnce ? tr('Save decision') : !found ? tr('Preview impact') : note ? tr('Send for approval') : forRule ? tr('Save rule') : review.state && found.count > 1 ? tr('Save for {count}', { count: countOf(found.count, kinds) }) : tr('Save decision')}
       busy={preview.isPending || save.isPending}
       error={preview.error ?? save.error}
       onSubmit={send}
@@ -156,7 +158,7 @@ export function ReviewDialog({ review: asked }: { review: Review }) {
         <div className="grid gap-3 sm:grid-cols-2">
           {image ? (
             <VersionField
-              these={how === 'host' ? 'This version only' : `Only the ${num(hosts.length)} selected`}
+              these={how === 'host' ? tr('This version only') : tr('Only the {length} selected', { length: num(hosts.length) })}
               count={versions.length}
               any={any}
               fixed={terms.state === 'fixed'}
@@ -166,18 +168,15 @@ export function ReviewDialog({ review: asked }: { review: Review }) {
               }}
             />
           ) : (
-            <FixedField name="Applies to" value={how === 'host' ? `This ${oneOf(kinds)}: ` + (hosts[0]?.name ?? '') : countOf(hosts.length, kinds, 'selected ')} />
+            <FixedField name={tr('Applies to')} value={how === 'host' ? tr('This {kinds}:', { kinds: oneOf(kinds) }) + ' ' + (hosts[0]?.name ?? '') : countOf(hosts.length, kinds, 'selected ')} />
           )}
-          <FixedField name="Severity" value={severityText(hosts, how === 'host')} />
+          <FixedField name={tr('Severity')} value={severityText(hosts, how === 'host')} />
         </div>
       )}
       <DecisionFields terms={terms} onChange={change} forRule={forRule} severe={!!cve.kev || targetOf(review, scope).severity === 'critical'} noFix={how === 'scope' && anyVersion} gone={!forRule && !anyVersion && about.every((h) => h.lost)} />
       {shown && <ReviewImpact still={still} found={shown} kinds={kinds} forRule={forRule} anyVersion={anyVersion} note={note} />}
       {found && many && (
-        <label className="flex min-h-8 items-center gap-2 font-medium">
-          <Checkbox name="sure" required />
-          Yes, this closes {cve.id} on {countOf(found.count, kinds)}
-        </label>
+        <label className="flex min-h-8 items-center gap-2 font-medium">{rich('{checkbox}Yes, this closes {id} on {count}', { checkbox: <Checkbox name="sure" required />, id: cve.id, count: countOf(found.count, kinds) })}</label>
       )}
     </DialogFrame>
   )

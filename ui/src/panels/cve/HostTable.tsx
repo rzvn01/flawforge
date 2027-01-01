@@ -1,3 +1,5 @@
+import { rich, richMany } from '@/rich'
+import { tr } from '@/lang'
 import { ChevronRight } from 'lucide-react'
 import { Fragment, useDeferredValue, useRef, useState } from 'react'
 import { linkTo } from '@/address'
@@ -18,7 +20,7 @@ import { rowsPerPage } from '@/preferences'
 import { useData } from '@/queries'
 import { countKinds, hasSeveral, headOfOne, kindNames } from '@/scanners'
 import type { CveDetail, Installed } from '@/types'
-import { localDay, nameOf, personOf, plural, shortDate } from '@/words'
+import { localDay, nameOf, personOf, shortDate } from '@/words'
 import { versionsOf, type InstalledOn } from './hostColumns'
 import type { HostList } from './hostList'
 import { InstalledRow } from './InstalledRow'
@@ -48,7 +50,7 @@ export function HostTable({ cve, list, installed }: Props) {
   if (!visible.length && !list.filtered)
     return (
       <div id="hosts">
-        <NoRows>{list.listed.length ? noMatch : 'Nothing on this CVE matches the filters of the list any more.'}</NoRows>
+        <NoRows>{list.listed.length ? noMatch : tr('Nothing on this CVE matches the filters of the list any more.')}</NoRows>
       </div>
     )
   const ids = visible.map((h) => h.id)
@@ -61,34 +63,30 @@ export function HostTable({ cve, list, installed }: Props) {
   return (
     <div id="hosts" ref={box} className="flex min-h-0 flex-1 flex-col border-t">
       {sets.map((s) => (
-        <p key={s.id} data-slot="accepted-with" className="border-b px-(--edge) py-2 text-[13px] text-muted">
-          Accepted {togetherText(s)} on {plural(found.filter((h) => h.acceptedWith?.id === s.id).length, 'host')}: <a className="text-action underline underline-offset-3" href={linkTo('Many', { id: s.id })}>{s.text}</a>
-        </p>
+        <p key={s.id} data-slot="accepted-with" className="border-b px-(--edge) py-2 text-[13px] text-muted">{richMany(found.filter((h) => h.acceptedWith?.id === s.id).length, 'Accepted {s} on {n} host: {a}', 'Accepted {s} on {n} hosts: {a}', { s: togetherText(s), a: <a className="text-action underline underline-offset-3" href={linkTo('Many', { id: s.id })}>{s.text}</a> })}</p>
       ))}
       {lost > 0 && (
-        <p data-slot="lost" className="border-b px-(--edge) py-2 text-[13px] text-muted">
-          On {plural(lost, 'host')} no scanner reports this any more, but nothing proves a fix. It stays open there until a fix is proven, or until someone has checked it.
-        </p>
+        <p data-slot="lost" className="border-b px-(--edge) py-2 text-[13px] text-muted">{richMany(lost, 'On {n} host no scanner reports this any more, but nothing proves a fix. It stays open there until a fix is proven, or until someone has checked it.', 'On {n} hosts no scanner reports this any more, but nothing proves a fix. It stays open there until a fix is proven, or until someone has checked it.', {  })}</p>
       )}
       <Part value="page"><Table>
         <TableHead>
           <HeadCell className="w-10 pr-0">
-            <Checkbox data-pick-page aria-label="Select all on this page" disabled={!!off || !ids.length} title={off ?? 'Select or clear this page'} checked={ids.length > 0 && ids.every((id) => chosen.has(id))} onChange={(e) => list.tick(ids, e.target.checked)} />
+            <Checkbox data-pick-page aria-label={tr('Select all on this page')} disabled={!!off || !ids.length} title={off ?? tr('Select or clear this page')} checked={ids.length > 0 && ids.every((id) => chosen.has(id))} onChange={(e) => list.tick(ids, e.target.checked)} />
           </HeadCell>
           <ListHead {...head('name')} name={headOfOne(countKinds(list.listed))} />
-          <ListHead {...head('severity')} name="Severity" className="w-22 max-sm:w-19 wide:w-33" />
-          <ListHead {...head('installed')} name="Installed" className="w-36 max-sm:hidden wide:w-44" />
-          {several ? <ListHead {...head('scanner')} name="Scanner" className="w-34 max-full:hidden" /> : <ListHead {...head('seen')} name="First seen" numeric className="w-30 max-full:hidden" />}
-          <ListHead {...head('due')} name="Due" numeric tail="short" className={dueHeadShort} />
-          <ListHead {...head('decision')} name="Decision" className="w-47 max-sm:hidden wide:w-52" />
-          <HeadCell className="w-20 wide:w-24"><span className="sr-only">Review</span></HeadCell>
+          <ListHead {...head('severity')} name={tr('Severity')} className="w-22 max-sm:w-19 wide:w-33" />
+          <ListHead {...head('installed')} name={tr('Installed')} className="w-36 max-sm:hidden wide:w-44" />
+          {several ? <ListHead {...head('scanner')} name={tr('Scanner')} className="w-34 max-full:hidden" /> : <ListHead {...head('seen')} name={tr('First seen')} numeric className="w-30 max-full:hidden" />}
+          <ListHead {...head('due')} name={tr('Due')} numeric tail="short" className={dueHeadShort} />
+          <ListHead {...head('decision')} name={tr('Decision')} className="w-47 max-sm:hidden wide:w-52" />
+          <HeadCell className="w-20 wide:w-24"><span className="sr-only">{tr('Review')}</span></HeadCell>
         </TableHead>
         <tbody>
           {(isOpen ? visible : visible.slice(0, 50)).map((h) => (
             <Fragment key={h.id}>
             <Row className={cn(chosen.has(h.id) && 'bg-action-soft hover:bg-action-soft')}>
               <Cell className="pr-0">
-                <Checkbox data-pick={h.id} aria-label={'Select ' + h.name} disabled={!!off} title={off} checked={chosen.has(h.id)} onChange={(e) => list.tick(range(h.id, ids), e.target.checked)} />
+                <Checkbox data-pick={h.id} aria-label={tr('Select {name}', { name: h.name })} disabled={!!off} title={off} checked={chosen.has(h.id)} onChange={(e) => list.tick(range(h.id, ids), e.target.checked)} />
               </Cell>
               <Cell data-slot="host" title={[h.name, h.group, h.os].join(', ')}>
                 {/* The group gives way before the name does: without room it wraps out of sight. */}
@@ -98,8 +96,8 @@ export function HostTable({ cve, list, installed }: Props) {
                     <a href={linkTo('Host', { id: h.id })} className="hover:text-action hover:underline"><HostName name={h.name} title={[h.name, h.group, h.os].join(', ')} /></a>
                   </strong>
                   <HostMarks host={h} />
-                  {h.id === list.from && <small data-slot="this-host" className="ml-1.5 rounded-xs bg-action-soft px-1 text-xs font-medium text-action">This {h.kind}</small>}
-                  {h.taken && <span className="ml-1.5 inline-flex self-center"><Holder name={h.taken.name || h.taken.actor} mine={h.taken.actor === data.user.actor} text={`Assigned to ${h.taken.actor === data.user.actor ? 'you' : personOf(h.taken)} since ${localDay(h.taken.at)}`} /></span>}
+                  {h.id === list.from && <small data-slot="this-host" className="ml-1.5 rounded-xs bg-action-soft px-1 text-xs font-medium text-action">{rich('This {kind}', { kind: tr(h.kind) })}</small>}
+                  {h.taken && <span className="ml-1.5 inline-flex self-center"><Holder name={h.taken.name || h.taken.actor} mine={h.taken.actor === data.user.actor} text={h.taken.actor === data.user.actor ? tr('Assigned to you since {at}', { at: localDay(h.taken.at) }) : tr('Assigned to {who} since {at}', { who: personOf(h.taken), at: localDay(h.taken.at) })} /></span>}
                   <small data-cut className="ml-2 min-w-0 flex-[1_1_64px] truncate text-[13px] text-muted max-sm:hidden">{groupOf(h)}</small>
                 </span>
                 <SecondLine title={[h.name, h.group].join(', ')}>
@@ -108,11 +106,11 @@ export function HostTable({ cve, list, installed }: Props) {
                   {h.due && <DueDay due={h.due} late={h.overdue} />} <Versions id={h.id} name={h.name} found={installed?.[h.id]} open={open.has(h.id)} onToggle={toggle} /> {h.group}
                 </SecondLine>
               </Cell>
-              <Cell title={nameOf(h.severity) + (h.rated ? `, custom rating: ${nameOf(h.rated)}` : '')}>
+              <Cell title={nameOf(h.severity) + (h.rated ? tr(', custom rating: {rated}', { rated: nameOf(h.rated) }) : '')}>
                 <span className="inline-flex items-center gap-2">
                   <Score of={h} />
                   <span className="max-wide:sr-only">{nameOf(h.severity)}</span>
-                  {h.rated && <span data-slot="own-rating" className="font-medium">, custom rating: {nameOf(h.rated)}</span>}
+                  {h.rated && <span data-slot="own-rating" className="font-medium">{rich(', custom rating: {rated}', { rated: nameOf(h.rated) })}</span>}
                 </span>
               </Cell>
               <Cell className="font-figures max-sm:hidden">
@@ -121,13 +119,13 @@ export function HostTable({ cve, list, installed }: Props) {
               {several ? (
                 <Cell data-cut data-slot="found-by" className="text-muted max-full:hidden" title={h.scanners?.join(', ')}>{(h.scanners ?? []).join(', ')}</Cell>
               ) : (
-                <Cell numeric className="max-full:hidden" title="The deadline counts from this day">{h.seen ? shortDate(h.seen) : '–'}</Cell>
+                <Cell numeric className="max-full:hidden" title={tr('The deadline counts from this day')}>{h.seen ? shortDate(h.seen) : '–'}</Cell>
               )}
               <DueCell due={h.due} overdue={h.overdue} />
               <DecisionCell className="max-sm:hidden" decision={h} />
               <Cell className="text-right">
-                <Button variant="link" data-review={h.id} aria-label={'Review ' + h.name} disabled={!!off} title={off} onClick={() => dialog.set({ kind: 'review', cve, how: 'host', hosts: [h], rule: false })}>
-                  Review
+                <Button variant="link" data-review={h.id} aria-label={tr('Review {name}', { name: h.name })} disabled={!!off} title={off} onClick={() => dialog.set({ kind: 'review', cve, how: 'host', hosts: [h], rule: false })}>
+                  {tr('Review')}
                 </Button>
               </Cell>
             </Row>
@@ -157,12 +155,12 @@ interface VersionsProps {
 function Versions({ id, name, found, open, onToggle }: VersionsProps) {
   const { teamReader } = useData().user
   const versions = versionsOf(found)
-  const text = versions[0] ?? 'Why?'
-  const title = teamReader ? 'Not shown to your role, because it can tell about hosts of other teams' : `Why is ${name} affected?${versions.length ? ' Installed: ' + versions.join(', ') : ''}`
+  const text = versions[0] ?? tr('Why?')
+  const title = teamReader ? tr('Not shown to your role, because it can tell about hosts of other teams') : tr('Why is {name} affected?{x2}', { name, x2: versions.length ? ' ' + tr('Installed: {x1}', { x1: versions.join(', ') }) : '' })
   return (
     <button type="button" data-own data-versions={id} aria-expanded={open} disabled={teamReader} title={title} className="relative inline-flex max-w-full items-center gap-1 align-bottom enabled:hover:text-action disabled:cursor-default disabled:opacity-45" onClick={() => onToggle(id)}>
       <ChevronRight className={cn('size-3.5 shrink-0 text-faint', open && 'rotate-90')} />
-      <span className="sr-only">Why {name} has it, installed: </span>
+      <span className="sr-only">{rich('Why {name} has it, installed:', { name })}{' '}</span>
       <span data-cut className="min-w-0 truncate" title={title}>{text}</span>
       {versions.length > 1 && <span className="shrink-0 text-xs text-muted max-sm:hidden">{'+' + String(versions.length - 1)}</span>}
     </button>

@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { QueryClientProvider, useSuspenseQuery } from '@tanstack/react-query'
 import { Megaphone } from 'lucide-react'
 import { Suspense, useDeferredValue, useEffect, useLayoutEffect, useMemo, useState } from 'react'
@@ -75,12 +76,12 @@ function Workspace() {
     <DataProvider value={data}>
       <ShownProvider value={shown}>
       <button type="button" className="fixed -top-20 left-3 z-50 rounded-control bg-ink px-4 py-2 text-pane focus:top-3" data-action="skip" onClick={() => document.querySelector('main')?.focus()}>
-        Skip to content
+        {tr('Skip to content')}
       </button>
       <div className={cn(
         'desk:grid desk:h-dvh',
-        layout === 'dashboard' ? 'desk:grid-rows-[auto_minmax(0,1fr)]' : collapsed ? 'desk:grid-cols-[56px_minmax(0,1fr)]' : 'desk:grid-cols-[200px_minmax(0,1fr)]',
-        layout === 'workbench' && (beside || shown.page === 'Vulnerabilities') && (collapsed ? 'desk:grid-cols-[56px_minmax(0,1fr)_var(--dock)]' : 'desk:grid-cols-[200px_minmax(0,1fr)_var(--dock)]'),
+        layout === 'dashboard' ? 'desk:grid-rows-[auto_minmax(0,1fr)]' : collapsed ? 'desk:grid-cols-[56px_minmax(0,1fr)]' : 'desk:grid-cols-[var(--menu)_minmax(0,1fr)]',
+        layout === 'workbench' && (beside || shown.page === 'Vulnerabilities') && (collapsed ? 'desk:grid-cols-[56px_minmax(0,1fr)_var(--dock)]' : 'desk:grid-cols-[var(--menu)_minmax(0,1fr)_var(--dock)]'),
       )}>
         <Shell />
         <main id="main" tabIndex={-1} data-beside={beside || undefined} className="relative flex min-h-0 min-w-0 flex-col desk:overflow-auto" aria-busy={busy || undefined} inert={waiting && (target.page !== shown.page || target.thrown !== shown.thrown)}>
@@ -100,9 +101,9 @@ function Workspace() {
           {data.stale && !data.sync.missing && (
             <p data-slot="paused" className="bg-warn-soft px-(--edge) py-2 font-medium text-warn">
               {data.problem
-                ? `${data.problem} Nothing of it was imported. You see what was read before, last on ${moment(data.sync.checked)}, and decisions about it are paused.`
-                : `The inventory is older than expected: Wazuh was last read on ${moment(data.sync.checked)}. A new read starts by itself. Decisions are paused until it finishes, and this page then updates by itself.`}
-              {data.scanners.length > 1 && ' What only other scanners report can still be decided in the panel of its CVE.'}
+                ? tr('{problem} Nothing of it was imported. You see what was read before, last on {checked}, and decisions about it are paused.', { problem: data.problem, checked: moment(data.sync.checked) })
+                : tr('The inventory is older than expected: Wazuh was last read on {checked}. A new read starts by itself. Decisions are paused until it finishes, and this page then updates by itself.', { checked: moment(data.sync.checked) })}
+              {data.scanners.length > 1 && ' ' + tr('What only other scanners report can still be decided in the panel of its CVE.')}
             </p>
           )}
           <LoadErrors again={shown}>
@@ -141,7 +142,7 @@ function News({ page }: { page: PageName }) {
   }, [])
   return (
     <p role="status" data-slot="news" className="sr-only">
-      {newer && 'Newer data is available.'}
+      {newer && tr('Newer data is available.')}
     </p>
   )
 }

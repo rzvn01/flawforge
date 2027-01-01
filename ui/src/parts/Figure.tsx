@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { cn } from '@/lib/cn'
 import { num, share } from '@/words'
 
@@ -25,7 +26,7 @@ export function Figure({ name, value, note, lacks, href, late, part = 0, whole, 
       <small className="text-[13px] leading-4.5 text-muted">{note}</small>
       {lacks && <small data-slot="lacks" className="text-[13px] leading-4.5 text-warn">{lacks}</small>}
       {!!whole && (
-        <span role="img" aria-label={`${share(part, whole)} ${what}`} title={`${share(part, whole)} ${what}: ${num(part)} of ${num(whole)}`} data-slot="meter" className="mt-1.5 block h-1 rounded-full bg-line">
+        <span role="img" aria-label={`${share(part, whole)} ${what}`} title={tr('{part} {what}: {part3} of {whole}', { part: share(part, whole), what, part3: num(part), whole: num(whole) })} data-slot="meter" className="mt-1.5 block h-1 rounded-full bg-line">
           <i className="block h-full rounded-full bg-muted" style={{ width: `${(part / whole) * 100}%` }} />
         </span>
       )}

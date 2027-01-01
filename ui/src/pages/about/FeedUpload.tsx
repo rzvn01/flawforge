@@ -1,3 +1,4 @@
+import { many, tr } from '@/lang'
 import { useMutation } from '@tanstack/react-query'
 import { Download, Upload } from 'lucide-react'
 import { useRef } from 'react'
@@ -7,7 +8,7 @@ import { Button } from '@/parts/ui/button'
 import { ErrorText } from '@/parts/ui/form'
 import { refresh } from '@/queries'
 import type { About } from '@/types'
-import { messageOf, plural } from '@/words'
+import { messageOf } from '@/words'
 
 const largest = 32e6
 /** Sends the files one after the other. One that fails stops the rest; what was loaded before it counts. */
@@ -16,16 +17,16 @@ async function sendAll(files: File[]) {
   let failed: unknown = null
   try {
     for (const file of files) {
-      if (file.size > largest) throw Error(file.name + ' is larger than 32 MB.')
+      if (file.size > largest) throw Error(tr('{name} is larger than 32 MB.', { name: file.name }))
       const answer = await api.uploadFeed(file)
-      loaded.push(...answer.loaded.map((p) => plural(p.count, p.kind === 'epss' ? 'EPSS score' : 'known exploited CVE')))
+      loaded.push(...answer.loaded.map((p) => p.kind === 'epss' ? many(p.count, '{n} EPSS score', '{n} EPSS scores') : many(p.count, '{n} known exploited CVE', '{n} known exploited CVEs')))
     }
   } catch (e) {
     failed = e
   }
   if (loaded.length) {
     await refresh()
-    notify(`Loaded ${loaded.join(' and ')}.`)
+    notify(tr('Loaded {x1}.', { x1: loaded.join(' and ') }))
   }
   if (failed) throw failed instanceof Error ? failed : Error(messageOf(failed))
 }
@@ -41,32 +42,32 @@ export function FeedUpload({ links, lists, why }: Pick<About['feeds'], 'links' |
   })
   return (
     <div className="pt-4">
-      <h3 className="font-semibold">Upload manually</h3>
-      <p className="mb-2 text-muted">Download the files in your browser, then upload them as they are or together in one zip.</p>
+      <h3 className="font-semibold">{tr('Upload manually')}</h3>
+      <p className="mb-2 text-muted">{tr('Download the files in your browser, then upload them as they are or together in one zip.')}</p>
       <div className="flex flex-wrap gap-2">
         <Button asChild>
           <a href={links.kev} target="_blank" rel="noreferrer" download>
             <Download />
-            KEV file
+            {tr('KEV file')}
           </a>
         </Button>
         {lists !== 'cisa' && (
           <Button asChild>
             <a href={links.eu} target="_blank" rel="noreferrer" download>
               <Download />
-              EU file
+              {tr('EU file')}
             </a>
           </Button>
         )}
         <Button asChild>
           <a href={links.epss} target="_blank" rel="noreferrer" download>
             <Download />
-            EPSS file
+            {tr('EPSS file')}
           </a>
         </Button>
         <Button variant="primary" data-action="feedfile" disabled={!!why} title={why} aria-disabled={send.isPending || undefined} onClick={() => send.isPending || input.current?.click()}>
           <Upload />
-          Upload files
+          {tr('Upload files')}
         </Button>
         <input
           ref={input}
@@ -75,7 +76,7 @@ export function FeedUpload({ links, lists, why }: Pick<About['feeds'], 'links' |
           accept=".zip,.json,.csv,.gz"
           multiple
           hidden
-          aria-label="Files with exploit data"
+          aria-label={tr('Files with exploit data')}
           onChange={(e) => {
             const files = [...(e.target.files ?? [])]
             if (files.length) send.mutate(files)

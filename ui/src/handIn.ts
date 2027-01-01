@@ -1,11 +1,12 @@
 // Reports of scanners on their way to the server, one after the other. They live outside of the page: somebody can go on
 // working while they are sent, and finds the results on the page "Hand in a report".
+import { many, tr } from '@/lang'
 import * as api from './api'
 import type { ReportNames } from './api'
 import { createStore } from './lib/store'
 import { refresh, sourcesQuery, client } from './queries'
 import type { Taken } from './types'
-import { messageOf, plural } from './words'
+import { messageOf } from './words'
 
 export interface Sent {
   key: number
@@ -27,11 +28,11 @@ export const isUnderWay = ({ state }: Pick<Sent, 'state'>) => state !== 'done' &
 /** "2 of 5 files handed in." and, in the end, how it went. */
 export function progressText(files: Pick<Sent, 'state' | 'assets'>[]) {
   const ended = files.filter((s) => !isUnderWay(s))
-  if (ended.length < files.length) return `${ended.length} of ${plural(files.length, 'file')} uploaded.`
+  if (ended.length < files.length) return many(files.length, '{length} of {n} file uploaded.', '{length} of {n} files uploaded.', { length: ended.length })
   const taken = ended.flatMap((s) => s.assets).filter((a) => !a.refused).length
   const failed = ended.filter((s) => s.state === 'failed').length
   const refused = ended.flatMap((s) => s.assets).filter((a) => a.refused).length
-  const parts = [taken && `${plural(taken, 'report')} imported`, refused && `${plural(refused, 'report')} refused`, failed && `${plural(failed, 'file')} not imported`]
+  const parts = [taken && many(taken, '{n} report imported', '{n} reports imported'), refused && many(refused, '{n} report refused', '{n} reports refused'), failed && many(failed, '{n} file not imported', '{n} files not imported')]
   return parts.filter(Boolean).join(', ') + '.'
 }
 
@@ -40,7 +41,7 @@ const rest = 61_000
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms))
 /** Sends one file. When the server has had enough of this person for a minute, it goes on after that minute. */
 async function send({ key, file, names }: Sent) {
-  if (file.size > largest) throw new api.FileError('This file is larger than 32 MB. Compress it with gzip, or make one report for each image or host.')
+  if (file.size > largest) throw new api.FileError(tr('This file is larger than 32 MB. Compress it with gzip, or make one report for each image or host.'))
   for (let tries = 1; ; tries++) {
     change(key, { state: 'sending', part: 0 })
     try {

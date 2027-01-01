@@ -1,3 +1,5 @@
+import { many, tr } from '@/lang'
+import { rich } from '@/rich'
 import { Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { linkTo } from '@/address'
@@ -26,47 +28,47 @@ import { BarFilter, type Option } from './vulnerabilities/BarFilter'
 
 /** "150 hosts: 143 active, 4 disconnected. 6 report no vulnerability data." Every status is named. */
 export function agentSentence({ agents, wazuh = true, kinds = {}, scanners = [], systemsUnknown }: Pick<Summary, 'agents'> & Partial<Pick<Summary, 'wazuh' | 'kinds' | 'scanners' | 'systemsUnknown'>>) {
-  if (!wazuh) return `${kindsText(kinds)} from reports of ${listed(scanners)}.`
+  if (!wazuh) return tr('{kinds} from reports of {scanners}.', { kinds: kindsText(kinds), scanners: listed(scanners) })
   const unknown = systemsUnknown ? ` ${unknownSystems}.` : ''
-  if (!agents) return 'Machines with findings in the latest complete inventory.' + unknown
+  if (!agents) return tr('Machines with findings in the latest complete inventory.{unknown}', { unknown })
   const parts = ['active', 'disconnected', 'never-connected', 'pending', 'removed', 'unknown'].flatMap((status) => {
     const n = agents.byStatus[status]
     return n ? num(n) + ' ' + (agentNames[status] ?? status).toLowerCase().replace('wazuh', 'Wazuh') : []
   })
   const all = sum(Object.values(agents.byStatus).map((n) => n ?? 0))
-  const clean = agents.clean ? `, ${num(agents.clean)} ${agents.clean === 1 ? 'has' : 'have'} no open findings` : ''
+  const clean = agents.clean ? many(agents.clean, ', {n} has no open findings', ', {n} have no open findings') : ''
   const more = kindsText({ ...kinds, host: Math.max(0, (kinds.host ?? 0) - all) })
-  const others = scanners.length > 1 && more ? ` Only other scanners know ${more}.` : ''
-  return `${plural(all, 'host')}${others && ' in Wazuh'}: ${parts.join(', ')}. ${num(agents.noData)} ${agents.noData === 1 ? 'reports' : 'report'} no vulnerability data${agents.noPrograms ? ` (${num(agents.noPrograms)} without a list of programs)` : ''}${clean}.${others}${unknown}`
+  const others = scanners.length > 1 && more ? ' ' + tr('Only other scanners know {more}.', { more }) : ''
+  return many(agents.noData, '{hosts}{x2}: {x3}. {n} reports no vulnerability data{x4}{clean}.{others}{unknown}', '{hosts}{x2}: {x3}. {n} report no vulnerability data{x4}{clean}.{others}{unknown}', { hosts: plural(all, 'host'), x2: others && ' ' + tr('in Wazuh'), x3: parts.join(', '), x4: agents.noPrograms ? ' ' + tr('({noPrograms} without a list of programs)', { noPrograms: num(agents.noPrograms) }) : '', clean, others, unknown })
 }
 
 const facts = [
-  ['critical', 'Business-critical'],
-  ['exposed', 'Reachable from the internet'],
-  ['control', 'With compensating control'],
-  ['window', 'With maintenance window'],
+  ['critical', tr('Business-critical')],
+  ['exposed', tr('Reachable from the internet')],
+  ['control', tr('With compensating control')],
+  ['window', tr('With maintenance window')],
 ] as const
 const support = [
-  ['ended', 'Support has ended'],
-  ['soon', 'Support ends soon'],
-  ['depends', 'Support depends on the edition'],
-  ['paid', 'Paid support'],
-  ['stays', 'Stays without support'],
-  ['unknown', 'End of support not known'],
+  ['ended', tr('Support has ended')],
+  ['soon', tr('Support ends soon')],
+  ['depends', tr('Support depends on the edition')],
+  ['paid', tr('Paid support')],
+  ['stays', tr('Stays without support')],
+  ['unknown', tr('End of support not known')],
 ] as const
 const agentStates = (staleDays: number, unchecked: boolean, { listLost, notJudged, reportedOld, kernelGap }: Partial<NonNullable<Summary['agents']>>): Option[] => [
-  ['active', 'Active'],
-  ['disconnected', 'Disconnected'],
-  ['never-connected', 'Never connected'],
-  ['removed', 'Removed from Wazuh'],
-  ['pending', 'Pending'],
-  ['stale', `Out of date (not seen ${staleDays}+ days, never connected, removed)`],
-  ['no-data', 'No vulnerability data'],
-  ['system-unchecked', 'System seems unchecked', !unchecked],
-  ['list-incomplete', 'Incomplete list of programs', !listLost],
-  ['not-judged', 'May look cleaner than it is', !notJudged],
-  ['findings-old', 'Findings of versions not installed', !reportedOld],
-  ['kernel-gap', 'Kernel flaws can be missing', !kernelGap],
+  ['active', tr('Active')],
+  ['disconnected', tr('Disconnected')],
+  ['never-connected', tr('Never connected')],
+  ['removed', tr('Removed from Wazuh')],
+  ['pending', tr('Pending')],
+  ['stale', tr('Out of date (not seen {staleDays}+ days, never connected, removed)', { staleDays })],
+  ['no-data', tr('No vulnerability data')],
+  ['system-unchecked', tr('System seems unchecked'), !unchecked],
+  ['list-incomplete', tr('Incomplete list of programs'), !listLost],
+  ['not-judged', tr('May look cleaner than it is'), !notJudged],
+  ['findings-old', tr('Findings of versions not installed'), !reportedOld],
+  ['kernel-gap', tr('Kernel flaws can be missing'), !kernelGap],
 ]
 
 export function Hosts() {
@@ -81,7 +83,7 @@ export function Hosts() {
   const restart = params.restart === 'yes'
   const withAgents = !!agents && !kind
   // An installation without Wazuh has no agents at all: what belongs to them is not part of it, and nothing names Wazuh there.
-  const noAgents = !withAgents && 'Only hosts in Wazuh have this'
+  const noAgents = !withAgents && tr('Only hosts in Wazuh have this')
   const listedKinds = kindsIn(data, params)
   const unscanned = (data.coverage?.notScanned ?? 0) + (data.coverage?.unknown ?? 0)
   // The ticks stay while somebody turns pages or searches: hosts of a team are seldom next to each other.
@@ -94,64 +96,61 @@ export function Hosts() {
     else next.delete(name)
     setTicked(next)
   }
-  const off = whyNotAdmin({ user: data.user, demo: null }, 'assign hosts to a team')
+  const off = whyNotAdmin({ user: data.user, demo: null }, tr('assign hosts to a team'))
   return (
     <ListPage
       title={kind ? kindNames[kind][1] : listName(data.kinds)}
       from={kind && { page: 'Hosts', name: listName(data.kinds) }}
-      about={restart ? restartListAbout : kind ? `${plural(data.kinds[kind] ?? 0, kind)}, from the reports of other scanners${agents ? ' than Wazuh' : ''}.` : agentSentence(data)}
-      hint={`Search ${oneOf(listedKinds, 'group', 'OS')}`}
+      about={restart ? restartListAbout : kind ? tr('{x1}, from the reports of other scanners{x2}.', { x1: plural(data.kinds[kind] ?? 0, kind), x2: agents ? ' ' + tr('than Wazuh') : '' }) : agentSentence(data)}
+      hint={tr('Search {listedKinds}', { listedKinds: oneOf(listedKinds, 'group', 'OS') })}
       list={list}
-      none={`No hosts yet. They appear here after the first read of ${onlyWazuh(data) ? 'Wazuh' : 'a scanner'}.`}
+      none={tr('No hosts yet. They appear here after the first read of {x1}.', { x1: onlyWazuh(data) ? 'Wazuh' : tr('a scanner') })}
       actions={
         <>
-          <Button variant="link" data-action="clear-hosts" disabled={!ticked.size} title={ticked.size ? undefined : 'No host is selected'} onClick={() => setTicked(new Set())}>Clear selection</Button>
-          <Button data-action="team" disabled={!!off || !ticked.size} title={off ?? (ticked.size ? 'Choose which team sees and owns the selected hosts' : 'Select hosts in the list first')} onClick={() => dialog.set({ kind: 'team', hosts: [...ticked], done: () => setTicked(new Set()) })}>
-            <Users />
-            Assign to team{ticked.size > 0 && ` (${num(ticked.size)})`}
-          </Button>
+          <Button variant="link" data-action="clear-hosts" disabled={!ticked.size} title={ticked.size ? undefined : tr('No host is selected')} onClick={() => setTicked(new Set())}>{tr('Clear selection')}</Button>
+          <Button data-action="team" disabled={!!off || !ticked.size} title={off ?? (ticked.size ? tr('Choose which team sees and owns the selected hosts') : tr('Select hosts in the list first'))} onClick={() => dialog.set({ kind: 'team', hosts: [...ticked], done: () => setTicked(new Set()) })}>{rich('{users}Assign to team{x1}', { users: <Users />, x1: ticked.size > 0 && ` (${num(ticked.size)})` })}</Button>
         </>
       }
       filters={
         <>
           <ScannerFilters />
-          <BarFilter count={data.unreported} name="unreported" label="Reported" first="Reported or not" options={[['yes', 'With findings no longer reported']]} />
-          <BarFilter unusable={!unscanned && 'Every host was scanned lately'} name="scan" label="Scanned" first="Scanned or not" options={[['not', data.coverage ? `Not scanned for ${plural(data.coverage.days, 'day')}` : 'Not scanned lately'], ['unknown', 'Not known when scanned']]} />
-          {agents && <BarFilter unusable={noAgents} name="restart" label="Restart" first="Restart needed or not" options={[['yes', restartNeeded]]} />}
-          <FilterSelect name="group" label="Host group" first="All groups" options={groups} />
-          {params.product && <DropFilter names={['product']} text={'End of support: ' + params.product} />}
-          {params.software && <DropFilter names={['software', 'version']} text={'Software: ' + params.software + (params.version ? ', version ' + params.version : '')} />}
-          {params.window && <DropFilter names={['window']} text={'Window: ' + params.window} />}
-          {params.system && <DropFilter names={['system']} text={'System: ' + params.system} />}
-          <BarFilter unusable={!contextRules && 'No host facts are set'} name="context" label="Host facts" first="Any host facts" options={facts} />
-          <FilterSelect name="support" label="End of support" first="Any end of support" options={support} />
-          {agents && <BarFilter unusable={noAgents} name="agent" label="Wazuh agent" first="All agents" options={agentStates(staleDays, !!data.unchecked || !!data.systemsUnknown, agents)} />}
-          <BarFilter unusable={!hostRules && 'No host has a default owner team'} name="team" label="Owner team" first="All owner teams" options={[...owners.map((o) => [o.id, o.name] as const), ['none', 'No owner team'] as const]} />
+          <BarFilter count={data.unreported} name="unreported" label={tr('Reported')} first={tr('Reported or not')} options={[['yes', tr('With findings no longer reported')]]} />
+          <BarFilter unusable={!unscanned && tr('Every host was scanned lately')} name="scan" label={tr('Scanned')} first={tr('Scanned or not')} options={[['not', data.coverage ? many(data.coverage.days, 'Not scanned for {n} day', 'Not scanned for {n} days') : tr('Not scanned lately')], ['unknown', tr('Not known when scanned')]]} />
+          {agents && <BarFilter unusable={noAgents} name="restart" label={tr('Restart')} first={tr('Restart needed or not')} options={[['yes', restartNeeded]]} />}
+          <FilterSelect name="group" label={tr('Host group')} first={tr('All groups')} options={groups} />
+          {params.product && <DropFilter names={['product']} text={tr('End of support: {product}', { product: params.product })} />}
+          {params.software && <DropFilter names={['software', 'version']} text={tr('Software: {software}{x2}', { software: params.software, x2: (params.version ? tr(', version {version}', { version: params.version }) : '') })} />}
+          {params.window && <DropFilter names={['window']} text={tr('Window: {window}', { window: params.window })} />}
+          {params.system && <DropFilter names={['system']} text={tr('System: {system}', { system: params.system })} />}
+          <BarFilter unusable={!contextRules && tr('No host facts are set')} name="context" label={tr('Host facts')} first={tr('Any host facts')} options={facts} />
+          <FilterSelect name="support" label={tr('End of support')} first={tr('Any end of support')} options={support} />
+          {agents && <BarFilter unusable={noAgents} name="agent" label={tr('Wazuh agent')} first={tr('All agents')} options={agentStates(staleDays, !!data.unchecked || !!data.systemsUnknown, agents)} />}
+          <BarFilter unusable={!hostRules && tr('No host has a default owner team')} name="team" label={tr('Owner team')} first={tr('All owner teams')} options={[...owners.map((o) => [o.id, o.name] as const), ['none', tr('No owner team')] as const]} />
         </>
       }
     >
       <Table>
         <TableHead>
           <HeadCell className="w-10 pr-0">
-            <Checkbox data-pick-page aria-label="Select all on this page" disabled={!!off} title={off ?? 'Select or clear this page'} checked={names.length > 0 && names.every((n) => ticked.has(n))} onChange={(e) => tick(names, e.target.checked)} />
+            <Checkbox data-pick-page aria-label={tr('Select all on this page')} disabled={!!off} title={off ?? tr('Select or clear this page')} checked={names.length > 0 && names.every((n) => ticked.has(n))} onChange={(e) => tick(names, e.target.checked)} />
           </HeadCell>
           <SortCell column="name" name={headOfOne(listedKinds)} className={kind ? undefined : 'wide:w-72'} />
-          <SortCell column="group" name="Group" className="w-42 max-desk:hidden" />
-          <SortCell column="os" name="Operating system" className={cn('max-desk:hidden', kind ? 'w-56' : 'w-42 full:w-auto')} />
-          {hostRules > 0 && <SortCell column="team" name="Owner team" className="w-42 max-desk:hidden" />}
-          {withAgents && <SortCell column="agent" name="Wazuh agent" say={(status) => agentNames[status] ?? status} className="w-42 max-full:hidden" />}
+          <SortCell column="group" name={tr('Group')} className="w-42 max-desk:hidden" />
+          <SortCell column="os" name={tr('Operating system')} className={cn('max-desk:hidden', kind ? 'w-56' : 'w-42 full:w-auto')} />
+          {hostRules > 0 && <SortCell column="team" name={tr('Owner team')} className="w-42 max-desk:hidden" />}
+          {withAgents && <SortCell column="agent" name={tr('Wazuh agent')} say={(status) => agentNames[status] ?? status} className="w-42 max-full:hidden" />}
           {/* With several scanners there is no room for both; the page of the host has the other one. */}
-          {several ? <SortCell column="scanner" name="Scanner" className="w-36 max-[1500px]:hidden" /> : agents && <SortCell column="seen" name="Last seen" className="w-36 max-[1500px]:hidden" />}
+          {several ? <SortCell column="scanner" name={tr('Scanner')} className="w-36 max-[1500px]:hidden" /> : agents && <SortCell column="seen" name={tr('Last seen')} className="w-36 max-[1500px]:hidden" />}
           <SortCell column="total" name="CVEs" numeric className={cn('w-21 max-sm:w-19 wide:w-26', lost && 'max-sm:hidden')} />
-          <SortCell column="critical" name="Critical awaiting review" numeric className="w-28 max-sm:hidden wide:w-50" />
-          <SortCell column="pending" name="Awaiting review" numeric className="w-25 max-sm:hidden wide:w-39" />
-          {lost && <SortCell column="unreported" name="No longer reported" numeric className="w-25 wide:w-39" />}
-          {restart && <SortCell column="restart" name="Open until restart" numeric className="w-25 wide:w-39" />}
-          <SortCell column="overdue" name="Past due" numeric className="w-21 wide:w-28" />
+          <SortCell column="critical" name={tr('Critical awaiting review')} numeric className="w-28 max-sm:hidden wide:w-50" />
+          <SortCell column="pending" name={tr('Awaiting review')} numeric className="w-25 max-sm:hidden wide:w-39" />
+          {lost && <SortCell column="unreported" name={tr('No longer reported')} numeric className="w-25 wide:w-39" />}
+          {restart && <SortCell column="restart" name={tr('Open until restart')} numeric className="w-25 wide:w-39" />}
+          <SortCell column="overdue" name={tr('Past due')} numeric className="w-21 wide:w-28" />
         </TableHead>
         <tbody>
           {list.items.map((h) => (
-            <HostLine key={h.id} pick={<Checkbox data-pick={h.id} aria-label={'Select ' + h.name} disabled={!!off} title={off} checked={ticked.has(h.name)} onChange={(e) => tick(range(h.name, names), e.target.checked)} />} host={h} hasTeams={hostRules > 0} hasAgents={!!agents} agentCell={withAgents} several={several} lost={lost} restart={restart} />
+            <HostLine key={h.id} pick={<Checkbox data-pick={h.id} aria-label={tr('Select {name}', { name: h.name })} disabled={!!off} title={off} checked={ticked.has(h.name)} onChange={(e) => tick(range(h.name, names), e.target.checked)} />} host={h} hasTeams={hostRules > 0} hasAgents={!!agents} agentCell={withAgents} several={several} lost={lost} restart={restart} />
           ))}
         </tbody>
       </Table>
@@ -188,7 +187,7 @@ function HostLine({ pick, host: h, hasTeams, hasAgents, agentCell, several, lost
       <Cell data-cut className="text-muted max-desk:hidden" title={h.os}>{h.os}</Cell>
       {hasTeams && (
         <Cell data-cut className={cn('max-desk:hidden', !h.team && 'text-muted')} title={h.team ?? ''}>
-          {h.team || 'None'}
+          {h.team || tr('None')}
         </Cell>
       )}
       {agentCell && (
@@ -210,7 +209,7 @@ function HostLine({ pick, host: h, hasTeams, hasAgents, agentCell, several, lost
           num(h.total)
         ) : (
           <span className="font-text text-muted" title={nothingFound(h)}>
-            {h.hadFindings || h.reported ? 'No open findings' : h.noPrograms ? 'Not checked' : 'No data'}
+            {h.hadFindings || h.reported ? tr('No open findings') : h.noPrograms ? tr('Not checked') : tr('No data')}
           </span>
         )}
       </Cell>

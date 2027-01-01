@@ -166,7 +166,7 @@ func Standard() Settings {
 		Notify:            Notify{Hour: 6, DueDays: 3, Weekday: &monday, Recipients: []Recipient{}},
 		Approval:          "off",
 		DeadlineRules:     []triage.DeadlineRule{},
-		Appearance:        Appearance{Look: Looks[0], Mode: "system", Density: Densities[0], Layout: Layouts[0]},
+		Appearance:        Appearance{Look: Looks[0], Mode: "system", Density: Densities[0], Layout: Layouts[0], Language: Languages[0]},
 	}
 }
 

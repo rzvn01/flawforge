@@ -1,3 +1,5 @@
+import { tr } from '@/lang'
+import { rich } from '@/rich'
 import { CheckCheck } from 'lucide-react'
 import { useState, type MouseEvent } from 'react'
 import { changeCve } from '@/navigation'
@@ -29,15 +31,15 @@ function TakeBar({ cve, list: { found, chosen } }: { cve: CveDetail; list: HostL
     setBusy(true)
     void keepKeyboard(what).catch(report).finally(() => setBusy(false))
   }
-  const notMine = whyNoTake(data) ?? (mine.length ? undefined : 'Nothing here is assigned to you')
-  const notTake = whyNoTake(data) ?? (!about.length ? 'Nothing is listed' : mine.length === about.length ? 'All of it is assigned to you' : undefined)
+  const notMine = whyNoTake(data) ?? (mine.length ? undefined : tr('Nothing here is assigned to you'))
+  const notTake = whyNoTake(data) ?? (!about.length ? tr('Nothing is listed') : mine.length === about.length ? tr('All of it is assigned to you') : undefined)
   return (
     <span data-slot="takebar" className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      {who && <span>Assigned to: {who}</span>}
-      <Button variant="link" data-action="take" disabled={!!notTake} title={notTake ?? 'Shows others that you are working on it. Status and deadline do not change'} onClick={(e) => run(e, () => take(cve.id, ids(about)))}>
-        {chosen.size ? 'Assign selected to me' : 'Assign to me'}
+      {who && <span>{rich('Assigned to: {who}', { who })}</span>}
+      <Button variant="link" data-action="take" disabled={!!notTake} title={notTake ?? tr('Shows others that you are working on it. Status and deadline do not change')} onClick={(e) => run(e, () => take(cve.id, ids(about)))}>
+        {chosen.size ? tr('Assign selected to me') : tr('Assign to me')}
       </Button>
-      <Button variant="link" data-action="giveback" disabled={!!notMine} title={notMine} onClick={(e) => run(e, () => giveBack(cve.id, ids(about)))}>Unassign me</Button>
+      <Button variant="link" data-action="giveback" disabled={!!notMine} title={notMine} onClick={(e) => run(e, () => giveBack(cve.id, ids(about)))}>{tr('Unassign me')}</Button>
     </span>
   )
 }
@@ -48,7 +50,7 @@ export function HostBar({ cve, opened, list }: { cve: CveDetail; opened: CvePane
   const { severity, all } = opened
   const { found, listed, inside, chosen } = list
   const off = whyNoReviewOf(data, cve)
-  const notAll = off ?? (!found.length ? 'Nothing is listed' : chosen.size === found.length ? 'All of them are selected' : undefined)
+  const notAll = off ?? (!found.length ? tr('Nothing is listed') : chosen.size === found.length ? tr('All of them are selected') : undefined)
   const everyHost = cve.hosts.length
   const fewer = listed.length < everyHost
   const level = severity != null && !all ? levelName(severity) + ' ' : ''
@@ -60,32 +62,32 @@ export function HostBar({ cve, opened, list }: { cve: CveDetail; opened: CvePane
     <div data-slot="hostbar" className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 px-(--edge) py-2 text-muted">
       <span>
         {count(found, level)}
-        {fewer && ' in this list'}
+        {fewer && ' ' + tr('in this list')}
         {chosen.size > 0 && (
           <>
-            , <strong className="font-semibold text-ink">{num(chosen.size)} selected</strong>
+            , <strong className="font-semibold text-ink">{rich('{size} selected', { size: num(chosen.size) })}</strong>
           </>
         )}
       </span>
       {fewer && (
-        <Button variant="link" data-action="showall" onClick={() => showAll(true)}>Show all {count(cve.hosts)}</Button>
+        <Button variant="link" data-action="showall" onClick={() => showAll(true)}>{rich('Show all {hosts}', { hosts: count(cve.hosts) })}</Button>
       )}
       {all && inside.length > 0 && inside.length < everyHost && (
-        <Button variant="link" data-action="showlisted" onClick={() => showAll(false)}>Show only the {num(inside.length)} in this list</Button>
+        <Button variant="link" data-action="showlisted" onClick={() => showAll(false)}>{rich('Show only the {length} in this list', { length: num(inside.length) })}</Button>
       )}
-      <Button variant="link" data-action="cpickall" disabled={!!notAll} title={notAll} onClick={() => list.tick(found.map((h) => h.id), true)}>Select all {count(found)}</Button>
+      <Button variant="link" data-action="cpickall" disabled={!!notAll} title={notAll} onClick={() => list.tick(found.map((h) => h.id), true)}>{rich('Select all {found}', { found: count(found) })}</Button>
       <TakeBar cve={cve} list={list} />
-      <Button variant="link" data-action="cpicknone" disabled={!chosen.size} title={chosen.size ? undefined : 'Nothing is selected'} onClick={list.clear}>Clear selection</Button>
+      <Button variant="link" data-action="cpicknone" disabled={!chosen.size} title={chosen.size ? undefined : tr('Nothing is selected')} onClick={list.clear}>{tr('Clear selection')}</Button>
       <Button
         variant={chosen.size ? 'primary' : 'outline'}
         data-action="bulk"
         className="ml-auto"
         disabled={!!off || !chosen.size}
-        title={off ?? (chosen.size ? 'Decide on the selected hosts' : 'Select hosts in the list first')}
+        title={off ?? (chosen.size ? tr('Decide on the selected hosts') : tr('Select hosts in the list first'))}
         onClick={() => dialog.set({ kind: 'review', cve, how: 'selection', hosts: cve.hosts.filter((h) => chosen.has(h.id)), rule: false })}
       >
         <CheckCheck />
-        Review
+        {tr('Review')}
       </Button>
     </div>
   )

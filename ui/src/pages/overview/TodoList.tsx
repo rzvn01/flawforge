@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { ChevronRight, TriangleAlert } from 'lucide-react'
 import { linkTo } from '@/address'
 import { connectionsLine } from '@/connections'
@@ -25,27 +26,27 @@ function linesFor(data: Summary) {
   const count = (n: number | undefined, href: string, one: string, many = one, late = false) => {
     if (n) lines.push({ n, href, text: n === 1 ? one : many, late })
   }
-  count(unreadable, linkTo('Scanners'), 'stored report cannot be read: its findings are not in the lists', 'stored reports cannot be read: their findings are not in the lists', true)
-  if (!feeds.loaded) lines.push({ href: '/about', text: 'Known exploited CVEs are unknown, and their shorter deadlines do not count: ' + (user.admin ? 'load the list' : 'the list is not loaded') })
+  count(unreadable, linkTo('Scanners'), tr('stored report cannot be read: its findings are not in the lists'), tr('stored reports cannot be read: their findings are not in the lists'), true)
+  if (!feeds.loaded) lines.push({ href: '/about', text: tr('Known exploited CVEs are unknown, and their shorter deadlines do not count: {x1}', { x1: (user.admin ? tr('load the list') : tr('the list is not loaded')) }) })
   else {
-    if (feeds.missing?.length) lines.push({ href: '/about', text: `The ${feeds.missing.includes('eu') ? 'EU' : 'CISA'} list of exploited CVEs is not loaded: what only it has is not marked` })
-    else if (feeds.error) lines.push({ href: '/about', text: 'A list of exploited CVEs could not be loaded for a week: the last one counts' })
-    count(kevPending, '/vulnerabilities?state=needs-review&kev=yes', 'known exploited CVE awaits review', 'known exploited CVEs await review', true)
+    if (feeds.missing?.length) lines.push({ href: '/about', text: tr('The {x1} list of exploited CVEs is not loaded: what only it has is not marked', { x1: feeds.missing.includes('eu') ? 'EU' : 'CISA' }) })
+    else if (feeds.error) lines.push({ href: '/about', text: tr('A list of exploited CVEs could not be loaded for a week: the last one counts') })
+    count(kevPending, '/vulnerabilities?state=needs-review&kev=yes', tr('known exploited CVE awaits review'), tr('known exploited CVEs await review'), true)
   }
-  count(mine, '/decisions/my-teams?work=overdue', "of your teams' decisions have past-due findings", undefined, true)
-  count(toApprove, '/decisions/approvals?approvable=yes', 'decision awaiting your approval', 'decisions awaiting your approval')
-  count(data.requests, '/decisions/requests', 'request for an exception waits', 'requests for an exception wait')
-  count(unconfirmed, '/vulnerabilities?unconfirmed=yes', `marked fixed, but ${aScanner(data)} still reports them`)
-  count(unreported, '/vulnerabilities?state=open&unreported=yes', 'finding no longer reported', 'findings no longer reported')
-  count(expiring, '/decisions/expiring', 'decision ends within 14 days', 'decisions end within 14 days')
-  count(agents?.byStatus.disconnected, '/hosts?agent=disconnected', 'host is not connected to Wazuh', 'hosts are not connected to Wazuh')
-  count(agents?.listLost, '/hosts?agent=list-incomplete', 'host has an incomplete list of programs', 'hosts have an incomplete list of programs')
-  count(agents?.notJudged, '/hosts?agent=not-judged', 'host may look cleaner than it is', 'hosts may look cleaner than they are')
-  count(agents?.reportedOld, '/hosts?agent=findings-old', 'host has findings of replaced versions', 'hosts have findings of replaced versions')
-  count(agents?.kernelGap, '/hosts?agent=kernel-gap', 'host can lack kernel flaws: Red Hat or CentOS 9', 'hosts can lack kernel flaws: Red Hat or CentOS 9')
+  count(mine, '/decisions/my-teams?work=overdue', tr('of your teams\' decisions have past-due findings'), undefined, true)
+  count(toApprove, '/decisions/approvals?approvable=yes', tr('decision awaiting your approval'), tr('decisions awaiting your approval'))
+  count(data.requests, '/decisions/requests', tr('request for an exception waits'), tr('requests for an exception wait'))
+  count(unconfirmed, '/vulnerabilities?unconfirmed=yes', tr('marked fixed, but {data} still reports them', { data: aScanner(data) }))
+  count(unreported, '/vulnerabilities?state=open&unreported=yes', tr('finding no longer reported'), tr('findings no longer reported'))
+  count(expiring, '/decisions/expiring', tr('decision ends within 14 days'), tr('decisions end within 14 days'))
+  count(agents?.byStatus.disconnected, '/hosts?agent=disconnected', tr('host is not connected to Wazuh'), tr('hosts are not connected to Wazuh'))
+  count(agents?.listLost, '/hosts?agent=list-incomplete', tr('host has an incomplete list of programs'), tr('hosts have an incomplete list of programs'))
+  count(agents?.notJudged, '/hosts?agent=not-judged', tr('host may look cleaner than it is'), tr('hosts may look cleaner than they are'))
+  count(agents?.reportedOld, '/hosts?agent=findings-old', tr('host has findings of replaced versions'), tr('hosts have findings of replaced versions'))
+  count(agents?.kernelGap, '/hosts?agent=kernel-gap', tr('host can lack kernel flaws: Red Hat or CentOS 9'), tr('hosts can lack kernel flaws: Red Hat or CentOS 9'))
   if (unchecked) count(unchecked.hosts, '/hosts?agent=system-unchecked', uncheckedLine(unchecked))
-  count(agents?.noData, '/hosts?agent=no-data', 'host reports no vulnerability data', 'hosts report no vulnerability data')
-  if (!hostRules && user.admin) lines.push({ href: '/settings/teams', text: 'No team has hosts yet: assign them' })
+  count(agents?.noData, '/hosts?agent=no-data', tr('host reports no vulnerability data'), tr('hosts report no vulnerability data'))
+  if (!hostRules && user.admin) lines.push({ href: '/settings/teams', text: tr('No team has hosts yet: assign them') })
   return lines
 }
 
@@ -53,10 +54,10 @@ export function TodoList() {
   const data = useData()
   const { data: desks } = useQuery({ ...ticketSystemsQuery, meta: undefined, enabled: data.user.admin && data.tickets !== 'off' })
   const broken = desks?.items.filter((d) => d.state === 'problem' || d.state === 'unreadable') ?? []
-  const lines = [...broken.map((d): Line => ({ href: '/settings/ticket-systems', text: `Ticket system ${d.name} does not work`, late: true })), ...linesFor(data)]
+  const lines = [...broken.map((d): Line => ({ href: '/settings/ticket-systems', text: tr('Ticket system {name} does not work', { name: d.name }), late: true })), ...linesFor(data)]
   return (
     <section data-slot="todo" className="min-w-0 overflow-hidden rounded-control border">
-      <h2 className="bg-raised px-(--edge) py-2.5 text-base leading-6 font-semibold">Needs attention</h2>
+      <h2 className="bg-raised px-(--edge) py-2.5 text-base leading-6 font-semibold">{tr('Needs attention')}</h2>
       {lines.map(({ href, text, n, late }) => (
         <a key={text} data-slot="todo-line" href={href} className="group/line flex min-h-(--row) items-center gap-3 border-t px-(--edge) hover:bg-hover">
           <b className={cn('min-w-9 shrink-0 text-right font-semibold', late && 'text-late')}>{n ? num(n) : <TriangleAlert className="ml-auto size-4 text-warn" />}</b>
@@ -64,7 +65,7 @@ export function TodoList() {
           <ChevronRight className="size-4 shrink-0 text-faint group-hover/line:text-ink" />
         </a>
       ))}
-      {!lines.length && <p className="px-(--edge) pb-4 text-muted">Nothing right now.</p>}
+      {!lines.length && <p className="px-(--edge) pb-4 text-muted">{tr('Nothing right now.')}</p>}
     </section>
   )
 }

@@ -1,3 +1,5 @@
+import { many, tr } from '@/lang'
+import { rich, richMany } from '@/rich'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import * as api from '@/api'
@@ -5,7 +7,7 @@ import { approvalNote, newTerms, savedText, stillInstalled, toSend, usualEnd } f
 import { closeDialog } from '@/panels'
 import { onCurrent, refreshAndTell, undoAction, useData } from '@/queries'
 import type { HostDetail, Terms } from '@/types'
-import { nameOf, plural } from '@/words'
+import { nameOf } from '@/words'
 import { DecisionFields } from './DecisionFields'
 import { DialogFrame, Impact } from './DialogFrame'
 import { useInView } from './useInView'
@@ -28,7 +30,7 @@ export function BulkDialog({ host, cves }: { host: HostDetail; cves: string[] })
     mutationFn: (request: Parameters<typeof api.decideBulk>[0]) => onCurrent(api.decideBulk(request)),
     onSuccess: (saved) => {
       closeDialog()
-      return refreshAndTell(savedText(saved, ' on ' + host.name), undoAction(saved.ids))
+      return refreshAndTell(savedText(saved, ' ' + tr('on {name}', { name: host.name })), undoAction(saved.ids))
     },
     onError: () => preview.reset(),
   })
@@ -54,13 +56,11 @@ export function BulkDialog({ host, cves }: { host: HostDetail; cves: string[] })
   }
   return (
     <DialogFrame
-      title={`Decide on ${plural(cves.length, 'CVE')}`}
+      title={many(cves.length, 'Decide on {n} CVE', 'Decide on {n} CVEs')}
       about={
-        <span>
-          <strong className="font-semibold">{host.name}</strong>: <span data-slot="severities">{severities}</span>. One decision per CVE, each at the severity it has on this {host.kind}.
-        </span>
+        <span>{rich('{strong}: {span}. One decision per CVE, each at the severity it has on this {kind}.', { strong: <strong className="font-semibold">{host.name}</strong>, span: <span data-slot="severities">{severities}</span>, kind: tr(host.kind) })}</span>
       }
-      ok={!found ? 'Preview impact' : note ? 'Send for approval' : 'Save ' + plural(found.count, 'decision')}
+      ok={!found ? tr('Preview impact') : note ? tr('Send for approval') : many(found.count, 'Save {n} decision', 'Save {n} decisions')}
       busy={preview.isPending || save.isPending}
       error={preview.error ?? save.error}
       onSubmit={send}
@@ -68,7 +68,7 @@ export function BulkDialog({ host, cves }: { host: HostDetail; cves: string[] })
     >
       {image && (
         <VersionField
-          these={'This version only'}
+          these={tr('This version only')}
           any={any}
           fixed={terms.state === 'fixed'}
           onChange={(next) => {
@@ -80,11 +80,9 @@ export function BulkDialog({ host, cves }: { host: HostDetail; cves: string[] })
       <DecisionFields terms={terms} onChange={change} severe={host.cves.some((c) => cves.includes(c.id) && (c.kev || c.severity === 'critical'))} gone={!anyVersion && cves.every((id) => host.cves.some((c) => c.id === id && c.lost))} />
       {found && (
         <Impact>
-          <strong className="font-semibold">{plural(found.count, 'decision')} will be saved {anyVersion ? `for any version of ${image}` : `on ${host.name}`}.</strong>
+          <strong className="font-semibold">{richMany(found.count, '{n} decision will be saved {x1}.', '{n} decisions will be saved {x1}.', { x1: anyVersion ? tr('for any version of {image}', { image }) : tr('on {name}', { name: host.name }) })}</strong>
           {found.replaced > 0 && (
-            <span>
-              {plural(found.replaced, 'CVE')} {found.replaced === 1 ? 'already has' : 'already have'} a decision; {anyVersion ? 'one that is for this version only stays in force here.' : `the new one takes over for this ${host.kind}.`}
-            </span>
+            <span>{richMany(found.replaced, '{n} CVE already has a decision; {x1}', '{n} CVEs already have a decision; {x1}', { x1: anyVersion ? tr('one that is for this version only stays in force here.') : tr('the new one takes over for this {kind}.', { kind: tr(host.kind) }) })}</span>
           )}
           {still && <span data-slot="still-installed" className="text-late">{still}</span>}
           {note && <span>{note}</span>}

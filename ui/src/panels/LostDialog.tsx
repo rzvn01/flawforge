@@ -1,3 +1,5 @@
+import { rich, richMany } from '@/rich'
+import { many, tr } from '@/lang'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import * as api from '@/api'
@@ -44,31 +46,27 @@ export function LostDialog({ list, where }: { list: string; where: string }) {
   }
   return (
     <DialogFrame
-      title="Mark as checked"
-      about={<span>{new URLSearchParams(list).get('why') === tooMuch ? `The open findings ${where} that were gone all at once.` : `All open findings ${where} that are no longer reported.`}</span>}
-      ok={!found ? 'Preview impact' : note ? 'Send for approval' : 'Save ' + plural(found.cves, 'decision')}
+      title={tr('Mark as checked')}
+      about={<span>{new URLSearchParams(list).get('why') === tooMuch ? tr('The open findings {where} that were gone all at once.', { where }) : tr('All open findings {where} that are no longer reported.', { where })}</span>}
+      ok={!found ? tr('Preview impact') : note ? tr('Send for approval') : many(found.cves, 'Save {n} decision', 'Save {n} decisions')}
       busy={preview.isPending || save.isPending}
       error={preview.error ?? save.error}
       onSubmit={send}
       button={button}
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <FixedField name="Decision" value={stateName(state)} />
+        <FixedField name={tr('Decision')} value={stateName(state)} />
         <OwnerField owner={owner} onChange={(next) => change({ owner: next })} />
       </div>
       <p className="-mt-1 text-[13px] text-muted">{hintFor(data, state)}</p>
-      <Field name="Note (optional)">
-        <Textarea name="reason" maxLength={1000} placeholder="What you have looked at" value={reason} onChange={(e) => change({ reason: e.target.value })} />
+      <Field name={tr('Note (optional)')}>
+        <Textarea name="reason" maxLength={1000} placeholder={tr('What you have looked at')} value={reason} onChange={(e) => change({ reason: e.target.value })} />
       </Field>
       {found && (
         <Impact>
-          <strong className="font-semibold">
-            {plural(found.findings, 'finding')} of {plural(found.cves, 'CVE')} will be closed. This does not count as fixed.
-          </strong>
+          <strong className="font-semibold">{rich('{findings} of {CVEs} will be closed. This does not count as fixed.', { findings: plural(found.findings, 'finding'), CVEs: plural(found.cves, 'CVE') })}</strong>
           {found.leftCVEs > 0 && (
-            <span>
-              One save takes at most 1,000 CVEs or 100,000 findings, the most urgent first. {plural(found.leftFindings, 'finding')} of {num(found.leftCVEs)} more {found.leftCVEs === 1 ? 'CVE' : 'CVEs'} stay open; do it again for them.
-            </span>
+            <span>{richMany(found.leftCVEs, 'One save takes at most 1,000 CVEs or 100,000 findings, the most urgent first. {findings} of {leftCVEs} more CVE stay open; do it again for them.', 'One save takes at most 1,000 CVEs or 100,000 findings, the most urgent first. {findings} of {leftCVEs} more CVEs stay open; do it again for them.', { findings: plural(found.leftFindings, 'finding'), leftCVEs: num(found.leftCVEs) })}</span>
           )}
           {still && <span data-slot="still-installed" className="text-late">{still}</span>}
           {note && <span>{note}</span>}

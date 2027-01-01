@@ -1,3 +1,5 @@
+import { tr } from '@/lang'
+import { rich } from '@/rich'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { hasNumber } from '@/noCve'
 import { NoCveTag } from '@/parts/cells'
@@ -56,8 +58,8 @@ export function CvePanel() {
   if (!opened) return null
   return (
     // The keyboard closes it with Escape and with the Close button.
-    <Dialog key={opened.id} beside={beside} data-beside={beside || undefined} id="drawer" data-slot="sheet" aria-label={opened.id + ' details'} className="mr-0 h-dvh max-h-dvh w-full max-w-full border-0 border-l desk:w-[min(1600px,90vw)]" onClose={close} onCancel={pressEscape} onMouseDown={beside ? undefined : pressBeside}>
-      <LoadErrors part={opened.id} way={<Button onClick={close}>Close</Button>}>
+    <Dialog key={opened.id} beside={beside} data-beside={beside || undefined} id="drawer" data-slot="sheet" aria-label={tr('{id} details', { id: opened.id })} className="mr-0 h-dvh max-h-dvh w-full max-w-full border-0 border-l desk:w-[min(1600px,90vw)]" onClose={close} onCancel={pressEscape} onMouseDown={beside ? undefined : pressBeside}>
+      <LoadErrors part={opened.id} way={<Button onClick={close}>{tr('Close')}</Button>}>
         <Suspense>
           <OneCve opened={opened} />
         </Suspense>
@@ -80,37 +82,34 @@ function OneCve({ opened }: { opened: Opened }) {
   return (
     <div data-slot="cve-panel" className="desk:h-full">
       <div data-slot="cve-parts" className={cn('max-desk:flex max-desk:flex-col', !beside && 'desk:grid desk:h-full desk:grid-cols-[320px_minmax(0,1fr)] wide:grid-cols-[370px_minmax(0,1fr)]')}>
-        <section data-slot="cve-about" aria-label="About this CVE" className="min-w-0 px-(--edge) py-4 max-desk:contents desk:overflow-auto desk:border-r desk:bg-raised max-desk:[&>*]:mx-(--edge) max-desk:[&>:first-child]:mt-4">
+        <section data-slot="cve-about" aria-label={tr('About this CVE')} className="min-w-0 px-(--edge) py-4 max-desk:contents desk:overflow-auto desk:border-r desk:bg-raised max-desk:[&>*]:mx-(--edge) max-desk:[&>:first-child]:mt-4">
           <h2 tabIndex={-1} data-autofocus className="pr-10 outline-none text-[22px] leading-7 font-semibold">{cve.id}<NoCveTag id={cve.id} /></h2>
-          <p className="mb-3 text-muted wrap-anywhere">
-            {cve.pkg}
-            {cve.multiple && ' and other packages'} on {placesText(kinds)}
-          </p>
+          <p className="mb-3 text-muted wrap-anywhere">{rich('{pkg}{x2} on {kinds}', { pkg: cve.pkg, x2: cve.multiple && ' ' + tr('and other packages'), kinds: placesText(kinds) })}</p>
           <Facts cve={cve} installed={more?.installed} />
           {/* On a phone the hosts come before all of this. */}
           <div data-slot="cve-more" className="max-desk:order-last max-desk:pt-4 max-desk:pb-4">
-            <CveAbout cve={cve} info={more?.info} failed={error && <NotLoaded what="Description and installed versions" error={error} again={refetch} />} chosen={list.chosen} />
+            <CveAbout cve={cve} info={more?.info} failed={error && <NotLoaded what={tr('Description and installed versions')} error={error} again={refetch} />} chosen={list.chosen} />
           </div>
         </section>
         <section data-slot="cve-hosts" className="flex min-h-0 min-w-0 flex-col">
           <div className="flex flex-wrap items-center gap-2 px-(--edge) pt-4">
-            <Input id="host-search" type="search" className="w-auto min-w-44 flex-1" placeholder={'Find ' + aOneOf(kinds, 'group')} aria-label={'Find ' + aOneOf(kinds, 'group')} value={list.search} onChange={(e) => list.find(e.target.value)} />
-            <Button data-action="group" disabled={!!off} title={off ?? 'For a host group, an operating system or everywhere. For ticked hosts, use Review'} onClick={() => decide(false)}>
+            <Input id="host-search" type="search" className="w-auto min-w-44 flex-1" placeholder={tr('Find {kinds}', { kinds: aOneOf(kinds, tr('group')) })} aria-label={tr('Find {kinds}', { kinds: aOneOf(kinds, tr('group')) })} value={list.search} onChange={(e) => list.find(e.target.value)} />
+            <Button data-action="group" disabled={!!off} title={off ?? tr('For a host group, an operating system or everywhere. For ticked hosts, use Review')} onClick={() => decide(false)}>
               <Users />
-              Decide for a group or all
+              {tr('Decide for a group or all')}
             </Button>
             <Button data-action="rule" disabled={!!off} title={off} onClick={() => decide(true)}>
               <Plus />
-              Create rule
+              {tr('Create rule')}
             </Button>
             {!decides(data.user) && (
-              <Button data-action="request" disabled={!data.askExceptions || !cve.hosts.length} title={!data.askExceptions ? 'Requests are off here. Ask an administrator, who can turn them on under Settings, General' : cve.hosts.length ? undefined : 'No host has this vulnerability any more'} onClick={() => dialog.set({ kind: 'request', cve })}>
-                Request an exception
+              <Button data-action="request" disabled={!data.askExceptions || !cve.hosts.length} title={!data.askExceptions ? tr('Requests are off here. Ask an administrator, who can turn them on under Settings, General') : cve.hosts.length ? undefined : tr('No host has this vulnerability any more')} onClick={() => dialog.set({ kind: 'request', cve })}>
+                {tr('Request an exception')}
               </Button>
             )}
-            <FileLinks url={exportUrl('vulnerability-hosts.csv', { cve: cve.id })} title="All hosts of this CVE, with versions and decisions" />
+            <FileLinks url={exportUrl('vulnerability-hosts.csv', { cve: cve.id })} title={tr('All hosts of this CVE, with versions and decisions')} />
             {!beside && <Neighbours id={cve.id} />}
-            <Button variant="ghost" size="icon" aria-label="Close" data-action="close" className="max-desk:absolute max-desk:top-3 max-desk:right-2" onClick={leave}>
+            <Button variant="ghost" size="icon" aria-label={tr('Close')} data-action="close" className="max-desk:absolute max-desk:top-3 max-desk:right-2" onClick={leave}>
               <X />
             </Button>
           </div>
@@ -125,10 +124,10 @@ function OneCve({ opened }: { opened: Opened }) {
 
 /** On to the next one without closing this one. A half-written comment is asked about, as when it is closed. */
 function Neighbours({ id }: { id: string }) {
-  return ([[-1, 'Previous vulnerability of the list', ChevronUp], [1, 'Next vulnerability of the list', ChevronDown]] as const).map(([step, name, Icon]) => {
+  return ([[-1, tr('Previous vulnerability of the list'), ChevronUp], [1, tr('Next vulnerability of the list'), ChevronDown]] as const).map(([step, name, Icon]) => {
     const to = neighbour(id, step)
     return (
-      <Button key={step} variant="ghost" size="icon" data-action={step < 0 ? 'previous' : 'next'} aria-label={name} disabled={!to} title={to ? `${name}: ${to}` : step < 0 ? 'It is the first one on this page of the list' : 'It is the last one on this page of the list'} onClick={() => to && void openCve(to)}>
+      <Button key={step} variant="ghost" size="icon" data-action={step < 0 ? 'previous' : 'next'} aria-label={name} disabled={!to} title={to ? `${name}: ${to}` : step < 0 ? tr('It is the first one on this page of the list') : tr('It is the last one on this page of the list')} onClick={() => to && void openCve(to)}>
         <Icon />
       </Button>
     )
@@ -145,25 +144,25 @@ function Facts({ cve, installed }: { cve: CveDetail; installed?: Partial<Record<
     <dl className="mb-3 grid gap-1 [&_dt]:w-26 [&_dt]:shrink-0 [&_dt]:text-muted [&>div]:flex [&>div]:gap-3">
       {worst && (
         <div>
-          <dt>Severity</dt>
+          <dt>{tr('Severity')}</dt>
           <dd className="font-medium"><Severity of={worst} /></dd>
         </div>
       )}
       <div>
-        <dt>Known exploited (KEV)</dt>
-        <dd className="font-medium">{!hasNumber(cve.id) ? 'Not known without a CVE number' : kev ? listedText(kev) : !feeds.loaded ? 'List not loaded' : feeds.missing?.length ? `Not known: the ${feeds.missing.includes('eu') ? 'EU' : 'CISA'} list is not loaded` : 'Not listed'}</dd>
+        <dt>{tr('Known exploited (KEV)')}</dt>
+        <dd className="font-medium">{!hasNumber(cve.id) ? tr('Not known without a CVE number') : kev ? listedText(kev) : !feeds.loaded ? tr('List not loaded') : feeds.missing?.length ? tr('Not known: the {x1} list is not loaded', { x1: feeds.missing.includes('eu') ? 'EU' : 'CISA' }) : tr('Not listed')}</dd>
       </div>
       <div>
         <dt>EPSS</dt>
-        <dd className="font-medium">{epss ? `${epssText(epss)}, ${ordinal(Math.round(epss.percentile * 100))} percentile` : hasNumber(cve.id) ? 'No score' : 'Not known without a CVE number'}</dd>
+        <dd className="font-medium">{epss ? tr('{epss}, {x2} percentile', { epss: epssText(epss), x2: ordinal(Math.round(epss.percentile * 100)) }) : hasNumber(cve.id) ? tr('No score') : tr('Not known without a CVE number')}</dd>
       </div>
       <div>
-        <dt>Past due</dt>
-        <dd className={late.length ? 'font-semibold text-late' : 'font-medium'}>{late.length ? placesText(countKinds(late)) : 'None'}</dd>
+        <dt>{tr('Past due')}</dt>
+        <dd className={late.length ? 'font-semibold text-late' : 'font-medium'}>{late.length ? placesText(countKinds(late)) : tr('None')}</dd>
       </div>
       {fixes && (
         <div>
-          <dt>Fixed in</dt>
+          <dt>{tr('Fixed in')}</dt>
           <dd className="min-w-0 font-medium wrap-anywhere">{fixes}</dd>
         </div>
       )}
@@ -180,10 +179,10 @@ function WholePackage({ pkg, than }: { pkg: string; than: string }) {
   if (!first || (!others.length && than.includes(first.version))) return null
   return (
     <div data-slot="whole-package">
-      <dt>All {num(found.cves)} CVEs of it</dt>
+      <dt>{rich('All {cves} CVEs of it', { cves: num(found.cves) })}</dt>
       <dd className="min-w-0 font-medium wrap-anywhere">
-        {others.every((r) => r.version === first.version) ? `need ${first.version} or newer. ` : 'need a version that depends on the system. '}
-        <a className="text-action underline underline-offset-3" href={linkTo('Plan', { q: pkg })}>See the update</a>
+        {others.every((r) => r.version === first.version) ? tr('need {version} or newer.', { version: first.version }) + ' ' : tr('need a version that depends on the system.') + ' '}
+        <a className="text-action underline underline-offset-3" href={linkTo('Plan', { q: pkg })}>{tr('See the update')}</a>
       </dd>
     </div>
   )
@@ -191,7 +190,7 @@ function WholePackage({ pkg, than }: { pkg: string; than: string }) {
 
 /** Which list has it, when there is a choice, and since when. */
 function listedText({ added, ransomware, lists }: NonNullable<CveDetail['kev']>) {
-  const since = (day: string) => (day ? ' since ' + shortDate(day) : '')
-  const on = lists ? lists.map((l) => `${l.list === 'eu' ? 'EU' : 'CISA'} list${since(l.since)}`).join(', ') : 'Listed' + since(added)
-  return on + (ransomware ? ', used by ransomware' : '')
+  const since = (day: string) => (day ? ' ' + tr('since {day}', { day: shortDate(day) }) : '')
+  const on = lists ? lists.map((l) => tr('{x1} list{since}', { x1: l.list === 'eu' ? 'EU' : 'CISA', since: since(l.since) })).join(', ') : tr('Listed{added}', { added: since(added) })
+  return on + (ransomware ? tr(', used by ransomware') : '')
 }

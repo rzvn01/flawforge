@@ -1,3 +1,5 @@
+import { many, tr } from '@/lang'
+import { rich } from '@/rich'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { shouldBe } from '@/checks'
 import { Download, ExternalLink, ListChecks, TriangleAlert } from 'lucide-react'
@@ -42,31 +44,25 @@ export function HostPage() {
   const dashboard = data.dashboardUrl?.replace(/\/$/, '')
   const parts = [
     { name: 'cves', title: `CVEs (${num(host.total)})` },
-    { name: 'more', title: 'Reports and changes' },
-    ...(host.checks?.length ? [{ name: 'checks', title: 'Insecure settings' }] : []),
+    { name: 'more', title: tr('Reports and changes') },
+    ...(host.checks?.length ? [{ name: 'checks', title: tr('Insecure settings') }] : []),
   ]
   return (
     <PageParts parts={parts}>
       <PageHeader title={shortName(host.name)} about={<><KindTag kind={host.kind} />{[host.kind !== 'host' && host.group === kindNames[host.kind][1] ? '' : host.group, host.kind !== 'host' && host.os === 'Unknown' ? '' : host.os].filter(Boolean).join(', ')}</>} from={{ page: 'Hosts', name: host.kind === 'host' ? listName(data.kinds) : kindNames[host.kind][1], params: host.kind === 'host' ? undefined : { kind: host.kind } }}>
         {dashboard && inWazuh(host) && !further.test(host.id) && (
           <Button asChild>
-            <a target="_blank" rel="noopener noreferrer" href={`${dashboard}/app/endpoints-summary#/agents?tab=welcome&agent=${encodeURIComponent(agentId(host))}`}>
-              <ExternalLink />
-              Open in Wazuh
-            </a>
+            <a target="_blank" rel="noopener noreferrer" href={`${dashboard}/app/endpoints-summary#/agents?tab=welcome&agent=${encodeURIComponent(agentId(host))}`}>{rich('{externallink}Open in Wazuh', { externallink: <ExternalLink /> })}</a>
           </Button>
         )}
         <Button asChild>
           <a data-action="hostqueue" href={linkTo('Vulnerabilities', { host: host.id })}>
             <ListChecks />
-            Show in Vulnerabilities
+            {tr('Show in Vulnerabilities')}
           </a>
         </Button>
         <Button asChild>
-          <a data-action="hostupdates" href={linkTo('Plan', { host: host.id, name: host.name, kind: host.kind === 'host' ? undefined : host.kind })}>
-            <Download />
-            Updates for this {host.kind}
-          </a>
+          <a data-action="hostupdates" href={linkTo('Plan', { host: host.id, name: host.name, kind: host.kind === 'host' ? undefined : host.kind })}>{rich('{download}Updates for this {kind}', { download: <Download />, kind: tr(host.kind) })}</a>
         </Button>
       </PageHeader>
       {facts && (
@@ -106,10 +102,7 @@ export function HostPage() {
         </p>
       )}
       {!host.total && !host.hadFindings && !host.reported && (
-        <p data-slot="host-no-data" className="flex items-start gap-2 border-t bg-warn-soft px-(--edge) py-2 text-warn">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-          No vulnerability data: 0 does not mean that this {host.kind} is safe. {nothingFound(host)} {whyNoData(host)}
-        </p>
+        <p data-slot="host-no-data" className="flex items-start gap-2 border-t bg-warn-soft px-(--edge) py-2 text-warn">{rich('{trianglealert}No vulnerability data: 0 does not mean that this {kind} is safe. {host} {host3}', { trianglealert: <TriangleAlert className="mt-0.5 size-4 shrink-0" />, kind: tr(host.kind), host: nothingFound(host), host3: whyNoData(host) })}</p>
       )}
       {host.unsureSystem && <p data-slot="host-unsure" className="border-t bg-raised px-(--edge) py-2 text-muted">{unsureHost(host.unsureSystem)}</p>}
       {!!host.kernel?.restart.length && (
@@ -129,16 +122,16 @@ export function HostPage() {
         <div className="border-t px-(--edge) pt-2 [&>details:first-child]:border-t-0">
           <HostVersions host={host} />
           <HostReports host={host} />
-          {data.user.teamReader ? <PartNotForRole what="What was fixed here, and who brought which report, are" /> : <><HostChanges host={host} /><HostReportChanges host={host} /></>}
+          {data.user.teamReader ? <PartNotForRole what={tr('What was fixed here, and who brought which report, are')} /> : <><HostChanges host={host} /><HostReportChanges host={host} /></>}
         </div>
       </PagePart>
       <PagePart name="checks">
         <div className="px-(--edge) pb-2">
           {host.checks?.map((p) => (
-            <More key={p.policy} id={'policy-' + p.policy} title={`${p.name}: ${num(p.fail)} to correct, score ${p.score}%`}>
+            <More key={p.policy} id={'policy-' + p.policy} title={tr('{name}: {fail} to correct, score {score}%', { name: p.name, fail: num(p.fail), score: p.score })}>
               <Table>
                 <TableHead>
-                  <HeadCell>Should be</HeadCell>
+                  <HeadCell>{tr('Should be')}</HeadCell>
                 </TableHead>
                 <tbody>
                   {p.failed.slice(0, 500).map((c) => (
@@ -166,10 +159,9 @@ const inWazuh = ({ scanners }: HostDetail) => !scanners || scanners.includes(nam
 export function factsSentence({ context, beforeWindow, deadlines: own }: Pick<HostDetail, 'context' | 'beforeWindow' | 'deadlines'>, { sla }: Pick<Summary, 'sla'>) {
   if (!context?.critical && !context?.exposed && !context?.control && !own) return ''
   const days = own &&
-    `Other deadlines${own.rule ? ' by ' + own.rule : ''}: ` +
-      [...(['critical', 'high', 'medium', 'low'] as const).map((l) => `${l} ${plural(own.days[l], 'day')}`), `no severity ${plural(own.days.unknown, 'day')}`, `known exploited ${plural(own.kev, 'day')}`].join(', ')
-  const known = [days, context?.critical && `Business-critical: deadlines are ${sla.criticalShare}% of ${own ? 'these' : 'the normal time'}`, context?.exposed && 'Reachable from the internet', context?.control && 'Compensating control: ' + context.control]
-  const soon = beforeWindow ? ` ${plural(beforeWindow, 'open finding')} ${beforeWindow === 1 ? 'is' : 'are'} due before the next maintenance window.` : ''
+    tr('Other deadlines{x1}: {x2}', { x1: own.rule ? ' ' + tr('by {rule}', { rule: own.rule }) : '', x2: [...(['critical', 'high', 'medium', 'low'] as const).map((l) => `${l} ${plural(own.days[l], 'day')}`), many(own.days.unknown, 'no severity {n} day', 'no severity {n} days'), many(own.kev, 'known exploited {n} day', 'known exploited {n} days')].join(', ') })
+  const known = [days, context?.critical && tr('Business-critical: deadlines are {criticalShare}% of {x2}', { criticalShare: sla.criticalShare, x2: own ? tr('these') : tr('the normal time') }), context?.exposed && tr('Reachable from the internet'), context?.control && tr('Compensating control: {control}', { control: context.control })]
+  const soon = beforeWindow ? ' ' + many(beforeWindow, '{n} open finding is due before the next maintenance window.', '{n} open findings are due before the next maintenance window.') : ''
   return known.filter(Boolean).join('. ') + '.' + soon
 }
 
@@ -192,25 +184,25 @@ export function Facts({ host }: { host: HostDetail }) {
       {/* A phone shows the figures, and the rest when it is asked for: the list of findings is what people open the page for. */}
       <dl className="contents">
       <Fact name="CVEs">{of(to(host.total, {}))}</Fact>
-      <Fact name="Awaiting review">{of(to(host.pending, { state: 'needs-review' }))}</Fact>
-      <Fact name="Critical awaiting review">{of(to(host.critical, { state: 'needs-review', severity: 'critical' }))}</Fact>
-      <Fact name="Past due">
+      <Fact name={tr('Awaiting review')}>{of(to(host.pending, { state: 'needs-review' }))}</Fact>
+      <Fact name={tr('Critical awaiting review')}>{of(to(host.critical, { state: 'needs-review', severity: 'critical' }))}</Fact>
+      <Fact name={tr('Past due')}>
         <span className={late ? 'text-late' : undefined}>{of(to(late, { overdue: 'yes' }))}</span>
       </Fact>
-      <Fact name="Known exploited (KEV), open">{feeds.loaded ? <>{to(kev.filter((c) => c.due).length, { state: 'open', kev: 'yes' })} of {to(kev.length, { kev: 'yes' })}</> : 'List not loaded'}</Fact>
+      <Fact name={tr('Known exploited (KEV), open')}>{feeds.loaded ? <>{rich('{length} of {length2}', { length: to(kev.filter((c) => c.due).length, { state: 'open', kev: 'yes' }), length2: to(kev.length, { kev: 'yes' }) })}</> : tr('List not loaded')}</Fact>
       </dl>
-      <button type="button" data-action="more-facts" aria-expanded={more} className="col-span-3 justify-self-start text-[13px] text-action sm:hidden" onClick={() => setMore(!more)}>{more ? 'Less' : 'More'} about this {host.kind}</button>
+      <button type="button" data-action="more-facts" aria-expanded={more} className="col-span-3 justify-self-start text-[13px] text-action sm:hidden" onClick={() => setMore(!more)}>{rich('{x1} about this {kind}', { x1: more ? tr('Less') : tr('More'), kind: tr(host.kind) })}</button>
       <dl className={cn('contents', !more && 'max-sm:hidden')}>
       {(host.teamName || data.owners.length > 0) && (
-        <Fact name="Owner team">
-          {host.teamName ?? 'None'}
-          {!host.teamName && data.user.admin && <button type="button" data-action="assign-host" className="ml-2 text-action hover:underline" onClick={() => dialog.set({ kind: 'team', hosts: [host.name], done: () => undefined })}>Assign to team</button>}
+        <Fact name={tr('Owner team')}>
+          {host.teamName ?? tr('None')}
+          {!host.teamName && data.user.admin && <button type="button" data-action="assign-host" className="ml-2 text-action hover:underline" onClick={() => dialog.set({ kind: 'team', hosts: [host.name], done: () => undefined })}>{tr('Assign to team')}</button>}
         </Fact>
       )}
       {support.map((s) => (
-        <Fact key={s.name} name={s.kind === 'system' ? 'Support of the system' : 'Support of ' + s.name}>
+        <Fact key={s.name} name={s.kind === 'system' ? tr('Support of the system') : tr('Support of') + ' ' + s.name}>
           {s.page ? (
-            <a href={s.page} target="_blank" rel="noreferrer" title={s.name + ': where the vendor says so'} className={s.state === 'ended' ? 'text-late' : s.state === 'soon' ? 'text-warn' : undefined}>
+            <a href={s.page} target="_blank" rel="noreferrer" title={tr('{name}: where the vendor says so', { name: s.name })} className={s.state === 'ended' ? 'text-late' : s.state === 'soon' ? 'text-warn' : undefined}>
               {nameOf(supportText(s))}
             </a>
           ) : (
@@ -219,28 +211,28 @@ export function Facts({ host }: { host: HostDetail }) {
         </Fact>
       ))}
       {context?.window && (
-        <Fact name="Maintenance window">
-          <span title={beforeWindow != null ? plural(beforeWindow, 'open finding') + ' due before it' : undefined}>{windowText(context)}</span>
+        <Fact name={tr('Maintenance window')}>
+          <span title={beforeWindow != null ? many(beforeWindow, '{n} open finding due before it', '{n} open findings due before it') : undefined}>{windowText(context)}</span>
         </Fact>
       )}
-      {hasSeveral(data) && scanners.length > 0 && <Fact name="Found by">{listed(scanners)}</Fact>}
+      {hasSeveral(data) && scanners.length > 0 && <Fact name={tr('Found by')}>{listed(scanners)}</Fact>}
       {used.length > 0 && (
-        <Fact name={running.length ? 'Runs in' : 'Ran in'}>
-          <span title={used.join(', ')}>{used.slice(0, 2).join(', ')}{used.length > 2 && ` and ${num(used.length - 2)} more`}</span>
+        <Fact name={running.length ? tr('Runs in') : tr('Ran in')}>
+          <span title={used.join(', ')}>{used.slice(0, 2).join(', ')}{used.length > 2 && ' ' + tr('and {x1} more', { x1: num(used.length - 2) })}</span>
         </Fact>
       )}
-      {!!host.servers?.length && <Fact name={host.servers.length > 1 ? 'Wazuh servers' : 'Wazuh server'}>{listed(host.servers)}</Fact>}
-      {inWazuh(host) && <Fact name="Agent ID">{agentId(host)}</Fact>}
-      {host.kernel && <Fact name="Running kernel">{runningText(host.kernel.running)}</Fact>}
+      {!!host.servers?.length && <Fact name={host.servers.length > 1 ? tr('Wazuh servers') : tr('Wazuh server')}>{listed(host.servers)}</Fact>}
+      {inWazuh(host) && <Fact name={tr('Agent ID')}>{agentId(host)}</Fact>}
+      {host.kernel && <Fact name={tr('Running kernel')}>{runningText(host.kernel.running)}</Fact>}
       {wazuh && (
         <>
-          <Fact name="Agent status">
+          <Fact name={tr('Agent status')}>
             <AgentState agent={wazuh} />
           </Fact>
-          <Fact name="Last seen">
+          <Fact name={tr('Last seen')}>
             <LastSeen at={wazuh.lastSeen} />
           </Fact>
-          {!!wazuh.groups?.length && <Fact name="Wazuh groups">{wazuh.groups.join(', ')}</Fact>}
+          {!!wazuh.groups?.length && <Fact name={tr('Wazuh groups')}>{wazuh.groups.join(', ')}</Fact>}
         </>
       )}
       </dl>
@@ -258,9 +250,9 @@ function HostChanges({ host: { id, kind } }: { host: HostDetail }) {
   const { data, error } = useQuery(hostChangesQuery(id))
   const rows = data?.items ?? []
   return (
-    <More id="hostchanges" title={`Fixed and reopened on this ${kind}${data ? ` (${num(rows.length)}${rows.length === 200 ? '+' : ''})` : ''}`}>
+    <More id="hostchanges" title={tr('Fixed and reopened on this {kind}{x2}', { kind: tr(kind), x2: data ? ` (${num(rows.length)}${rows.length === 200 ? '+' : ''})` : '' })}>
       {error && <ErrorText>{messageOf(error)}</ErrorText>}
-      {data && !rows.length && <Quiet>{`Nothing fixed or reopened on this ${kind} yet.`}</Quiet>}
+      {data && !rows.length && <Quiet>{tr('Nothing fixed or reopened on this {kind} yet.', { kind: tr(kind) })}</Quiet>}
       {rows.length > 0 && <ChangeRows rows={rows} />}
     </More>
   )

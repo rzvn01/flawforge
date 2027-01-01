@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { cn } from '@/lib/cn'
 import { openCve } from '@/queries'
 import type { Change } from '@/types'
@@ -15,12 +16,12 @@ export function ChangeRows({ rows, hosts, listed }: { rows: Change[]; hosts?: bo
   return (
     <Table>
       <TableHead>
-        <Head column="day" name="Day" className="w-34 max-sm:hidden" />
-        <Head column="kind" name="Change" say={(kind: string) => changeName({ kind: kind as Change['kind'] })} className="w-26 desk:w-48 max-sm:pl-(--edge)" />
+        <Head column="day" name={tr('Day')} className="w-34 max-sm:hidden" />
+        <Head column="kind" name={tr('Change')} say={(kind: string) => changeName({ kind: kind as Change['kind'] })} className="w-26 desk:w-48 max-sm:pl-(--edge)" />
         <Head column="cve" name="CVE" className="sm:w-48" />
-        {hosts && <Head column="host" name="Host" className="max-sm:hidden" />}
-        <Head column="severity" name="Severity" className={cn('max-desk:hidden', hosts && 'w-34')} />
-        <Head column="days" name="Time to fix" className="w-28 sm:w-54 desk:w-64" />
+        {hosts && <Head column="host" name={tr('Host')} className="max-sm:hidden" />}
+        <Head column="severity" name={tr('Severity')} className={cn('max-desk:hidden', hosts && 'w-34')} />
+        <Head column="days" name={tr('Time to fix')} className="w-28 sm:w-54 desk:w-64" />
       </TableHead>
       <tbody>
         {rows.map((x) => (
@@ -45,7 +46,7 @@ export function ChangeRows({ rows, hosts, listed }: { rows: Change[]; hosts?: bo
             <Cell className="max-desk:hidden">{nameOf(x.severity)}</Cell>
             <Cell>
               <span className="font-figures">{x.kind === 'fixed' ? daysText(x.days ?? null) : '–'}</span>
-              {x.days != null && x.ontime === false && <small className="ml-2 text-xs text-late max-sm:sr-only">deadline missed</small>}
+              {x.days != null && x.ontime === false && <small className="ml-2 text-xs text-late max-sm:sr-only">{tr('deadline missed')}</small>}
             </Cell>
           </Row>
         ))}

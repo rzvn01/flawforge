@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { linkTo } from '@/address'
 import { Severity } from '@/parts/cells'
 import { ListPage, useList } from '@/parts/ListPage'
@@ -13,26 +14,26 @@ export function OtherResults() {
   const data = useData()
   return (
     <ListPage
-      title="Other results"
-      about="What your scanners found besides vulnerabilities, such as an expired certificate or a weak cipher. They have no deadlines or decisions, and leave the list when the next report no longer has them."
-      hint="Search result, host or port"
+      title={tr('Other results')}
+      about={tr('What your scanners found besides vulnerabilities, such as an expired certificate or a weak cipher. They have no deadlines or decisions, and leave the list when the next report no longer has them.')}
+      hint={tr('Search result, host or port')}
       list={list}
-      none="No report has such a result."
+      none={tr('No report has such a result.')}
       filters={
         <>
-          <FilterSelect name="severity" label="Severity" first="All severities" options={data.levels.toReversed().map((l) => [l, nameOf(l)] as const)} />
-          <BarFilter name="scanner" label="Scanner" first="All scanners" options={data.scanners.map((name) => [name, name] as const)} unusable={data.scanners.length < 2 && 'All results are from one scanner'} />
+          <FilterSelect name="severity" label={tr('Severity')} first={tr('All severities')} options={data.levels.toReversed().map((l) => [l, nameOf(l)] as const)} />
+          <BarFilter name="scanner" label={tr('Scanner')} first={tr('All scanners')} options={data.scanners.map((name) => [name, name] as const)} unusable={data.scanners.length < 2 && tr('All results are from one scanner')} />
         </>
       }
     >
       <Table>
         <TableHead>
-          <SortCell column="result" name="Result" />
-          <SortCell column="severity" name="Severity" className="w-28" />
-          <SortCell column="host" name="Host" className="w-1/5" />
-          <SortCell column="where" name="Where" className="w-40 max-mid:hidden" />
-          <SortCell column="scanner" name="Scanner" className="w-36 max-sm:hidden" />
-          <SortCell column="scanned" name="Scanned" className="w-44 max-desk:hidden" />
+          <SortCell column="result" name={tr('Result')} />
+          <SortCell column="severity" name={tr('Severity')} className="w-28" />
+          <SortCell column="host" name={tr('Host')} className="w-1/5" />
+          <SortCell column="where" name={tr('Where')} className="w-40 max-mid:hidden" />
+          <SortCell column="scanner" name={tr('Scanner')} className="w-36 max-sm:hidden" />
+          <SortCell column="scanned" name={tr('Scanned')} className="w-44 max-desk:hidden" />
         </TableHead>
         <tbody>
           {list.items.map((r) => (

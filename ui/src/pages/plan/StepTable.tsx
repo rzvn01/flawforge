@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { ChevronRight } from 'lucide-react'
 import { Fragment, useSyncExternalStore } from 'react'
 import { cn } from '@/lib/cn'
@@ -26,16 +27,16 @@ export function StepTable({ plan, query }: { plan: Plan; query: Record<string, s
   return (
     <Table addressed show={params.step}>
       <TableHead>
-        <HeadCell className="w-19 max-sm:w-16">No.</HeadCell>
-        <HeadCell>Update</HeadCell>
-        <HeadCell className="w-44 max-[1100px]:hidden wide:w-72" title="The installed versions that have findings. Behind each, its hosts">Installed versions</HeadCell>
-        <HeadCell className="w-36 max-sm:hidden wide:w-60">{plan.kind === 'host' ? 'Install at least' : 'Build with at least'}</HeadCell>
+        <HeadCell className="w-19 max-sm:w-16">{tr('No.')}</HeadCell>
+        <HeadCell>{tr('Update')}</HeadCell>
+        <HeadCell className="w-44 max-[1100px]:hidden wide:w-72" title={tr('The installed versions that have findings. Behind each, its hosts')}>{tr('Installed versions')}</HeadCell>
+        <HeadCell className="w-36 max-sm:hidden wide:w-60">{plan.kind === 'host' ? tr('Install at least') : tr('Build with at least')}</HeadCell>
         <HeadCell numeric className="w-19 max-sm:hidden">{kindNames[plan.kind][1]}</HeadCell>
-        <HeadCell numeric className="w-26 max-sm:hidden wide:w-37" title="Findings that this update resolves">Findings</HeadCell>
-        <HeadCell numeric className="w-26 max-sm:w-23 wide:w-37" title="Of these findings, those of known exploited vulnerabilities">Known exploited</HeadCell>
-        <HeadCell numeric className="w-24 max-sm:w-22" title="Of these findings, the critical ones">Critical</HeadCell>
-        <HeadCell numeric className="w-26 max-wide:hidden">Past due</HeadCell>
-        <HeadCell numeric className="w-24 max-sm:hidden desk:w-28 wide:w-41" title={`Share of all open critical findings on these ${plan.kind}s that is gone after this update`}>Critical removed so far</HeadCell>
+        <HeadCell numeric className="w-26 max-sm:hidden wide:w-37" title={tr('Findings that this update resolves')}>{tr('Findings')}</HeadCell>
+        <HeadCell numeric className="w-26 max-sm:w-23 wide:w-37" title={tr('Of these findings, those of known exploited vulnerabilities')}>{tr('Known exploited')}</HeadCell>
+        <HeadCell numeric className="w-24 max-sm:w-22" title={tr('Of these findings, the critical ones')}>{tr('Critical#count')}</HeadCell>
+        <HeadCell numeric className="w-26 max-wide:hidden">{tr('Past due')}</HeadCell>
+        <HeadCell numeric className="w-24 max-sm:hidden desk:w-28 wide:w-41" title={tr('Share of all open critical findings on these {kinds} that is gone after this update', { kinds: tr(plan.kind + 's') })}>{tr('Critical removed so far')}</HeadCell>
       </TableHead>
       <tbody>
         {plan.steps.map((s, i) => {
@@ -53,7 +54,7 @@ export function StepTable({ plan, query }: { plan: Plan; query: Record<string, s
                   <RowButton data-cut title={s.packages?.join(', ') ?? s.name} aria-expanded={open} aria-controls={open ? 'step-details' : undefined}>
                     {s.name}
                   </RowButton>
-                  {s.ended && <span className="ml-2 font-normal text-late" title={`The vendor ended support on ${shortDate(s.ended)}. Remove it instead of updating it.`}>end of life</span>}
+                  {s.ended && <span className="ml-2 font-normal text-late" title={tr('The vendor ended support on {ended}. Remove it instead of updating it.', { ended: shortDate(s.ended) })}>{tr('end of life')}</span>}
                   <SecondLine title={secondLine(s, plan.kind)}>{secondLine(s, plan.kind)}</SecondLine>
                 </Cell>
                 <Cell data-cut title={versionsText(s)} className={cn('max-[1100px]:hidden', !s.versions?.length && 'text-muted')}>{versionsText(s, 3)}</Cell>

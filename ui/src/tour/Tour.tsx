@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -127,8 +128,8 @@ export function Tour() {
   const [told, setTold] = useState(at.index)
   if (ready && told !== at.index) setTold(at.index)
   const words = steps[told]
-  const title = words?.title ?? 'Your turn'
-  const text = words?.text ?? 'Everything here is yours to try. Only you see your changes, and Reset demo undoes them.'
+  const title = words?.title ?? tr('Your turn')
+  const text = words?.text ?? tr('Everything here is yours to try. Only you see your changes, and Reset demo undoes them.')
 
   const dialogs = useStore(openDialogs)
   const container = dialogs.at(-1) ?? document.body
@@ -355,7 +356,7 @@ export function Tour() {
   }, [ready, container])
   useEffect(() => {
     if (!ready) return
-    const timer = setTimeout(() => setSaid(`${end ? '' : `Step ${at.index + 1} of ${steps.length}. `}${title}. ${text}`), 150)
+    const timer = setTimeout(() => setSaid(`${end ? '' : tr('Step {step} of {all}. ', { step: String(at.index + 1), all: String(steps.length) })}${title}. ${text}`), 150)
     return () => clearTimeout(timer)
   }, [ready, container, at, end, title, text])
 
@@ -367,8 +368,8 @@ export function Tour() {
       {!end && !away && <div ref={onTop} popover="manual" data-slot="tour-dim" aria-hidden="true" className={cn(reset, 'pointer-events-none inset-0 h-full w-full max-w-none border-0 bg-[rgb(0_0_0/0.3)] p-0 transition-opacity duration-200', ready && 'opacity-0')} />}
       <div ref={onTop} popover="manual" data-slot="tour" data-step={end ? 'end' : at.index + 1} data-ready={ready || undefined} data-paused={paused || undefined} role="dialog" aria-labelledby="tour-title" aria-describedby="tour-text" tabIndex={-1} className={cn(reset, 'w-[min(520px,calc(100vw-16px))] rounded-xl border-0 bg-pane p-5 text-ink shadow-[0_12px_40px_rgb(0_0_0/0.28)]')}>
         <div className="flex items-center gap-2">
-          <p className="text-xs text-muted">{end ? 'End of the tour' : `${Math.min(told, steps.length - 1) + 1} of ${steps.length}`}{paused && !end && !still && ' · Paused'}</p>
-          <Button variant="ghost" size="icon" className="ml-auto" data-tour="stop" aria-label="Stop the tour" title="Stop the tour (Escape)" onClick={stop}>
+          <p className="text-xs text-muted">{end ? tr('End of the tour') : tr('{n} of {all}', { n: Math.min(told, steps.length - 1) + 1, all: steps.length })}{paused && !end && !still && ' · ' + tr('Paused')}</p>
+          <Button variant="ghost" size="icon" className="ml-auto" data-tour="stop" aria-label={tr('Stop the tour')} title={tr('Stop the tour (Escape)')} onClick={stop}>
             <X />
           </Button>
         </div>
@@ -384,21 +385,21 @@ export function Tour() {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {end ? (
             <>
-              <Button variant="primary" data-tour="explore" onClick={() => leave(linkTo('Overview'))}>Start exploring</Button>
-              <Button variant="ghost" data-tour="again" onClick={() => { setPaused(false); setAt(({ turn }) => ({ index: 0, way: 1, turn: turn + 1 })) }}>Watch again</Button>
+              <Button variant="primary" data-tour="explore" onClick={() => leave(linkTo('Overview'))}>{tr('Start exploring')}</Button>
+              <Button variant="ghost" data-tour="again" onClick={() => { setPaused(false); setAt(({ turn }) => ({ index: 0, way: 1, turn: turn + 1 })) }}>{tr('Watch again')}</Button>
             </>
           ) : (
             <>
               <Button variant="ghost" data-tour="back" disabled={at.index === 0} onClick={() => move(-1)}>
-                Back
+                {tr('Back')}
               </Button>
               {!still && (
                 <Button variant="ghost" data-tour="pause" onClick={() => (paused ? goOn() : setPaused(true))}>
-                  {paused ? 'Go on' : 'Pause'}
+                  {paused ? tr('Go on') : tr('Pause#tour')}
                 </Button>
               )}
               <Button variant="primary" data-tour="next" className="ml-auto" onClick={() => move(1)}>
-                Next
+                {tr('Next')}
               </Button>
             </>
           )}

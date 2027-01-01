@@ -1,4 +1,6 @@
 // Cells that more than one table shows.
+import { tr } from '@/lang'
+import { rich } from '@/rich'
 import { hasNumber, noNumber } from '@/noCve'
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/cn'
@@ -65,22 +67,22 @@ export const scannerHead = 'w-40 max-desk:hidden'
 export const ScannerCell = ({ names = [], className }: { names?: string[]; className?: string }) => <Cell data-slot="found-by" className={cn('text-muted max-desk:hidden', className)} title={names.join(', ') || undefined}>{names.length ? names.join(', ') : '–'}</Cell>
 
 export const KevTag = ({ children = 'KEV' }: { children?: string }) => (
-  <span data-slot="kev" className="ml-1 rounded-xs border border-line-strong px-1 align-[1px] sm:ml-2 sm:px-1.5 text-[11px] leading-4 font-medium text-muted" title="On a list of known exploited vulnerabilities">
+  <span data-slot="kev" className="ml-1 rounded-xs border border-line-strong px-1 align-[1px] sm:ml-2 sm:px-1.5 text-[11px] leading-4 font-medium text-muted" title={tr('On a list of known exploited vulnerabilities')}>
     {children}
   </span>
 )
 /** Beside a CVE that somebody rated higher than the scanners do. */
 export const RatedTag = ({ level }: { level?: Level }) =>
   level ? (
-    <span data-slot="rated" className="ml-1 rounded-xs border border-line-strong px-1 align-[1px] sm:ml-2 sm:px-1.5 text-[11px] leading-4 font-medium whitespace-nowrap text-muted" title={`Custom rating: ${nameOf(level)}. It is higher than the rating of the scanner, and the deadline follows it.`}>
-      Rated
+    <span data-slot="rated" className="ml-1 rounded-xs border border-line-strong px-1 align-[1px] sm:ml-2 sm:px-1.5 text-[11px] leading-4 font-medium whitespace-nowrap text-muted" title={tr('Custom rating: {level}. It is higher than the rating of the scanner, and the deadline follows it.', { level: nameOf(level) })}>
+      {tr('Rated')}
     </span>
   ) : null
 /** Beside the name of a flaw that has no CVE number yet. */
 export const NoCveTag = ({ id }: { id: string }) =>
   hasNumber(id) ? null : (
     <span data-slot="no-cve" className="ml-1 rounded-xs border border-dashed border-line-strong px-1 align-[1px] sm:ml-2 sm:px-1.5 text-[11px] leading-4 font-medium whitespace-nowrap text-muted" title={noNumber}>
-      No CVE
+      {tr('No CVE')}
     </span>
   )
 const tones = ['bg-unknown', 'bg-low', 'bg-medium', 'bg-high', 'bg-critical']
@@ -117,9 +119,9 @@ export const CveLink = ({ id, severity = null, children, ...rest }: { id: string
 export function HostsCell({ n, all, kinds }: { n: number; all: number; kinds?: Kinds }) {
   const what = kinds?.image || kinds?.app ? kindsText(kinds) : plural(n, 'host')
   return (
-    <Cell numeric data-slot="host-count" title={n < all ? `${what} here, ${num(all)} have it in all` : what}>
+    <Cell numeric data-slot="host-count" title={n < all ? tr('{what} here, {all} have it in all', { what, all: num(all) }) : what}>
       {num(n)}
-      {n < all && <small className="text-xs text-muted max-sm:sr-only"> of {num(all)}</small>}
+      {n < all && <small className="text-xs text-muted max-sm:sr-only">{' '}{rich('of {all}', { all: num(all) })}</small>}
     </Cell>
   )
 }
@@ -130,7 +132,7 @@ export const dueHeadShort = 'w-31 max-sm:hidden wide:w-46'
 /** A due day where nothing beside it says that it is past. */
 export const DueDay = ({ due, late }: { due: Day; late: boolean }) => (
   <span data-late={late || undefined} className={late ? 'text-late' : undefined}>
-    {late && <span className="sr-only">Past due </span>}
+    {late && <span className="sr-only">{tr('Past due')}{' '}</span>}
     {shortDate(due)}
   </span>
 )
@@ -139,36 +141,36 @@ export function DueCell({ due, overdue, className }: { due?: Day | null; overdue
   return (
     <Cell numeric data-slot="due" className={cn('max-sm:hidden', className)}>
       {due ? <span data-late={overdue ? true : undefined} className={overdue ? 'text-late' : undefined}>{shortDate(due)}</span> : '–'}
-      <Tail className={cn('text-late', typeof overdue === 'boolean' && 'w-14')}>{overdue ? (overdue === true ? 'Past due' : num(overdue) + ' past due') : null}</Tail>
+      <Tail className={cn('text-late', typeof overdue === 'boolean' && 'w-14')}>{overdue ? (overdue === true ? tr('Past due') : tr('{overdue} past due', { overdue: num(overdue) })) : null}</Tail>
     </Cell>
   )
 }
 
 /** What an update to the shown version does. */
 type Fixing = Pick<PackageRow, 'fixVersions' | 'fixed' | 'cves'>
-const fixShare = ({ fixed, cves }: Fixing) => (fixed < cves ? `fixes ${num(fixed)} of ${num(cves)} CVEs` : cves === 1 ? 'fixes 1 CVE' : `fixes ${num(cves)} CVEs`)
+const fixShare = ({ fixed, cves }: Fixing) => (fixed < cves ? tr('fixes {fixed} of {cves} CVEs', { fixed: num(fixed), cves: num(cves) }) : cves === 1 ? tr('fixes 1 CVE') : tr('fixes {cves} CVEs', { cves: num(cves) }))
 /** The versions to update to, per operating system. Package managers write "0:" in front of most; it says nothing to the reader. */
-export const releasesOf = ({ fixVersions }: Pick<PackageRow, 'fixVersions'>) => Object.entries(fixVersions ?? {}).map(([os, version]) => ({ os: os || 'Any', version: version.replace(/^0:/, '') }))
+export const releasesOf = ({ fixVersions }: Pick<PackageRow, 'fixVersions'>) => Object.entries(fixVersions ?? {}).map(([os, version]) => ({ os: os || tr('Any'), version: version.replace(/^0:/, '') }))
 /** The same in one line, for a phone. */
 export function fixLine(row: PackageRow) {
   const [first, ...others] = releasesOf(row)
-  if (!first) return 'Unknown'
-  return `${others.every((r) => r.version === first.version) ? first.version : 'Depends on the OS'} ${fixShare(row)}`
+  if (!first) return tr('Unknown')
+  return `${others.every((r) => r.version === first.version) ? first.version : tr('Depends on the OS')} ${fixShare(row)}`
 }
 /** The version to update a package to. The same package can have another fixed version per operating system. */
 export function FixVersion({ row, className, updates }: { row: Fixing; className?: string; updates?: Record<string, string> }) {
   const releases = releasesOf(row)
   const from = aScanner(useData())
-  const noFix = from === 'a scanner' ? 'No scanner gives an exact fixed version' : from + ' gives no exact fixed version'
+  const noFix = from === 'a scanner' ? tr('No scanner gives an exact fixed version') : tr('{from} gives no exact fixed version', { from })
   const [first] = releases
   if (!first)
     return (
       <Cell className={cn('text-muted', className)} title={noFix}>
-        Unknown
+        {tr('Unknown')}
       </Cell>
     )
   const share = fixShare(row)
-  const known = `This version or a newer one ${share}.${row.fixed < row.cves ? ` ${noFix} for the others.` : ''}`
+  const known = tr('This version or a newer one {share}.{x2}', { share, x2: row.fixed < row.cves ? ' ' + tr('{noFix} for the others.', { noFix }) : '' })
   // The same version on every release is one answer, not "depends".
   const same = releases.every((r) => r.version === first.version)
   // The update of Windows that brings the build, where the list of Windows updates says something about it.
@@ -176,7 +178,7 @@ export function FixVersion({ row, className, updates }: { row: Fixing; className
   const one = same && releases.every((r) => update(r.os) === update(first.os)) ? update(first.os) : ''
   return (
     <Cell className={className} title={(same && !one ? '' : releases.map((r) => r.os + ': ' + r.version + (update(r.os) && ', ' + update(r.os))).join('; ') + '. ') + known}>
-      {same ? <span className="font-figures">{first.version}</span> : 'Depends on the OS'}
+      {same ? <span className="font-figures">{first.version}</span> : tr('Depends on the OS')}
       {one && <span className="ml-2">{one}</span>}
       <small className="ml-2 text-xs text-muted max-wide:sr-only">{share}</small>
     </Cell>

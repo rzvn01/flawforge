@@ -1,3 +1,5 @@
+import { rich } from '@/rich'
+import { many, tr } from '@/lang'
 import { cn } from '@/lib/cn'
 import { SeverityGauge } from '@/parts/SeverityGauge'
 import { Cell, HeadCell, Row, Table, TableHead } from '@/parts/ui/table'
@@ -39,25 +41,21 @@ export function Balance({ balance }: { balance: Report['balance'] }) {
     <>
       <Table>
         <TableHead>
-          <HeadCell className="w-29">Severity</HeadCell>
-          <HeadCell numeric>{thenDay ? dayAndMonth(thenDay) : 'Before'}</HeadCell>
-          <HeadCell numeric className={between}>New</HeadCell>
-          <HeadCell numeric className={between}>Came back</HeadCell>
-          <HeadCell numeric className={between}>Fixed</HeadCell>
-          <HeadCell numeric className={between}>Other</HeadCell>
-          <HeadCell numeric>{nowDay ? dayAndMonth(nowDay) : 'After'}</HeadCell>
-          <HeadCell numeric className={narrow}>Change</HeadCell>
+          <HeadCell className="w-29">{tr('Severity')}</HeadCell>
+          <HeadCell numeric>{thenDay ? dayAndMonth(thenDay) : tr('Before')}</HeadCell>
+          <HeadCell numeric className={between}>{tr('New')}</HeadCell>
+          <HeadCell numeric className={between}>{tr('Came back')}</HeadCell>
+          <HeadCell numeric className={between}>{tr('Fixed')}</HeadCell>
+          <HeadCell numeric className={between}>{tr('Other')}</HeadCell>
+          <HeadCell numeric>{nowDay ? dayAndMonth(nowDay) : tr('After')}</HeadCell>
+          <HeadCell numeric className={narrow}>{tr('Change')}</HeadCell>
         </TableHead>
         <tbody>
           {shown.map((i) => balance.levels[i] && line(levelName(i), balance.levels[i], i))}
-          {line('All', all)}
+          {line(tr('All'), all)}
         </tbody>
       </Table>
-      <p className={cn('px-(--edge) pt-2 text-[13px] text-muted', 'max-desk:hidden print:block')}>
-        All findings, with and without a decision. New: first detected in this time and not lost with a host since. Other: {kinds.image || kinds.app ? 'hosts, images and apps' : 'hosts'} that joined or left, findings that are no longer reported, those that got another severity, and fixes that do not count.
-        {kinds.image && ' A fix in an image counts once, also while older versions of it still have the finding.'}
-        {all.other == null && ' A dash: the figures do not go back as far as the fixes.'}
-      </p>
+      <p className={cn('px-(--edge) pt-2 text-[13px] text-muted', 'max-desk:hidden print:block')}>{rich('All findings, with and without a decision. New: first detected in this time and not lost with a host since. Other: {x1} that joined or left, findings that are no longer reported, those that got another severity, and fixes that do not count.{x2}{x3}', { x1: kinds.image || kinds.app ? tr('hosts, images and apps') : tr('hosts'), x2: kinds.image && ' ' + tr('A fix in an image counts once, also while older versions of it still have the finding.'), x3: all.other == null && ' ' + tr('A dash: the figures do not go back as far as the fixes.') })}</p>
     </>
   )
 }
@@ -71,14 +69,14 @@ export function PackageCauses({ causes, none }: { causes: Causes; none: string }
     <>
       <Table>
         <TableHead>
-          <HeadCell>Package</HeadCell>
-          <HeadCell numeric className="w-24 print:w-17">Critical</HeadCell>
-          <HeadCell numeric className="w-24 print:w-17">Findings</HeadCell>
+          <HeadCell>{tr('Package')}</HeadCell>
+          <HeadCell numeric className="w-24 print:w-17">{tr('Critical#count')}</HeadCell>
+          <HeadCell numeric className="w-24 print:w-17">{tr('Findings')}</HeadCell>
           <HeadCell numeric className="w-21 max-sm:hidden wide:w-28 print:table-cell print:w-15 wide:whitespace-normal">{headOf(kinds)}</HeadCell>
         </TableHead>
         <tbody>
           {packages.map((p) => {
-            const name = p.pkg || 'Package not recorded'
+            const name = p.pkg || tr('Package not recorded')
             const second = `${placesText(p.kinds)}, ${cveText(p)}`
             return (
               <Row key={name} data-package={name}>
@@ -98,9 +96,7 @@ export function PackageCauses({ causes, none }: { causes: Causes; none: string }
         </tbody>
       </Table>
       {more > 0 && (
-        <p className="border-t px-(--edge) pt-2 text-[13px] text-muted">
-          And {plural(more, 'more package')} with {plural(moreFindings, 'finding')}.
-        </p>
+        <p className="border-t px-(--edge) pt-2 text-[13px] text-muted">{rich('And {packages} with {findings}.', { packages: many(more, '{n} more package', '{n} more packages'), findings: plural(moreFindings, 'finding') })}</p>
       )}
     </>
   )

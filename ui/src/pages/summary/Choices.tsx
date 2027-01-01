@@ -1,3 +1,5 @@
+import { rich } from '@/rich'
+import { tr } from '@/lang'
 import { useState, type FocusEvent } from 'react'
 import { filterBy } from '@/filters'
 import { ErrorText, Input, Select } from '@/parts/ui/form'
@@ -20,7 +22,7 @@ export function Choices({ report, whole }: { report: Report; /** All hosts: only
   }
   return (
     <div data-slot="choices" className="flex flex-wrap items-start gap-2 border-t px-(--edge) py-2 print:hidden">
-      <Select name="period" aria-label="Period" className="max-sm:w-full max-sm:max-w-none" value={period.id} onChange={(e) => choosePeriod(e.target.value)}>
+      <Select name="period" aria-label={tr('Period')} className="max-sm:w-full max-sm:max-w-none" value={period.id} onChange={(e) => choosePeriod(e.target.value)}>
         {periodChoices().map(([id, name]) => (
           <option key={id} value={id}>
             {name}
@@ -28,17 +30,17 @@ export function Choices({ report, whole }: { report: Report; /** All hosts: only
         ))}
       </Select>
       {period.id === 'dates' && <Dates first={period.first} last={period.last} />}
-      {!whole && <Select name="scope" aria-label="Hosts" className="max-sm:w-full max-sm:max-w-none" value={scope.kind === 'all' ? 'all:' : `${scope.kind}:${scope.id}`} onChange={(e) => chooseScope(e.target.value)}>
+      {!whole && <Select name="scope" aria-label={tr('Hosts')} className="max-sm:w-full max-sm:max-w-none" value={scope.kind === 'all' ? 'all:' : `${scope.kind}:${scope.id}`} onChange={(e) => chooseScope(e.target.value)}>
         <option value="all:">{everything(kinds)}</option>
-        <optgroup label="Teams">
+        <optgroup label={tr('Teams')}>
           {owners.map((t) => (
             <option key={t.id} value={'team:' + t.id}>
               {t.name}
             </option>
           ))}
-          <option value="team:none">{nameOf(manyOf(kinds))} without a team</option>
+          <option value="team:none">{rich('{x1} without a team', { x1: nameOf(manyOf(kinds)) })}</option>
         </optgroup>
-        <optgroup label="Groups">
+        <optgroup label={tr('Groups')}>
           {groups.map((g) => (
             <option key={g} value={'group:' + g}>
               {g}
@@ -78,11 +80,11 @@ function Dates({ first, last }: { first: string; last: string }) {
       }}
     >
       <div className="flex items-center gap-2">
-        <Input type="date" name="from" aria-label="First day" className="w-37 max-sm:flex-1" value={from} max={today} onChange={(e) => setFrom(e.target.value)} onBlur={away} aria-describedby="dates-problem" aria-invalid={!!problem || undefined} />
-        <span className="text-muted">to</span>
-        <Input type="date" name="to" aria-label="Last day" className="w-37 max-sm:flex-1" value={to} max={today} onChange={(e) => setTo(e.target.value)} onBlur={away} aria-describedby="dates-problem" aria-invalid={!!problem || undefined} />
+        <Input type="date" name="from" aria-label={tr('First day')} className="w-37 max-sm:flex-1" value={from} max={today} onChange={(e) => setFrom(e.target.value)} onBlur={away} aria-describedby="dates-problem" aria-invalid={!!problem || undefined} />
+        <span className="text-muted">{tr('to')}</span>
+        <Input type="date" name="to" aria-label={tr('Last day')} className="w-37 max-sm:flex-1" value={to} max={today} onChange={(e) => setTo(e.target.value)} onBlur={away} aria-describedby="dates-problem" aria-invalid={!!problem || undefined} />
         <button type="submit" className="sr-only">
-          Show these days
+          {tr('Show these days')}
         </button>
       </div>
       <ErrorText id="dates-problem">{problem}</ErrorText>

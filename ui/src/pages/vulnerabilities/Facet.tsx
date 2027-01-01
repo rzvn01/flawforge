@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { Check } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { filterBy } from '@/filters'
@@ -17,7 +18,7 @@ export function TickFilter({ name, value = 'yes', off = '', count, late, disable
   const on = params[name] === value
   const change = () => filterBy(changeTo(params, name, on ? off : value))
   const unusable = !on && (disabled || count === 0)
-  const about = [title, count === null && !unusable && 'How many match together with the other filters is not known'].filter(Boolean).join('. ')
+  const about = [title, count === null && !unusable && tr('How many match together with the other filters is not known')].filter(Boolean).join('. ')
   return (
     <button type="button" {...rest} disabled={unusable} title={about || undefined} data-slot="facet" data-facet={name === 'fix' && value !== 'yes' ? name + '-' + value : name} aria-pressed={on} className={cn(facetLook, on && 'font-semibold')} onClick={change}>
       <i className={cn('grid size-4 shrink-0 place-items-center rounded-[3px] border', on ? 'border-action bg-action text-action-ink' : 'border-line-strong bg-pane')}>{on && <Check className="size-3" strokeWidth={3.5} />}</i>

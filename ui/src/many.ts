@@ -1,4 +1,5 @@
 // One decision for many findings: what it can be about, and its words.
+import { tr } from '@/lang'
 import type { Params } from './address'
 import type { BackCount, SetChoice, SetEnding } from './types'
 import { share, shortDate } from './words'
@@ -18,15 +19,15 @@ export const manyFile = ({ noFix, ...choice }: Choice): Record<string, string> =
 
 const left: Record<string, [one: string, many: string]> = {
   critical: ['critical', 'critical'],
-  exploited: ['known exploited', 'known exploited'],
-  likely: ['likely to be exploited soon', 'likely to be exploited soon'],
-  higher: ['with a higher severity', 'with a higher severity'],
-  unrated: ['without a severity', 'without a severity'],
-  decided: ['with a decision', 'with a decision'],
-  asked: ['awaiting approval', 'awaiting approval'],
-  unreported: ['no longer reported', 'no longer reported'],
-  listed: ['listed under another package', 'listed under another package'],
-  nobuild: ['on an image whose build is not known', 'on images whose build is not known'],
+  exploited: [tr('known exploited'), tr('known exploited')],
+  likely: [tr('likely to be exploited soon'), tr('likely to be exploited soon')],
+  higher: [tr('with a higher severity'), tr('with a higher severity')],
+  unrated: [tr('without a severity'), tr('without a severity')],
+  decided: [tr('with a decision'), tr('with a decision')],
+  asked: [tr('awaiting approval'), tr('awaiting approval')],
+  unreported: [tr('no longer reported'), tr('no longer reported')],
+  listed: [tr('listed under another package'), tr('listed under another package')],
+  nobuild: [tr('on an image whose build is not known'), tr('on images whose build is not known')],
 }
 export const leftWords = (why: string, count: number) => left[why]?.[count === 1 ? 0 : 1] ?? why
 
@@ -43,11 +44,11 @@ export function leftFilters(why: string, { package: pkg, noFix, group, team, sys
 
 /** How much of what is open on the hosts goes at once. From half of it on, the page warns. */
 export const shareText = (count: number, open: number) => ({
-  text: open ? share(count, open).replace('<', 'less than ').replace('>', 'more than ') : '0%',
+  text: open ? share(count, open).replace('<', tr('less than') + ' ').replace('>', tr('more than') + ' ') : '0%',
   most: !!open && 2 * count >= open,
 })
 
-const ends: Record<string, string> = { revoked: 'Revoked', rejected: 'Rejected', withdrawn: 'Withdrawn', undone: 'Undone', expired: 'Ended on its date', 'expired-without-approval': 'Ended without approval', unreadable: 'Cannot be read, so it holds for nothing' }
+const ends: Record<string, string> = { revoked: tr('Revoked'), rejected: tr('Rejected'), withdrawn: tr('Withdrawn'), undone: tr('Undone'), expired: tr('Ended on its date'), 'expired-without-approval': tr('Ended without approval'), unreadable: tr('Cannot be read, so it holds for nothing') }
 export const endText = ({ how, at }: SetEnding) => (ends[how] ?? how) + (at ? ' ' + shortDate(at.slice(0, 10)) : '')
 
 /** What came back and awaits review, apart from what is gone. */

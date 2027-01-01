@@ -1,3 +1,5 @@
+import { tr } from '@/lang'
+import { rich } from '@/rich'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useDeferredValue, useState, type ReactNode } from 'react'
 import * as api from '@/api'
@@ -6,18 +8,18 @@ import { closeDialog, type AssetToChange } from '@/panels'
 import { KindTag } from '@/parts/cells'
 import { Input } from '@/parts/ui/form'
 import { client, drawn, hostQuery, listQuery, refreshAndTell } from '@/queries'
-import { kindNames } from '@/scanners'
+import { aOneOf } from '@/scanners'
 import { messageOf } from '@/words'
 import { DialogFrame } from './DialogFrame'
 
 type Action = 'join' | 'separate' | 'remove'
-const done: Record<Action, string> = { join: 'Joined', separate: 'Separated', remove: 'Removed' }
-const verbs: Record<Action, string> = { join: 'Join', separate: 'Separate', remove: 'Remove' }
+const done: Record<Action, string> = { join: tr('Joined'), separate: tr('Separated'), remove: tr('Removed') }
+const verbs: Record<Action, string> = { join: tr('Join'), separate: tr('Separate'), remove: tr('Remove') }
 
 /** What happens to something that a scanner reported. Every choice says what it means for findings and decisions. */
 export function AssetDialog({ asset }: { asset: AssetToChange }) {
   const { id, scanner, kind, name, joined, shown, host } = asset
-  const one = kindNames[kind][0].toLowerCase()
+  const one = tr(kind)
   const [action, setAction] = useState<Action | null>(null)
   const [target, setTarget] = useState('')
   const [missing, setMissing] = useState('')
@@ -32,8 +34,8 @@ export function AssetDialog({ asset }: { asset: AssetToChange }) {
     },
   })
   function submit() {
-    if (!action) return setMissing('Choose what to do.')
-    if (action === 'join' && !target) return setMissing(`Choose the ${one} it belongs to.`)
+    if (!action) return setMissing(tr('Choose what to do.'))
+    if (action === 'join' && !target) return setMissing(tr('Choose the {one} it belongs to.', { one }))
     setMissing('')
     change.mutate(action)
   }
@@ -44,32 +46,26 @@ export function AssetDialog({ asset }: { asset: AssetToChange }) {
   const choice = { chosen: action, onChoose: choose }
   return (
     <DialogFrame
-      title={`Change this ${one}`}
+      title={tr('Change this {one}', { one })}
       about={
         <>
           <strong className="font-semibold"><KindTag kind={kind} />{name}</strong>
-          <span>Reported by {scanner}.{joined && shown !== name && ` In the list of hosts it is ${shown}.`}</span>
+          <span>{rich('Reported by {scanner}.{x2}', { scanner, x2: joined && shown !== name && ' ' + tr('In the list of hosts it is {shown}.', { shown }) })}</span>
         </>
       }
-      ok={action ? verbs[action] : 'Change'}
+      ok={action ? verbs[action] : tr('Change')}
       busy={change.isPending}
       error={missing || change.error}
       onSubmit={submit}
     >
       <fieldset className="grid gap-3">
-        <legend className="sr-only">What to do</legend>
-        <Choice {...choice} action="join" title={`Join with another ${one}`}>
-          For the same {one} under two names. The two become one: what both scanners find counts once, and the decisions of both apply.
-        </Choice>
+        <legend className="sr-only">{tr('What to do')}</legend>
+        <Choice {...choice} action="join" title={tr('Join with another {one}', { one })}>{rich('For the same {one} under two names. The two become one: what both scanners find counts once, and the decisions of both apply.', { one })}</Choice>
         {action === 'join' && <Targets kind={kind} name={name} own={host} chosen={target} onChoose={(next) => (setTarget(next), setMissing(''))} />}
         {joined && (
-          <Choice {...choice} action="separate" title="Separate">
-            For two different {one}s that were taken for one. It becomes {one === 'host' ? 'a host' : `an ${one}`} of its own with the findings of {scanner}, and gets back the decisions it had before. FlawForge does not join it by itself again.
-          </Choice>
+          <Choice {...choice} action="separate" title={tr('Separate')}>{rich('For two different {kinds} that were taken for one. It becomes {x2} of its own with the findings of {scanner}, and gets back the decisions it had before. FlawForge does not join it by itself again.', { kinds: tr(kind + 's'), x2: aOneOf({ [kind]: 1 }), scanner })}</Choice>
         )}
-        <Choice {...choice} action="remove" title="Remove">
-          FlawForge forgets what {scanner} said about it. {joined ? 'What the others find stays. The findings that only ' + scanner + ' has go away' : 'Its findings go away'} and do not count as fixed. Decisions stay stored: they apply again when {scanner} uploads a new report.
-        </Choice>
+        <Choice {...choice} action="remove" title={tr('Remove')}>{rich('FlawForge forgets what {scanner} said about it. {x2} and do not count as fixed. Decisions stay stored: they apply again when {scanner3} uploads a new report.', { scanner, x2: joined ? tr('What the others find stays. The findings that only {scanner} has go away', { scanner }) : tr('Its findings go away'), scanner3: scanner })}</Choice>
       </fieldset>
     </DialogFrame>
   )
@@ -104,11 +100,11 @@ function Targets({ kind, name, own, chosen, onChoose }: Pick<AssetToChange, 'kin
   // One more than is shown, because the asset itself can be among them.
   const { data, error } = useQuery({ ...listQuery('hosts', { params: { q, kind, sort: 'name', direction: 'asc' }, number: 1, rows: most + 2 }), meta: undefined, placeholderData: (before) => before })
   const found = (data?.items ?? []).filter((h) => h.id !== own).slice(0, most)
-  const one = kindNames[kind][0].toLowerCase()
+  const one = tr(kind)
   return (
     <div data-slot="targets" className="ml-6.5 grid gap-1.5">
-      <Input type="search" data-autofocus aria-label={`Find the ${one} it belongs to`} placeholder={`Find the ${one} it belongs to`} value={text} onChange={(e) => (setText(e.target.value), onChoose(''))} />
-      <div role="radiogroup" aria-label={`The ${one} it belongs to`} className="grid max-h-60 overflow-auto rounded-control border">
+      <Input type="search" data-autofocus aria-label={tr('Find the {one} it belongs to', { one })} placeholder={tr('Find the {one} it belongs to', { one })} value={text} onChange={(e) => (setText(e.target.value), onChoose(''))} />
+      <div role="radiogroup" aria-label={tr('The {one} it belongs to', { one })} className="grid max-h-60 overflow-auto rounded-control border">
         {found.map((h) => (
           <label key={h.id} className="flex cursor-pointer items-start gap-2.5 border-b px-2.5 py-1.5 last:border-b-0 hover:bg-hover">
             <input type="radio" name="target" value={h.id} className="mt-0.5 size-4 shrink-0 accent-action" checked={chosen === h.id} onChange={() => onChoose(h.id)} />
@@ -117,10 +113,10 @@ function Targets({ kind, name, own, chosen, onChoose }: Pick<AssetToChange, 'kin
             </span>
           </label>
         ))}
-        {data && !found.length && <p className="px-2.5 py-2 text-[13px] text-muted">No other {one} has this in its name, group or operating system.</p>}
+        {data && !found.length && <p className="px-2.5 py-2 text-[13px] text-muted">{rich('No other {one} has this in its name, group or operating system.', { one })}</p>}
         {error && <p className="px-2.5 py-2 text-[13px] text-late">{messageOf(error)}</p>}
       </div>
-      {(data?.total ?? 0) > found.length + 1 && <small className="text-xs text-muted">There are more. Type more of the name.</small>}
+      {(data?.total ?? 0) > found.length + 1 && <small className="text-xs text-muted">{tr('There are more. Type more of the name.')}</small>}
     </div>
   )
 }

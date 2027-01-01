@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { use } from 'react'
 import type { ReactNode } from 'react'
 import { linkTo, type PageName } from '@/address'
@@ -28,18 +29,18 @@ export function DecisionTable({ rows, page }: { rows: DecisionRow[]; page: PageN
   return (
     <Part value={use(Part) === 'page' ? 'page' : 'choice'}><Table>
       <TableHead>
-        <SortCell column="cve" name="Vulnerability" className="sm:w-40 desk:w-43 wide:w-44" />
-        <SortCell column="scope" name="Scope" className={cn('max-desk:hidden', empty && 'mid:w-41 wide:w-auto')} />
-        <SortCell column="state" name="Decision" className="w-36 max-sm:hidden desk:w-41 wide:w-65" />
-        <SortCell column="note" name={empty ? 'Why it covers nothing' : 'Note'} className={empty ? 'max-mid:hidden' : 'max-wide:hidden'} />
-        <SortCell column="owner" name="Owner" className={cn('w-34 full:w-48', ending ? 'max-full:hidden' : 'max-desk:hidden')} />
-        <SortCell column="saved" name="Saved by" className={cn('w-26 full:w-58', ending ? 'max-sm:hidden' : 'max-desk:hidden', ending || empty ? 'desk:w-43 mid:w-50 wide:w-46' : 'desk:w-34 mid:w-46')} />
+        <SortCell column="cve" name={tr('Vulnerability')} className="sm:w-40 desk:w-43 wide:w-44" />
+        <SortCell column="scope" name={tr('Scope')} className={cn('max-desk:hidden', empty && 'mid:w-41 wide:w-auto')} />
+        <SortCell column="state" name={tr('Decision')} className="w-36 max-sm:hidden desk:w-41 wide:w-65" />
+        <SortCell column="note" name={empty ? tr('Why it covers nothing') : tr('Note')} className={empty ? 'max-mid:hidden' : 'max-wide:hidden'} />
+        <SortCell column="owner" name={tr('Owner')} className={cn('w-34 full:w-48', ending ? 'max-full:hidden' : 'max-desk:hidden')} />
+        <SortCell column="saved" name={tr('Saved by')} className={cn('w-26 full:w-58', ending ? 'max-sm:hidden' : 'max-desk:hidden', ending || empty ? 'desk:w-43 mid:w-50 wide:w-46' : 'desk:w-34 mid:w-46')} />
         {/* Without a finding there are no hosts and no deadline, and the reason needs the room. */}
         {!empty && <SortCell column="hosts" name={headOf(data.kinds)} numeric className="w-17 max-sm:hidden wide:w-27 wide:whitespace-normal" />}
-        {!empty && <SortCell column="due" name="Due" numeric tail className={cn(dueHead, ending && 'max-desk:hidden')} />}
-        <SortCell column="expires" name="Expires (UTC)" className="w-29 max-sm:hidden wide:w-35" />
+        {!empty && <SortCell column="due" name={tr('Due')} numeric tail className={cn(dueHead, ending && 'max-desk:hidden')} />}
+        <SortCell column="expires" name={tr('Expires (UTC)')} className="w-29 max-sm:hidden wide:w-35" />
         <HeadCell className={ending ? 'w-46' : 'w-40'}>
-          <span className="sr-only">Actions</span>
+          <span className="sr-only">{tr('Actions')}</span>
         </HeadCell>
       </TableHead>
       <tbody>
@@ -55,7 +56,7 @@ export function DecisionTable({ rows, page }: { rows: DecisionRow[]; page: PageN
 
 /** The hosts a decision was saved for, by name. */
 function hostNames({ hostNames: names = [], count = 0 }: DecisionRow) {
-  return names.join(', ') + (count > names.length ? ` and ${num(count - names.length)} more` : '')
+  return names.join(', ') + (count > names.length ? ' ' + tr('and {x1} more', { x1: num(count - names.length) }) : '')
 }
 
 /** With `ending` the end date is what the row is about, so a narrow window shows it in place of the due date. */
@@ -70,10 +71,10 @@ function DecisionLine({ decision: e, ending, empty, children }: { decision: Deci
   const own = !e.revokes && !e.approves
   const scope = scopeText(e, data.kinds)
   const open = openText(e)
-  const short = open && `${num(e.unreviewed ?? 0)} open`
+  const short = open && tr('{x1} open', { x1: num(e.unreviewed ?? 0) })
   const day = localDay(e.at)
-  const line = [why, e.expires && `Ends ${shortDate(e.expires)}`, stateName(e.state), day, personOf(e), scope, short].filter(Boolean).join(', ')
-  const when = own ? `, ${countOf(e.count ?? 0, data.kinds)} when saved${e.future ? `, includes future ${manyOf(data.kinds)}` : ''}` : ''
+  const line = [why, e.expires && tr('Ends {expires}', { expires: shortDate(e.expires) }), stateName(e.state), day, personOf(e), scope, short].filter(Boolean).join(', ')
+  const when = own ? tr(', {x1} when saved{x2}', { x1: countOf(e.count ?? 0, data.kinds), x2: e.future ? tr(', includes future {kinds}', { kinds: manyOf(data.kinds) }) : '' }) : ''
   const covered = e.many ? num(e.covered ?? 0) : e.active ? num(e.covered ?? 0) : e.waiting && !e.future ? num(e.count ?? 0) : '–'
   return (
     <Row>
@@ -94,7 +95,7 @@ function DecisionLine({ decision: e, ending, empty, children }: { decision: Deci
         {/* The severity is never cut; the hosts have their full text as title. */}
         <span className="flex items-baseline gap-2">
           {/* With images and apps the words have no room here. They are in the title and in the head of the count. */}
-          <span className="min-w-0 truncate">{e.value === '*' && open && kindsOf(data.kinds).length > 1 ? `${num(e.holds ?? 0)} of ${num(e.inScope ?? 0)}` : scope}</span>
+          <span className="min-w-0 truncate">{e.value === '*' && open && kindsOf(data.kinds).length > 1 ? tr('{x1} of {x2}', { x1: num(e.holds ?? 0), x2: num(e.inScope ?? 0) }) : scope}</span>
           {/* What is left counts more than the severity, where there is no room for both. */}
           {open && (
             <small className="shrink-0 text-xs font-medium text-action">
@@ -111,19 +112,19 @@ function DecisionLine({ decision: e, ending, empty, children }: { decision: Deci
         {note && <small className={cn('ml-2 text-xs text-muted', note.look === 'late' && 'text-late', note.look === 'waits' && 'text-action')}>{note.text}</small>}
       </Cell>
       {why ? (
-        <Cell data-slot="empty" data-cut className="max-mid:hidden" title={[why, e.reason && 'Note: ' + e.reason].filter(Boolean).join('. ')}>{why}</Cell>
+        <Cell data-slot="empty" data-cut className="max-mid:hidden" title={[why, e.reason && tr('Note: {reason}', { reason: e.reason })].filter(Boolean).join('. ')}>{why}</Cell>
       ) : (
         <Cell data-cut className={cn('text-muted', empty ? 'max-mid:hidden' : 'max-wide:hidden')} title={e.reason}>{e.reason}</Cell>
       )}
       <Cell data-cut className={ending ? 'max-full:hidden' : 'max-desk:hidden'} title={e.owner}>{e.owner}</Cell>
-      <Cell data-cut data-slot="saved-by" className={ending ? 'max-sm:hidden' : 'max-desk:hidden'} title={who + (e.owner ? `. Owner: ${e.owner}` : '')}>
+      <Cell data-cut data-slot="saved-by" className={ending ? 'max-sm:hidden' : 'max-desk:hidden'} title={who + (e.owner ? tr('. Owner: {owner}', { owner: e.owner }) : '')}>
         {personOf(e)}
         <small className={cn('ml-2 text-xs text-muted full:hidden', !ending && !empty && !history && 'max-mid:hidden')}>{history ? momentWithYear(e.at) : day}</small>
         <small className="ml-2 text-xs text-muted max-full:hidden">{momentWithYear(e.at)}</small>
       </Cell>
       {!empty && <Cell numeric className="max-sm:hidden">{covered}</Cell>}
       {!empty && <DueCell due={e.due} overdue={e.overdue} className={cn(ending && 'max-desk:hidden')} />}
-      <Cell className={cn('max-sm:hidden', e.expires ? 'font-figures' : 'text-muted')}>{e.expires ? shortDate(e.expires) : own ? 'No end date' : '–'}</Cell>
+      <Cell className={cn('max-sm:hidden', e.expires ? 'font-figures' : 'text-muted')}>{e.expires ? shortDate(e.expires) : own ? tr('No end date') : '–'}</Cell>
       <Cell>
         <span className="flex justify-end gap-3">{children}</span>
       </Cell>
@@ -138,7 +139,7 @@ function Actions({ decision: e, page }: { decision: DecisionRow; page: PageName 
   if (e.many)
     return (
       <Button asChild variant="link">
-        <a data-open={e.id} href={linkTo('Many', { id: e.id })}>{e.mayApprove ? 'Review and approve' : 'Open'}</a>
+        <a data-open={e.id} href={linkTo('Many', { id: e.id })}>{e.mayApprove ? tr('Review and approve') : tr('Open#verb')}</a>
       </Button>
     )
   const revoke = () => dialog.set({ kind: 'revoke', decision: e })
@@ -150,14 +151,14 @@ function Actions({ decision: e, page }: { decision: DecisionRow; page: PageName 
       <>
         {page === 'Expiring' && e.expires && (
           <Button variant="link" data-extend={e.id} disabled={!!notEdit} title={notEdit} onClick={() => change(true)}>
-            Extend
+            {tr('Extend')}
           </Button>
         )}
         <Button variant="link" data-edit={e.id} disabled={!!notEdit} title={notEdit} onClick={() => change(false)}>
-          Edit
+          {tr('Edit')}
         </Button>
         <Button variant="link" data-revoke={e.id} disabled={!!off} title={off} onClick={revoke}>
-          Revoke
+          {tr('Revoke')}
         </Button>
       </>
     )
@@ -168,10 +169,10 @@ function Actions({ decision: e, page }: { decision: DecisionRow; page: PageName 
   return (
     <>
       <Button variant="link" data-approve={e.id} disabled={!!notApprove} title={notApprove} onClick={() => void approveOne(e, data.kinds).catch(report)}>
-        Approve
+        {tr('Approve')}
       </Button>
       <Button variant="link" data-revoke={e.id} disabled={!!notEnd} title={notEnd} onClick={revoke}>
-        {e.own ? 'Withdraw' : 'Reject'}
+        {e.own ? tr('Withdraw') : tr('Reject')}
       </Button>
     </>
   )

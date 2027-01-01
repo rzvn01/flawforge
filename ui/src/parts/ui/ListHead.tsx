@@ -1,4 +1,6 @@
 // Sorting and filtering by column for a list whose table has only the rows of one page: the list does it, for all pages.
+import { rich } from '@/rich'
+import { tr } from '@/lang'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { useState, type ComponentProps } from 'react'
 import { cn } from '@/lib/cn'
@@ -71,7 +73,7 @@ export function ListHead({ name, order, filtered, largestFirst = false, onSort, 
 /** Under the rows while a column is filtered: how many are left, and the way back. */
 export const FilterState = ({ rows, of, onClear }: { rows: number; of: number; onClear: () => void }) => (
   <p data-slot="table-state" className="flex flex-wrap gap-x-4 px-(--edge) py-2 text-[13px] text-muted print:hidden">
-    <span aria-live="polite">{num(rows)} of {num(of)} rows match the filter.</span>
-    <button type="button" data-action="clear-columns" className="text-action hover:underline" onClick={onClear}>Clear filter</button>
+    <span aria-live="polite">{rich('{rows} of {of} rows match the filter.', { rows: num(rows), of: num(of) })}</span>
+    <button type="button" data-action="clear-columns" className="text-action hover:underline" onClick={onClear}>{tr('Clear filter')}</button>
   </p>
 )

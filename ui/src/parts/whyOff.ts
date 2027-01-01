@@ -1,46 +1,47 @@
 // Why a control cannot be used now. It stays in sight and says so in its title.
+import { tr } from '@/lang'
 import type { Params } from '@/address'
 import { canDecide, decides } from '@/decisions'
 import { listed } from '@/scanners'
 import type { AssetKind, CveDetail, DecisionRow, Summary } from '@/types'
 
 type Who = Pick<Summary, 'user' | 'stale'>
-const paused = 'Decisions about what Wazuh reports are paused until it is read again'
-const readOnly = 'Your role can view findings, but not decide on them. Ask an analyst or an administrator'
+const paused = tr('Decisions about what Wazuh reports are paused until it is read again')
+const readOnly = tr('Your role can view findings, but not decide on them. Ask an analyst or an administrator')
 
 /** For what an analyst does besides decisions, such as "write comments". Nothing when the person can use it. */
 export function whyNotAnalyst({ user, stale }: Who, what: string) {
-  if (!user.edit) return user.teamDecides ? `Only people who see all hosts can ${what}` : `Only an analyst or an administrator can ${what}`
+  if (!user.edit) return user.teamDecides ? tr('Only people who see all hosts can {what}', { what }) : tr('Only an analyst or an administrator can {what}', { what })
   return stale ? paused : undefined
 }
 /** For what only administrators change, and what a demo does not do. */
 export function whyNotAdmin({ user, demo }: Pick<Summary, 'user' | 'demo'>, what: string) {
-  if (!user.admin) return `Only an administrator can ${what}`
-  return demo ? 'This is off in the demo' : undefined
+  if (!user.admin) return tr('Only an administrator can {what}', { what })
+  return demo ? tr('This is off in the demo') : undefined
 }
-export const whyNoTake = ({ user }: Pick<Summary, 'user'>) => (user.edit ? undefined : user.teamDecides ? 'Only analysts who see all hosts can assign findings to themselves' : 'Only analysts can assign findings to themselves')
+export const whyNoTake = ({ user }: Pick<Summary, 'user'>) => (user.edit ? undefined : user.teamDecides ? tr('Only analysts who see all hosts can assign findings to themselves') : tr('Only analysts can assign findings to themselves'))
 
 /** For connections and ticket systems, when the server does not let the pages change them. */
-export const switchedOff = 'Changes on this page are switched off by the configuration of the server'
+export const switchedOff = tr('Changes on this page are switched off by the configuration of the server')
 
 /** For what is about any host: requests, approvals and decisions for groups, with rules or for many findings. */
 export function whyNotAll({ user, stale }: Who) {
-  if (!user.edit) return user.teamDecides ? 'Your role decides on the hosts of your teams one by one' : readOnly
+  if (!user.edit) return user.teamDecides ? tr('Your role decides on the hosts of your teams one by one') : readOnly
   return stale ? paused : undefined
 }
 /** The same for many findings at once. `pending` is how many await review. */
-export const whyNotMany = (data: Who, pending = 1) => whyNotAll(data) ?? (pending ? undefined : 'No finding awaits review here')
+export const whyNotMany = (data: Who, pending = 1) => whyNotAll(data) ?? (pending ? undefined : tr('No finding awaits review here'))
 /** For many findings of a list with filters. Such a decision knows a group, a team and a kind; without the other filters it would cover what the list leaves out. */
 export function whyNotWithin({ critical, window, system, scanner, versions }: Params, kind: AssetKind = 'host') {
   const filters: [unknown, string][] = [
-    [critical === 'yes', `business-critical ${kind}s`],
-    [window, 'one maintenance window'],
-    [system, 'one edition and version of an operating system'], // a decision has whole families, such as Ubuntu 22.04
-    [scanner, 'one scanner'],
-    [versions === 'newest', 'the newest versions of images'],
+    [critical === 'yes', tr('business-critical {kinds}', { kinds: tr(kind + 's') })],
+    [window, tr('one maintenance window')],
+    [system, tr('one edition and version of an operating system')], // a decision has whole families, such as Ubuntu 22.04
+    [scanner, tr('one scanner')],
+    [versions === 'newest', tr('the newest versions of images')],
   ]
   const lost = filters.flatMap(([set, name]) => (set ? [name] : []))
-  return lost.length ? `A decision for many findings cannot be limited to ${listed(lost)}. Remove ${lost.length > 1 ? 'these filters' : 'this filter'} first` : undefined
+  return lost.length ? tr('A decision for many findings cannot be limited to {lost}. Remove {x2} first', { lost: listed(lost), x2: lost.length > 1 ? tr('these filters') : tr('this filter') }) : undefined
 }
 
 /** For decisions on single hosts. */
@@ -57,24 +58,24 @@ export const whyNoRule = (data: Summary, cve: Pick<CveDetail, 'hosts'>) => (data
 export function whyNoChange(data: Who, { byTeam, editWaiting }: Pick<DecisionRow, 'byTeam'> & Partial<Pick<DecisionRow, 'editWaiting'>>) {
   const { user, stale } = data
   if (!decides(user)) return readOnly
-  if (!user.edit && !byTeam) return 'Only an analyst or an administrator can change this decision'
+  if (!user.edit && !byTeam) return tr('Only an analyst or an administrator can change this decision')
   if (stale) return paused
-  return editWaiting ? 'An edit of this decision is awaiting approval' : undefined
+  return editWaiting ? tr('An edit of this decision is awaiting approval') : undefined
 }
 /** For the approval of one decision that waits. */
 export function whyNoApproval(data: Who & Pick<Summary, 'approval'>, decision: Pick<DecisionRow, 'byTeam' | 'mayApprove' | 'outdated'>) {
   const why = whyNoChange(data, { byTeam: decision.byTeam })
   if (why) return why
-  if (!decision.mayApprove) return data.approval === 'admin' ? 'Another administrator has to approve it' : 'Another person has to approve it'
-  return decision.outdated ? 'The decision that it changes has ended' : undefined
+  if (!decision.mayApprove) return data.approval === 'admin' ? tr('Another administrator has to approve it') : tr('Another person has to approve it')
+  return decision.outdated ? tr('The decision that it changes has ended') : undefined
 }
 /** For the approval of all that a page of the list shows and that can be approved from there. */
 export function whyNoneToApprove(data: Who & Pick<Summary, 'toApprove'>, rows: DecisionRow[]) {
   const why = whyNotAll(data)
   if (why) return why
-  if (!data.toApprove) return 'Nothing is awaiting your approval'
+  if (!data.toApprove) return tr('Nothing is awaiting your approval')
   if (rows.some(canApproveHere)) return
-  return rows.some((e) => e.many && e.mayApprove) ? 'Open a decision for many findings to look at its list and approve it' : 'Nothing on this page is for you to approve'
+  return rows.some((e) => e.many && e.mayApprove) ? tr('Open a decision for many findings to look at its list and approve it') : tr('Nothing on this page is for you to approve')
 }
 /** Nobody approves a decision for many findings without its list. */
 export const canApproveHere = (e: DecisionRow) => !!e.mayApprove && !e.outdated && !e.many

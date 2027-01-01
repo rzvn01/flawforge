@@ -1,4 +1,6 @@
 // The keyboard of the workbench: through the list, and one key for each decision. The keys stand on the screen.
+import { many, tr } from '@/lang'
+import { rich } from '@/rich'
 import { useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { isUndecided, stateName } from '@/decisions'
 import { useLayout } from '@/layout'
@@ -19,7 +21,7 @@ import type { HostList } from './cve/hostList'
 
 const decisionKeys: Partial<Record<string, string>> = { investigating: 'i', 'remediation-required': 'r', 'risk-accepted': 'a', 'not-affected': 'n', 'false-positive': 'f', fixed: 'm', duplicate: 'd' }
 /** The bar is narrow, so two names are shorter there; "?" has them in full. */
-const shortNames: Partial<Record<string, string>> = { 'remediation-required': 'Remediate', 'risk-accepted': 'Accept' }
+const shortNames: Partial<Record<string, string>> = { 'remediation-required': tr('Remediate'), 'risk-accepted': tr('Accept') }
 /** The server takes no more hosts one by one; a rule covers any number. */
 const mostHosts = 5000
 
@@ -133,7 +135,7 @@ export function ListKeys() {
     return true
   })
   const open = useStore(cvePanel)
-  return on && <p role="status" className="sr-only">{open && `${open.id} is open beside the list.`}</p>
+  return on && <p role="status" className="sr-only">{open && tr('{id} is open beside the list.', { id: open.id })}</p>
 }
 
 /** What the open CVE can be decided with, and for which hosts: those that are ticked, or else those of the list. */
@@ -149,10 +151,10 @@ export function DecideBar({ cve, list }: { cve: CveDetail; list: HostList }) {
   const hosts = ticked ? cve.hosts.filter((h) => list.chosen.has(h.id)) : undecided
   const [decided] = listed
   const nothing = !decided
-    ? 'Nothing is listed to decide on.'
+    ? tr('Nothing is listed to decide on.')
     : listed.length === 1
-      ? `${decided.name} has a decision. Tick it if you want to change it.`
-      : `All ${countOf(listed.length, countKinds(listed))} have a decision. Tick those that you want to change.`
+      ? tr('{name} has a decision. Tick it if you want to change it.', { name: decided.name })
+      : tr('All {length} have a decision. Tick those that you want to change.', { length: countOf(listed.length, countKinds(listed)) })
   const [first] = hosts
   const kinds = countKinds(hosts)
   const states = data.states.filter((s) => decisionKeys[s])
@@ -176,24 +178,22 @@ export function DecideBar({ cve, list }: { cve: CveDetail; list: HostList }) {
     const state = states.find((s) => decisionKeys[s] === letter)
     if (!state) return false
     if (e.repeat) return true
-    if (elsewhere) notify(`${other} is chosen in the list, and ${cve.id} is open. Press Enter to open the chosen one.`)
+    if (elsewhere) notify(tr('{other} is chosen in the list, and {id} is open. Press Enter to open the chosen one.', { other, id: cve.id }))
     else if (usable) decide(state)
     else if (!first) notify(nothing)
     return true
   })
   return (
-    <section data-slot="decide" aria-label="Decide" className="grid shrink-0 gap-1.5 border-t bg-raised px-(--edge) py-2">
+    <section data-slot="decide" aria-label={tr('Decide')} className="grid shrink-0 gap-1.5 border-t bg-raised px-(--edge) py-2">
       <p data-slot="decide-on" className={cn('-mx-2 rounded-control px-2 py-0.5 text-[13px]', all && !off ? 'bg-warn-soft text-warn' : 'text-muted')}>
         {off ? (
           off + '.'
         ) : !first ? (
           nothing
         ) : hosts.length > mostHosts ? (
-          `More than ${num(mostHosts)} are listed: tick some of them, or create a rule.`
+          tr('More than {mostHosts} are listed: tick some of them, or create a rule.', { mostHosts: num(mostHosts) })
         ) : (
-          <>
-            A key decides for <strong className="font-semibold">{ticked ? countOf(hosts.length, kinds, 'ticked ') : !all && !some ? first.name : some ? `the ${countOf(hosts.length, kinds)} that ${hosts.length === 1 ? 'awaits' : 'await'} review` : `all ${countOf(hosts.length, kinds)} listed`}</strong>. You see the effect before it is saved.
-          </>
+          <>{rich('A key decides for {strong}. You see the effect before it is saved.', { strong: <strong className="font-semibold">{ticked ? countOf(hosts.length, kinds, 'ticked ') : !all && !some ? first.name : some ? many(hosts.length, 'the {length} that awaits review', 'the {length} that await review', { length: countOf(hosts.length, kinds) }) : tr('all {length} listed', { length: countOf(hosts.length, kinds) })}</strong> })}</>
         )}
       </p>
       <div className="flex flex-wrap items-center gap-0.5">
@@ -210,11 +210,11 @@ export function DecideBar({ cve, list }: { cve: CveDetail; list: HostList }) {
 }
 
 const listKeys: [string[], string][] = [
-  [['J', '↓'], 'Next row; a finding that is open follows'],
-  [['K', '↑'], 'Previous row'],
-  [['Enter'], 'Open the row'],
-  [['/'], 'Search the list'],
-  [['Esc'], 'Close the finding'],
+  [['J', '↓'], tr('Next row; a finding that is open follows')],
+  [['K', '↑'], tr('Previous row')],
+  [[tr('Enter')], tr('Open the row')],
+  [['/'], tr('Search the list')],
+  [[tr('Esc')], tr('Close the finding')],
 ]
 /** All the keys, and the way to turn them off, for people whose own tools use letters. */
 function KeysButton({ states }: { states: string[] }) {
@@ -223,10 +223,10 @@ function KeysButton({ states }: { states: string[] }) {
   useLayoutEffect(() => () => document.getElementById('all-keys')?.hidePopover(), [])
   return (
     <>
-      <Button variant="ghost" size="small" data-action="keys" className="ml-auto" popoverTarget="all-keys" aria-label="All keys" title="All keys">
+      <Button variant="ghost" size="small" data-action="keys" className="ml-auto" popoverTarget="all-keys" aria-label={tr('All keys')} title={tr('All keys')}>
         <Key>?</Key>
       </Button>
-      <div id="all-keys" popover="auto" role="group" aria-label="Keys" className="fixed inset-auto right-3 bottom-32 m-0 w-88 rounded-control border border-line-strong bg-pane p-4 text-ink shadow-lg">
+      <div id="all-keys" popover="auto" role="group" aria-label={tr('Keys')} className="fixed inset-auto right-3 bottom-32 m-0 w-88 rounded-control border border-line-strong bg-pane p-4 text-ink shadow-lg">
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1.5 text-[13px]">
           {listKeys.map(([keys, text]) => (
             <KeyLine key={text} keys={keys} text={text} />
@@ -237,7 +237,7 @@ function KeysButton({ states }: { states: string[] }) {
         </dl>
         <label className="mt-3 flex items-center gap-2 border-t pt-3">
           <Checkbox name="keys" checked={on} onChange={(e) => setKeysOn(e.target.checked)} />
-          Use these keys in this browser
+          {tr('Use these keys in this browser')}
         </label>
       </div>
     </>
@@ -255,10 +255,10 @@ export function NothingOpen() {
   const { page } = useShown()
   if (page !== 'Vulnerabilities') return null
   return (
-    <aside data-slot="nothing-open" aria-label="Open finding" className="hidden grid-rows-[minmax(0,1fr)_auto] border-l desk:grid">
+    <aside data-slot="nothing-open" aria-label={tr('Open finding')} className="hidden grid-rows-[minmax(0,1fr)_auto] border-l desk:grid">
       <div className="grid place-content-center gap-1 px-8 text-center text-muted">
-        <strong className="font-semibold text-ink">No finding is open</strong>
-        <p className="max-w-[46ch]">Choose one in the list, with the mouse or with J, K and Enter. After a decision the next one opens.</p>
+        <strong className="font-semibold text-ink">{tr('No finding is open')}</strong>
+        <p className="max-w-[46ch]">{tr('Choose one in the list, with the mouse or with J, K and Enter. After a decision the next one opens.')}</p>
       </div>
       <div className="flex border-t bg-raised px-(--edge) py-2"><KeysButton states={[]} /></div>
     </aside>

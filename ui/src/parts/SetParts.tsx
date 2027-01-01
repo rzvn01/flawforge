@@ -1,15 +1,15 @@
+import { rich, richMany } from '@/rich'
+import { tr } from '@/lang'
 import { linkTo, linkToCve } from '@/address'
 import { leftFilters, leftWords, type Choice } from '@/many'
 import type { SetPreview } from '@/types'
-import { levelName, levels, num, plural } from '@/words'
+import { levelName, levels, num } from '@/words'
 
 /** What belongs to a choice and is not on its list. It stays open, or keeps its decision. */
 export function LeftOut({ left, choice }: { left: SetPreview['leftOut']; choice: Choice }) {
-  if (!left.length) return <span data-slot="left-out">Nothing was left out.</span>
+  if (!left.length) return <span data-slot="left-out">{tr('Nothing was left out.')}</span>
   return (
-    <span data-slot="left-out">
-      Left out, and not accepted:{' '}
-      {left.map(({ why, count }, i) => {
+    <span data-slot="left-out">{rich('Left out, and not accepted: {x1}.', { x1: left.map(({ why, count }, i) => {
         const to = leftFilters(why, choice)
         const text = `${num(count)} ${leftWords(why, count)}`
         return (
@@ -18,9 +18,7 @@ export function LeftOut({ left, choice }: { left: SetPreview['leftOut']; choice:
             {to ? <a className="underline underline-offset-3 hover:text-action" target="_blank" rel="noreferrer" href={linkTo('Vulnerabilities', to)}>{text}</a> : text}
           </span>
         )
-      })}
-      .
-    </span>
+      }) })}</span>
   )
 }
 
@@ -28,7 +26,7 @@ export function LeftOut({ left, choice }: { left: SetPreview['leftOut']; choice:
 export function SetCves({ top, more, on, moreHosts }: { top: SetPreview['top']; more: number; on: SetPreview['topHosts']; moreHosts: number }) {
   return (
     <details>
-      <summary className="cursor-pointer text-action">The CVEs with the highest rating, and the hosts with the most</summary>
+      <summary className="cursor-pointer text-action">{tr('The CVEs with the highest rating, and the hosts with the most')}</summary>
       <div className="grid gap-x-6 gap-y-2 pt-1.5 sm:grid-cols-2">
         <ul>
           {top.map((c) => (
@@ -37,7 +35,7 @@ export function SetCves({ top, more, on, moreHosts }: { top: SetPreview['top']; 
               <span className="text-muted">{levelName(levels.indexOf(c.severity))}, {num(c.hosts)}</span>
             </li>
           ))}
-          {more > 0 && <li className="text-muted">and {plural(more, 'more CVE')}</li>}
+          {more > 0 && <li className="text-muted">{richMany(more, 'and {n} more CVE', 'and {n} more CVEs', {  })}</li>}
         </ul>
         <ul>
           {on.map((h) => (
@@ -46,7 +44,7 @@ export function SetCves({ top, more, on, moreHosts }: { top: SetPreview['top']; 
               <span className="shrink-0 text-muted">{num(h.count)}</span>
             </li>
           ))}
-          {moreHosts > 0 && <li className="text-muted">and {num(moreHosts)} more</li>}
+          {moreHosts > 0 && <li className="text-muted">{rich('and {moreHosts} more', { moreHosts: num(moreHosts) })}</li>}
         </ul>
       </div>
     </details>

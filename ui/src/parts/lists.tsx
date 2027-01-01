@@ -1,4 +1,6 @@
 // The controls above a list. What they show is what is on screen; what they do goes to the address.
+import { rich } from '@/rich'
+import { tr } from '@/lang'
 import { ArrowDown, ArrowUp, ArrowUpDown, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { filterBy, filterInPlace, forgetTyped, sortBy, typedText, typeSearch, useKnown } from '@/filters'
@@ -13,7 +15,7 @@ import { Input, Select } from './ui/form'
 import { HeadCell } from './ui/table'
 
 /** What is typed goes into the address, so Back, reload and shared links keep it. */
-export function SearchBox({ name = 'Search', hint, onType }: { name?: string; hint: string; onType?: (text: string) => void }) {
+export function SearchBox({ name = tr('Search'), hint, onType }: { name?: string; hint: string; onType?: (text: string) => void }) {
   const shown = useShown()
   const [text, setText] = useState(shown.params.q ?? '')
   const [seen, setSeen] = useState(shown)
@@ -44,10 +46,7 @@ export function Filters({ className, children }: { className?: string; children:
   return (
     <div data-slot="filters" data-open={open || undefined} className={cn('flex flex-wrap gap-2 px-(--edge) py-2 max-desk:grid max-desk:grid-cols-4 max-sm:grid-cols-2', !open && 'max-sm:[&>:not([data-slot=search],[data-action=phone-filters],[data-drop])]:hidden', className)}>
       {/* A phone has no room for all of them above the first row, so there one button holds them and says how many are set. */}
-      <Button data-action="phone-filters" aria-expanded={open} className="order-first col-span-2 sm:hidden" onClick={() => setOpen(!open)}>
-        <SlidersHorizontal />
-        Filters{set > 0 && ` (${set})`}
-      </Button>
+      <Button data-action="phone-filters" aria-expanded={open} className="order-first col-span-2 sm:hidden" onClick={() => setOpen(!open)}>{rich('{slidershorizontal}Filters{x1}', { slidershorizontal: <SlidersHorizontal />, x1: set > 0 && ` (${set})` })}</Button>
       {children}
     </div>
   )
@@ -86,15 +85,15 @@ export function FilterSelect({ name, label, options, first, inPlace, unusable, c
 
 /** Takes all filters away at once. */
 export const ResetButton = ({ off, onClick }: { off: boolean; onClick: () => void }) => (
-  <Button variant="link" data-action="clear" disabled={off} title={off ? 'No filter is set' : undefined} onClick={onClick}>
-    Reset
+  <Button variant="link" data-action="clear" disabled={off} title={off ? tr('No filter is set') : undefined} onClick={onClick}>
+    {tr('Reset')}
   </Button>
 )
 
 /** A filter without a control of its own: the button takes it away and leaves the others. */
 export function DropFilter({ names, text }: { names: string[]; text: string }) {
   return (
-    <Button data-drop={names.join(' ')} title="Remove this filter" onClick={() => filterBy(Object.fromEntries(names.map((name) => [name, undefined])))}>
+    <Button data-drop={names.join(' ')} title={tr('Remove this filter')} onClick={() => filterBy(Object.fromEntries(names.map((name) => [name, undefined])))}>
       <span className="max-w-60 truncate">{text}</span>
       <X />
     </Button>
@@ -105,7 +104,7 @@ export function DropFilter({ names, text }: { names: string[]; text: string }) {
 export function ColumnsFilter() {
   const { params } = useShown()
   const set = Object.keys(readColumns(params)).map((name) => columnNames[name] ?? nameOf(name))
-  return set.length > 0 && <DropFilter names={['columns']} text={`Column${set.length > 1 ? 's' : ''}: ${set.join(', ')}`} />
+  return set.length > 0 && <DropFilter names={['columns']} text={tr('Column{x1}: {x2}', { x1: set.length > 1 ? 's' : '', x2: set.join(', ') })} />
 }
 
 /** Hosts, images or apps: a choice that stays on the way through the menu, so it is easy to leave again. */
@@ -113,9 +112,9 @@ export function KindSelect({ options, unusable }: { options: readonly Option[]; 
   const { kind } = useShown().params
   return (
     <span className="flex gap-1 [&>select]:min-w-0 [&>select]:flex-1">
-      <BarFilter name="kind" label="Kind" first="All kinds" options={options} unusable={unusable} />
+      <BarFilter name="kind" label={tr('Kind')} first={tr('All kinds')} options={options} unusable={unusable} />
       {kind && options.length > 0 && (
-        <Button size="icon" data-drop="kind" aria-label="Show all kinds" title="Show all kinds" onClick={() => filterBy({ kind: undefined })}>
+        <Button size="icon" data-drop="kind" aria-label={tr('Show all kinds')} title={tr('Show all kinds')} onClick={() => filterBy({ kind: undefined })}>
           <X />
         </Button>
       )}

@@ -1,3 +1,5 @@
+import { tr } from '@/lang'
+import { rich } from '@/rich'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkTo, type Params } from '@/address'
 import { go, useShown } from '@/navigation'
@@ -32,18 +34,18 @@ export function Maintenance() {
   const { plan } = usePlan({})
   return (
     <>
-      <PageHeader title="Maintenance" about="The next maintenance windows, with their hosts and the updates to install." />
+      <PageHeader title={tr('Maintenance')} about={tr('The next maintenance windows, with their hosts and the updates to install.')} />
       <Choices plan={plan} updates={false} />
-      <section data-slot="windows" className="min-w-0 border-t" aria-label="Maintenance">
+      <section data-slot="windows" className="min-w-0 border-t" aria-label={tr('Maintenance')}>
         {plan.windows.length ? (
           <Table>
             <TableHead>
-              <HeadCell className="w-32">Day</HeadCell>
-              <HeadCell className="w-40 max-sm:hidden">Window</HeadCell>
-              <HeadCell className="max-desk:hidden">Host groups</HeadCell>
-              <HeadCell>Updates</HeadCell>
-              <HeadCell numeric className="w-19">Hosts</HeadCell>
-              <HeadCell numeric className="w-24 max-sm:hidden">Critical</HeadCell>
+              <HeadCell className="w-32">{tr('Day')}</HeadCell>
+              <HeadCell className="w-40 max-sm:hidden">{tr('Window')}</HeadCell>
+              <HeadCell className="max-desk:hidden">{tr('Host groups')}</HeadCell>
+              <HeadCell>{tr('Updates')}</HeadCell>
+              <HeadCell numeric className="w-19">{tr('Hosts')}</HeadCell>
+              <HeadCell numeric className="w-24 max-sm:hidden">{tr('Critical#count')}</HeadCell>
             </TableHead>
             <tbody>
               {plan.windows.map((w) => (
@@ -52,24 +54,22 @@ export function Maintenance() {
             </tbody>
           </Table>
         ) : (
-          <NoRows>None of these hosts has a maintenance window ahead.</NoRows>
+          <NoRows>{tr('None of these hosts has a maintenance window ahead.')}</NoRows>
         )}
-        <p className="px-(--edge) py-2 text-[13px] text-muted">
-          "none set": these hosts have no maintenance window. {user.admin ? <a className="text-action underline underline-offset-3" href="/settings/host-facts">Set one under Settings, Host facts</a> : 'An administrator sets one under Settings, Host facts'}.
-        </p>
+        <p className="px-(--edge) py-2 text-[13px] text-muted">{rich('"none set": these hosts have no maintenance window. {x1}.', { x1: user.admin ? <a className="text-action underline underline-offset-3" href="/settings/host-facts">{tr('Set one under Settings, Host facts')}</a> : tr('An administrator sets one under Settings, Host facts') })}</p>
       </section>
     </>
   )
 }
 function WindowRow({ window: w, plan }: { window: PlanWindow; plan: Plan }) {
   const names = w.steps.flatMap(({ n }) => plan.steps[n - 1]?.name ?? [])
-  const text = names.slice(0, 4).join(', ') + (names.length > 4 ? ` and ${num(names.length - 4)} more` : '')
+  const text = names.slice(0, 4).join(', ') + (names.length > 4 ? ' ' + tr('and {x1} more', { x1: num(names.length - 4) }) : '')
   const [only, ...others] = w.names ?? []
   const to: Params | undefined = only && !others.length ? { window: only } : undefined
   return (
     <Row data-window={w.day} onClick={to && inRow(() => go('Plan', to))}>
-      <Cell>{w.day ? shortDate(w.day) : 'No day'}</Cell>
-      <Cell data-cut className="max-sm:hidden">{w.names?.join(', ') ?? 'none set'}</Cell>
+      <Cell>{w.day ? shortDate(w.day) : tr('No day')}</Cell>
+      <Cell data-cut className="max-sm:hidden">{w.names?.join(', ') ?? tr('none set')}</Cell>
       <Cell data-cut className="max-desk:hidden" title={w.groups.join(', ')}>{w.groups.join(', ') || '–'}</Cell>
       <Cell data-cut title={names.join(', ')} className="font-semibold">{to ? <RowLink data-cut href={linkTo('Plan', to)}>{text}</RowLink> : text}</Cell>
       <Cell numeric>{num(w.hosts)}</Cell>

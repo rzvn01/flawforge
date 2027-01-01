@@ -1,3 +1,4 @@
+import { many, tr } from '@/lang'
 import { stateName } from '@/decisions'
 import { filterBy } from '@/filters'
 import { cn } from '@/lib/cn'
@@ -17,7 +18,7 @@ export function StatusFilter({ narrowed, counts }: { /** The list is not of all 
   const all = sum(counts.states)
   const choices = [{ state: '', n: all }, ...data.states.map((state, i) => ({ state, n: counts.states[i] ?? 0 }))]
   return (
-    <FacetGroup slot="status" title="Status" names={['state', 'unconfirmed', 'unreported', 'why']}>
+    <FacetGroup slot="status" title={tr('Status')} names={['state', 'unconfirmed', 'unreported', 'why']}>
       {choices.map(({ state, n }) => {
         const chosen = (params.state ?? '') === state
         return (
@@ -34,23 +35,23 @@ export function StatusFilter({ narrowed, counts }: { /** The list is not of all 
             // Choosing the same status again changes nothing.
             onClick={() => chosen || filterBy({ state })}
           >
-            {state ? stateName(state) : 'All findings'}
+            {state ? stateName(state) : tr('All findings')}
             <b className={cn(facetCount, 'font-normal', chosen && 'text-ink')}>{num(n)}</b>
           </button>
         )
       })}
-      <TickFilter name="unconfirmed" count={counts.unconfirmed} late={counts.unconfirmed > 0} title={`Marked as fixed, but ${aScanner(data)} still reports them after ${plural(data.fixVerifyDays, 'day')}`}>
-        Fix not confirmed
+      <TickFilter name="unconfirmed" count={counts.unconfirmed} late={counts.unconfirmed > 0} title={many(data.fixVerifyDays, 'Marked as fixed, but {data} still reports them after {n} day', 'Marked as fixed, but {data} still reports them after {n} days', { data: aScanner(data) })}>
+        {tr('Fix not confirmed')}
       </TickFilter>
-      <TickFilter name="unreported" count={counts.unreported} title="No scanner reports them any more, but nothing proves a fix">
-        No longer reported
+      <TickFilter name="unreported" count={counts.unreported} title={tr('No scanner reports them any more, but nothing proves a fix')}>
+        {tr('No longer reported')}
       </TickFilter>
-      <TickFilter name="why" value={signedOut} count={counts.unlisted} title="Their program is not in the list of its host any more, which does not prove that it was removed">
+      <TickFilter name="why" value={signedOut} count={counts.unlisted} title={tr('Their program is not in the list of its host any more, which does not prove that it was removed')}>
         {whyName(signedOut)}
       </TickFilter>
       {data.fixed30 != null && !narrowed && (
-        <a className={cn(facetLook, 'text-muted hover:bg-hover')} data-slot="facet" data-facet="fixed" href="/reports/fixes?change=fixed" title="Findings whose fix was confirmed in the last 30 days">
-          <span className="min-w-0 truncate">Fixed, 30 days</span>
+        <a className={cn(facetLook, 'text-muted hover:bg-hover')} data-slot="facet" data-facet="fixed" href="/reports/fixes?change=fixed" title={tr('Findings whose fix was confirmed in the last 30 days')}>
+          <span className="min-w-0 truncate">{tr('Fixed, 30 days')}</span>
           <b className={cn(facetCount, 'font-normal')}>{num(data.fixed30)}</b>
         </a>
       )}

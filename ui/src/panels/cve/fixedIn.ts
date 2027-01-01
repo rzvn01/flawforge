@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { noFixNames } from '@/noFix'
 import type { CveHost, Installed } from '@/types'
 import { windowsUpdateText } from '@/windowsUpdate'
@@ -13,5 +14,5 @@ export function fixedIn(hosts: Pick<CveHost, 'id' | 'noFix'>[], installed: Parti
   const most = 3
   // Without any version, the reason says more than nothing: the one that leaves the least hope.
   if (!all.length) return Object.keys(noFixNames).slice(1).reverse().flatMap((id) => (hosts.some((h) => h.noFix === id) ? [noFixNames[id] ?? ''] : []))[0] ?? ''
-  return all.slice(0, most).join('; ') + (all.length > most ? ` and ${all.length - most} more` : '')
+  return all.slice(0, most).join('; ') + (all.length > most ? ' ' + tr('and {x1} more', { x1: all.length - most }) : '')
 }

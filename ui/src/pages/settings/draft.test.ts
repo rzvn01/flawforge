@@ -15,7 +15,7 @@ const values: SettingValues = {
   scanDays: 14,
   support: [{ match: 'Contract', until: '2028-10-10', paid: true, reason: '' }],
   notice: '',
-  appearance: { look: 'flawforge', mode: 'system', density: 'compact', layout: 'classic', overview: '', accent: '', organization: '' },
+  appearance: { look: 'flawforge', mode: 'system', density: 'compact', layout: 'classic', language: 'auto', overview: '', accent: '', organization: '' },
   approval: 'off',
   reasonRequired: 'critical',
   teamReaderNotes: 'hidden',

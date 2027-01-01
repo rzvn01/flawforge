@@ -1,3 +1,5 @@
+import { tr } from '@/lang'
+import { rich } from '@/rich'
 import type { TicketRow } from '@/types'
 import { useData } from '@/queries'
 import { cn } from '@/lib/cn'
@@ -16,7 +18,7 @@ export function SystemField({ team }: { team: string }) {
   if (systems.length < 2) return null
   const usual = systems.find((s) => s.teams.includes(team)) ?? systems.find((s) => !s.teams.length) ?? systems[0]
   return (
-    <Field name="Ticket system">
+    <Field name={tr('Ticket system')}>
       <Select key={team} name="system" defaultValue={usual?.id}>
         {systems.map((s) => (
           <option key={s.id} value={s.id}>{s.name}</option>
@@ -33,7 +35,7 @@ export function AgainField({ tickets }: { tickets: TicketRow[] }) {
   return (
     <label className="grid cursor-pointer grid-cols-[16px_minmax(0,1fr)] gap-x-2.5 text-[13px]">
       <Checkbox name="again" value="yes" className="mt-0.5" />
-      <span>Also for what has a ticket. FlawForge cannot see whether {unknown.slice(0, 3).map((t) => t.number ?? 'it').join(', ')} is still open.</span>
+      <span>{rich('Also for what has a ticket. FlawForge cannot see whether {x1} is still open.', { x1: unknown.slice(0, 3).map((t) => t.number ?? tr('it')).join(', ') })}</span>
     </label>
   )
 }

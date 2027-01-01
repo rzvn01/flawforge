@@ -1453,6 +1453,8 @@ export interface Look {
   mode: string
   density: string
   layout: string
+  /** auto, or a code such as de. */
+  language: string
   /** The blocks of Overview, see src/pages/overview/blocks.ts. */
   overview: string
 }

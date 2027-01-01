@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { createContext, use, useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { useLayout } from '@/layout'
 import { cn } from '@/lib/cn'
@@ -46,7 +47,7 @@ export function PartTabs() {
     document.getElementById('tab-' + next.name)?.focus()
   }
   return (
-    <div role="tablist" aria-label="Parts of this page" className={cn(tabList, 'border-b')}>
+    <div role="tablist" aria-label={tr('Parts of this page')} className={cn(tabList, 'border-b')}>
       {parts.map(({ name, title }, i) => (
         <button key={name} id={'tab-' + name} type="button" role="tab" aria-selected={name === current} aria-controls={'part-' + name} tabIndex={name === current ? 0 : -1} className={tabLook} onClick={() => choose(name)} onKeyDown={(e) => move(e, i)}>
           {title}

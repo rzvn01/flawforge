@@ -1,3 +1,4 @@
+import { tr } from '@/lang'
 import { useQueryErrorResetBoundary } from '@tanstack/react-query'
 import { RefreshCw } from 'lucide-react'
 import { Component, startTransition, useEffect, type ReactNode } from 'react'
@@ -50,7 +51,7 @@ class Boundary extends Component<Props & { onReset: () => void }, { error: unkno
           <ErrorText>{messageOf(error)}</ErrorText>
           <Button onClick={this.press}>
             <RefreshCw />
-            Try again
+            {tr('Try again')}
           </Button>
           {way}
         </section>
@@ -58,10 +59,10 @@ class Boundary extends Component<Props & { onReset: () => void }, { error: unkno
     if (error instanceof StartingError) return <Starting onReady={this.tryAgain} />
     return (
       <div>
-        <PageHeader title="This page could not be loaded" about={messageOf(error)}>
+        <PageHeader title={tr('This page could not be loaded')} about={messageOf(error)}>
           <Button variant="primary" data-action="retry" onClick={this.press}>
             <RefreshCw />
-            Try again
+            {tr('Try again')}
           </Button>
         </PageHeader>
         <LoadingPageGoes />
@@ -104,8 +105,8 @@ function Starting({ onReady }: { onReady: () => void }) {
         <div className="boot-bar">
           <i />
         </div>
-        <p className="boot-title">Loading the vulnerability inventory</p>
-        <p className="boot-line">After a restart this takes a few minutes. This page continues on its own.</p>
+        <p className="boot-title">{tr('Loading the vulnerability inventory')}</p>
+        <p className="boot-line">{tr('After a restart this takes a few minutes. This page continues on its own.')}</p>
       </div>
     </div>
   )

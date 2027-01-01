@@ -1,3 +1,5 @@
+import { rich } from '@/rich'
+import { tr } from '@/lang'
 import { Field, Select } from '@/parts/ui/form'
 import { num } from '@/words'
 
@@ -13,13 +15,11 @@ interface Props {
 }
 /** Whether a decision is for any version of an image or only for what is on screen. */
 export function VersionField({ these, count, any, fixed, onChange }: Props) {
-  const hint = fixed ? 'A fix is in one version. When a later one still has the finding, it awaits review again.' : any ? 'Versions that come later are covered too, up to this severity. Choose the other one when the reason is only true for this build.' : 'The next version awaits review again.'
+  const hint = fixed ? tr('A fix is in one version. When a later one still has the finding, it awaits review again.') : any ? tr('Versions that come later are covered too, up to this severity. Choose the other one when the reason is only true for this build.') : tr('The next version awaits review again.')
   return (
-    <Field name="Applies to" hint={hint}>
+    <Field name={tr('Applies to')} hint={hint}>
       <Select name="versions" value={any && !fixed ? 'any' : 'this'} onChange={(e) => onChange(e.target.value === 'any')}>
-        <option value="any" disabled={fixed}>
-          Any version of the image{count ? ` (${num(count)} now)` : ''}
-        </option>
+        <option value="any" disabled={fixed}>{rich('Any version of the image{x1}', { x1: count ? tr(' ({count} now)', { count: num(count) }) : '' })}</option>
         <option value="this">{these}</option>
       </Select>
     </Field>

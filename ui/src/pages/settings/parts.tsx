@@ -1,3 +1,5 @@
+import { rich } from '@/rich'
+import { tr } from '@/lang'
 import { Plus } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Button } from '@/parts/ui/button'
@@ -21,11 +23,9 @@ export function Section({ title, about, keys, settings, onReset, children }: Sec
     <section className="min-w-0 border-t px-(--edge) py-4">
       <div className="flex flex-wrap items-baseline gap-x-4">
         <h2 className="text-base font-semibold">{title}</h2>
-        {own.length > 0 && <span className="text-[13px] text-action">Changed in the app</span>}
+        {own.length > 0 && <span className="text-[13px] text-action">{tr('Changed in the app')}</span>}
         {own.map((key) => (
-          <Button key={key} variant="link" className="text-[13px]" data-reset={key} onClick={() => onReset(key)}>
-            Reset{keys.length > 1 && ' ' + settingNames[key].toLowerCase()} to the configured value
-          </Button>
+          <Button key={key} variant="link" className="text-[13px]" data-reset={key} onClick={() => onReset(key)}>{rich('Reset{x1} to the configured value', { x1: keys.length > 1 && ' ' + settingNames[key].toLowerCase() })}</Button>
         ))}
       </div>
       <p className="mt-0.5 mb-3 max-w-[110ch] text-muted">{about}</p>
@@ -50,7 +50,7 @@ interface NumberProps {
 export function NumberField({ name, label, value, onChange, saved, helm, min = 1, max = 3650, unit = 'days', title }: NumberProps) {
   return (
     <div title={title}>
-      <Field name={label} hint={saved === helm ? undefined : `Configured: ${helm}`} className="w-40">
+      <Field name={label} hint={saved === helm ? undefined : tr('Configured: {helm}', { helm })} className="w-40">
         <span className="flex items-center gap-2 font-normal text-muted">
           <Input type="number" name={name} min={min} max={max} step={1} required className="w-24" value={value} onChange={(e) => onChange(e.target.value)} />
           {unit}
@@ -97,18 +97,18 @@ export function Lines<Line extends { key: number }>({ name, heads, columns, line
                 {children(line, (change) => onChange(lines.map((l) => (l.key === line.key ? { ...l, ...change } : l))))}
                 <span className="flex gap-3 justify-self-start">
                   {ordered && (
-                    <Button variant="link" data-up disabled={!i} title={i ? undefined : 'It is the first one'} aria-label={`Move up, line ${i + 1}`} onClick={() => {
+                    <Button variant="link" data-up disabled={!i} title={i ? undefined : tr('It is the first one')} aria-label={tr('Move up, line {x1}', { x1: i + 1 })} onClick={() => {
                       next.current = i > 1 ? `[data-line]:nth-child(${i}) [data-up]` : '[data-line]:first-child :is(input, select)'
                       onChange(lines.map((l, k) => (k === i - 1 ? line : k === i ? (lines[i - 1] as Line) : l)))
                     }}>
-                      Move up
+                      {tr('Move up')}
                     </Button>
                   )}
-                <Button variant="link" data-remove aria-label={`Remove ${heads[0]?.toLowerCase()} ${i + 1}`} onClick={() => {
+                <Button variant="link" data-remove aria-label={tr('Remove {x1} {x2}', { x1: heads[0]?.toLowerCase(), x2: i + 1 })} onClick={() => {
                   next.current = lines.length > 1 ? `[data-line]:nth-child(${Math.min(i + 1, lines.length - 1)}) [data-remove]` : '[data-add]'
                   onChange(lines.filter((l) => l.key !== line.key))
                 }}>
-                  Remove
+                  {tr('Remove')}
                 </Button>
                 </span>
               </div>

@@ -1,3 +1,5 @@
+import { tr } from '@/lang'
+import { rich } from '@/rich'
 import { dialog } from '@/panels'
 import { Button } from '@/parts/ui/button'
 import { whyNoReview } from '@/parts/whyOff'
@@ -16,7 +18,7 @@ export function History({ cve, history }: { cve: CveDetail; history: PastDecisio
   const off = whyNoReview(data)
   const ofHosts = (e: PastDecision) => e.scope === 'host' || e.scope === 'selection'
   const sameHosts = (e: PastDecision) => cve.hosts.filter((h) => e.same?.includes(h.id))
-  const whyNotAgain = (e: PastDecision) => off ?? (ofHosts(e) && !sameHosts(e).length ? 'None of its hosts has this vulnerability any more' : undefined)
+  const whyNotAgain = (e: PastDecision) => off ?? (ofHosts(e) && !sameHosts(e).length ? tr('None of its hosts has this vulnerability any more') : undefined)
   /** Opens the form with what an ended decision said. The end is a new one: the old one is over. */
   function again(e: PastDecision) {
     const hosts = sameHosts(e)
@@ -27,12 +29,10 @@ export function History({ cve, history }: { cve: CveDetail; history: PastDecisio
     <More
       id="history"
       title={
-        <span>
-          Decision history ({history.length}){waits && <span className="ml-2 text-[13px] text-action">Awaiting approval</span>}
-        </span>
+        <span>{rich('Decision history ({length}){x2}', { length: history.length, x2: waits && <span className="ml-2 text-[13px] text-action">{tr('Awaiting approval')}</span> })}</span>
       }
     >
-      {!history.length && <Quiet>No decisions recorded for this CVE.</Quiet>}
+      {!history.length && <Quiet>{tr('No decisions recorded for this CVE.')}</Quiet>}
       {history.map((e) => (
         <article key={e.id} className="border-b py-2 first:pt-0 last:border-b-0">
           <p className="flex flex-wrap justify-between gap-x-4">
@@ -42,22 +42,22 @@ export function History({ cve, history }: { cve: CveDetail; history: PastDecisio
             </small>
           </p>
           <p className="text-[13px] text-muted">
-            {[e.owner && 'Owner ' + e.owner, scopeText(e, kinds), openText(e), nameOf(e.severity ?? ''), e.future && 'Rule', e.expires && 'expires ' + shortDate(e.expires)].filter(Boolean).join(', ')}
+            {[e.owner && tr('Owner {owner}', { owner: e.owner }), scopeText(e, kinds), openText(e), nameOf(e.severity ?? ''), e.future && tr('Rule'), e.expires && tr('expires {expires}', { expires: shortDate(e.expires) })].filter(Boolean).join(', ')}
           </p>
           {e.reason && <p className="break-words">{e.reason}</p>}
           {!!e.names?.length && (
             <details className="text-[13px]">
               <summary className="text-action hover:underline">{countOf(e.covered ?? e.names.length, kinds)}</summary>
               {e.names.join(', ')}
-              {(e.covered ?? 0) > e.names.length && ` and ${num((e.covered ?? 0) - e.names.length)} more`}
+              {(e.covered ?? 0) > e.names.length && ' ' + tr('and {x1} more', { x1: num((e.covered ?? 0) - e.names.length) })}
             </details>
           )}
           {!e.names?.length && !!e.covered && <p className="text-[13px] text-muted">{countOf(e.covered, kinds)}</p>}
           {e.status === 'active' && decides(user) && (
-            <Button variant="link" data-action="revoke-here" disabled={!!off} title={off} onClick={() => dialog.set({ kind: 'revoke', decision: e })}>Revoke</Button>
+            <Button variant="link" data-action="revoke-here" disabled={!!off} title={off} onClick={() => dialog.set({ kind: 'revoke', decision: e })}>{tr('Revoke')}</Button>
           )}
           {['revoked', 'expired', 'ended'].includes(e.status) && decides(user) && (
-            <Button variant="link" data-action="decide-again" disabled={!!whyNotAgain(e)} title={whyNotAgain(e) ?? (ofHosts(e) ? `Opens the form with this decision, for ${countOf(sameHosts(e).length, kinds)}. Nothing is saved yet` : 'Opens the form with this decision. You choose the hosts. Nothing is saved yet')} onClick={() => again(e)}>Decide this again</Button>
+            <Button variant="link" data-action="decide-again" disabled={!!whyNotAgain(e)} title={whyNotAgain(e) ?? (ofHosts(e) ? tr('Opens the form with this decision, for {length}. Nothing is saved yet', { length: countOf(sameHosts(e).length, kinds) }) : tr('Opens the form with this decision. You choose the hosts. Nothing is saved yet'))} onClick={() => again(e)}>{tr('Decide this again')}</Button>
           )}
         </article>
       ))}

@@ -78,6 +78,7 @@ type Look struct {
 	Mode     string  `json:"mode,omitempty"`
 	Density  string  `json:"density,omitempty"`
 	Layout   string  `json:"layout,omitempty"`
+	Language string  `json:"language,omitempty"`
 	Overview string  `json:"overview,omitempty"`
 	Unknown  Unknown `json:",embed"`
 }

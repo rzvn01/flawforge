@@ -297,7 +297,7 @@ func TestRulesInTheEvidence(t *testing.T) {
 	}
 	const months, extended = "Months before support ends", "Extended support"
 	equal(t, "rules", strings.Join(got, "\n"), strings.Join([]string{"At the start of the period|" + months + "||16 months", "At the start of the period|" + extended + "||",
-		"Changed|" + months + "|16 months|3 months", "Changed|" + extended + "||Line 4 = extended support until 2030-01-01", "Changed|Appearance|look flawforge, mode system, density compact, layout classic|look blue, mode system, density compact, layout classic",
+		"Changed|" + months + "|16 months|3 months", "Changed|" + extended + "||Line 4 = extended support until 2030-01-01", "Changed|Appearance|look flawforge, mode system, density compact, layout classic, language auto|look blue, mode system, density compact, layout classic, language auto",
 		"Now|" + months + "||3 months", "Now|" + extended + "||Line 4 = extended support until 2030-01-01"}, "\n"))
 }
 
