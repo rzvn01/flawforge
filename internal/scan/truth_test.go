@@ -120,7 +120,7 @@ func TestTruthFewerHostsHaveFindings(t *testing.T) {
 				l.host("002", 5)
 			}
 			l.clock = l.clock.Add(15 * time.Minute)
-			next, err := l.Round(t.Context(), inv, nil)
+			next, err := l.Round(t.Context(), inv, nil, false)
 			if err != nil {
 				refused++
 				continue

@@ -234,7 +234,7 @@ func TestSystemsWithFullReadsOnly(t *testing.T) {
 	l.x.Absent = nil
 	silent := inv.Asked().Silent["Microsoft Windows Embedded Standard"]
 	l.clock = l.clock.Add(time.Hour)
-	next, err := l.Round(t.Context(), inv, nil)
+	next, err := l.Round(t.Context(), inv, nil, false)
 	if err != nil || next.Checks != nil || next.Asked() == nil || next.Asked().Silent["Microsoft Windows Embedded Standard"] != silent || unchecked(next) == "" {
 		t.Errorf("with rounds: %v, %+v", err, next.Asked())
 	}

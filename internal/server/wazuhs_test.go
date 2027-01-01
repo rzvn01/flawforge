@@ -112,7 +112,7 @@ func (d *duo) readY() error {
 	if old := before.Server(secondKey); old != nil {
 		was, part.Twins = old.Inv, old.Twins
 	}
-	next, err := d.readPart(d.Context(), l, nil, part, was, before)
+	next, same, err := d.readPart(d.Context(), l, nil, part, was, before)
 	f := &fetched{Good: l.last.Load().Good, Failures: l.last.Load().Failures + 1}
 	if err == nil {
 		f.Good, f.Failures = time.Now(), 0
@@ -121,9 +121,11 @@ func (d *duo) readY() error {
 	if next != nil {
 		part.Inv = next
 		part.CarryFrom(before)
-		all, failed := d.putTogether(d.Context(), before, &handed{part: part, was: was})
+		all, failed := d.putTogether(d.Context(), before, &handed{part: part, was: was, same: same})
 		ok(d.T, failed)
-		d.keep(before, all, time.Now())
+		if all != nil {
+			d.keep(before, all, time.Now())
+		}
 	}
 	return err
 }

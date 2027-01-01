@@ -57,7 +57,7 @@ func TestRecordsOfNobody(t *testing.T) {
 			}
 			l := start()
 			come(l)
-			inv, err := l.Round(t.Context(), nil, nil)
+			inv, err := l.Round(t.Context(), nil, nil, false)
 			refused(t, what+", the first round", inv, err, five, c.known > 0, c.count)
 			inv, err = l.Read(t.Context(), nil)
 			refused(t, what+", a read without rounds", inv, err, five, c.known > 0, c.count)
@@ -69,11 +69,11 @@ func TestRecordsOfNobody(t *testing.T) {
 			come(l)
 			for range 3 {
 				l.clock = l.clock.Add(15 * time.Minute)
-				inv, err = l.Round(t.Context(), before, nil)
+				inv, err = l.Round(t.Context(), before, nil, false)
 				refused(t, what+", a round after a good read", inv, err, five, c.known > 0, c.count)
 			}
 			l.clock = l.clock.Add(25 * time.Hour)
-			inv, err = l.Round(t.Context(), before, nil)
+			inv, err = l.Round(t.Context(), before, nil, false)
 			refused(t, what+", a complete read after a good one", inv, err, five, c.known > 0, c.count)
 			if d, err := l.Detail(t.Context(), "CVE-0"); d != nil || err == nil {
 				t.Errorf("%s: details with a host without a name: %+v", what, d)
@@ -93,12 +93,12 @@ func TestRecordsOfNobody(t *testing.T) {
 // An index of Wazuh 5 can be there before its first finding.
 func TestAnEmptyIndex(t *testing.T) {
 	l := listen(t, 1, Pace{})
-	inv, err := l.Round(t.Context(), nil, nil)
+	inv, err := l.Round(t.Context(), nil, nil, false)
 	if inv != nil || err == nil || !strings.Contains(err.Error(), "Wazuh has no findings at all.") {
 		t.Error(err)
 	}
 	l.x.Become5()
-	inv, err = l.Round(t.Context(), nil, nil)
+	inv, err = l.Round(t.Context(), nil, nil, false)
 	if empty, ok := errors.AsType[*Empty](err); inv != nil || !ok || empty.Had != 0 || l.form.release != 5 {
 		t.Error("an empty index of Wazuh 5:", err)
 	}
@@ -143,7 +143,7 @@ func TestNothingLeavesWhileTheCompleteReadFails(t *testing.T) {
 	rounds := func(days int) {
 		for range days * 96 {
 			l.clock = l.clock.Add(15 * time.Minute)
-			if next, _ := l.Round(t.Context(), inv, nil); next != nil {
+			if next, _ := l.Round(t.Context(), inv, nil, false); next != nil {
 				inv = next
 			}
 		}
@@ -184,7 +184,7 @@ func TestNumbersThatDoNotAddUp(t *testing.T) {
 		return 0
 	}
 	l.clock = l.clock.Add(15 * time.Minute)
-	next, err := l.Round(t.Context(), inv, nil)
+	next, err := l.Round(t.Context(), inv, nil, false)
 	if _, refused := errors.AsType[*Unknown](err); next != nil || !errors.Is(err, ErrBusy) || refused {
 		t.Error("the second question failed:", err)
 	}

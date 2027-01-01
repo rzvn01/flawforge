@@ -194,11 +194,11 @@ type round struct {
 }
 
 // Round implements Listener.
-func (w *Wazuh) Round(ctx context.Context, before *triage.Inventory, waiting []triage.Pending) (*triage.Inventory, error) {
-	return w.inForm(ctx, before, func() (*triage.Inventory, error) { return w.oneRound(ctx, before, waiting) })
+func (w *Wazuh) Round(ctx context.Context, before *triage.Inventory, waiting []triage.Pending, asked bool) (*triage.Inventory, error) {
+	return w.inForm(ctx, before, func() (*triage.Inventory, error) { return w.oneRound(ctx, before, waiting, asked) })
 }
 
-func (w *Wazuh) oneRound(ctx context.Context, before *triage.Inventory, waiting []triage.Pending) (*triage.Inventory, error) {
+func (w *Wazuh) oneRound(ctx context.Context, before *triage.Inventory, waiting []triage.Pending, asked bool) (*triage.Inventory, error) {
 	w.knowSystems(before)
 	defer w.letGo()
 	w.countLists(ctx)
@@ -256,6 +256,9 @@ func (w *Wazuh) oneRound(ctx context.Context, before *triage.Inventory, waiting 
 		news = news || old != nil && old.Agents[id] == nil
 		r.see(id)
 	}
+	for _, a := range r.watch.Agents {
+		a.Asked = a.Behind() && (a.Asked || asked)
+	}
 	if news {
 		w.counted = time.Time{} // of a new host the whole list has to be known before Wazuh can lose a part of it
 		w.countLists(ctx)
@@ -285,7 +288,7 @@ func (w *Wazuh) oneRound(ctx context.Context, before *triage.Inventory, waiting 
 		return nil, err
 	}
 	for _, a := range r.watch.Agents {
-		a.Moved = r.moved(a)
+		a.Moved, a.Asked = r.moved(a), a.Asked && a.Behind()
 	}
 	r.next.Watch = r.watch
 	if failed := r.systems(ctx); failed != nil {
@@ -582,10 +585,11 @@ func (r *round) changedAgents(ctx context.Context, waiting []triage.Pending) err
 			since = a.Moved
 		}
 		// An agent that never comes to rest is read too, but what is missing then proves nothing.
-		if since == 0 || r.began.Sub(time.Unix(a.Tried, 0)) < r.Pace.Rest || !r.quiet(a) && r.began.Sub(time.Unix(since, 0)) < r.Pace.Rest {
+		quiet, recent := r.quiet(a), func(at int64) bool { return r.began.Sub(time.Unix(at, 0)) < r.Pace.Rest }
+		if since == 0 || !(quiet && a.Asked) && (recent(a.Tried) || !quiet && recent(since)) {
 			continue
 		}
-		list = append(list, due{id, since, r.quiet(a)})
+		list = append(list, due{id, since, quiet})
 	}
 	slices.SortFunc(list, func(a, b due) int { return cmp.Or(cmp.Compare(a.since, b.since), cmp.Compare(a.id, b.id)) })
 	most := 0
@@ -621,6 +625,7 @@ func (r *round) changedAgents(ctx context.Context, waiting []triage.Pending) err
 		for id, all := range complete {
 			a := r.agent(id)
 			a.Tried = began.Unix()
+			a.Asked = a.Asked && !fails // nothing that is missing counts then, so reading it again soon is no use
 			if all {
 				a.Data, a.At, a.Added = got.mark(id), began.Unix(), false
 			}

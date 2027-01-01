@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
 import * as api from '@/api'
@@ -41,47 +41,6 @@ it('shows the impact first and saves with its fingerprint', async () => {
   await screen.findByText('All 2 hosts will receive this decision.')
   await user.click(screen.getByRole('button', { name: 'Save decision' }))
   expect(vi.mocked(api.decide).mock.calls[0]?.[0]).toMatchObject({ cve: 'CVE-2027-1', scope: 'selection', hosts: ['a', 'b'], state: 'investigating', owner: 'g-web', expires: '', fingerprint: 'f1' })
-})
-const one = { count: 1, fingerprint: 'f1', protectedCount: 0, previous: 0 }
-it('saves for one new host at the first press, with the fingerprint of the preview', async () => {
-  vi.mocked(api.preview).mockResolvedValue(one)
-  vi.mocked(api.decide).mockResolvedValue({ ids: [], waiting: false })
-  const user = open({ how: 'host', hosts: [host('a')] })
-  await user.click(screen.getByRole('button', { name: 'Save decision' }))
-  await waitFor(() => expect(api.decide).toHaveBeenCalledOnce())
-  expect(vi.mocked(api.decide).mock.calls[0]?.[0]).toMatchObject({ scope: 'host', value: 'a', fingerprint: 'f1' })
-})
-it('shows the impact for one host when the server knows of an earlier decision', async () => {
-  vi.mocked(api.preview).mockResolvedValue({ ...one, previous: 1 })
-  vi.mocked(api.decide).mockResolvedValue({ ids: [], waiting: false })
-  const user = open({ how: 'host', hosts: [host('a')] })
-  await user.click(screen.getByRole('button', { name: 'Save decision' }))
-  await screen.findByText('It replaces 1 earlier decision.')
-  expect(api.decide).not.toHaveBeenCalled()
-  await user.click(screen.getByRole('button', { name: 'Save decision' }))
-  await waitFor(() => expect(api.decide).toHaveBeenCalledOnce())
-})
-it('asks for the preview of one host after saving failed', async () => {
-  vi.mocked(api.preview).mockResolvedValue(one)
-  vi.mocked(api.decide).mockRejectedValue(Error('Changed meanwhile'))
-  const user = open({ how: 'host', hosts: [host('a')] })
-  await user.click(screen.getByRole('button', { name: 'Save decision' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('Changed meanwhile')
-  await user.click(screen.getByRole('button', { name: 'Preview impact' }))
-  await screen.findByText('This host will receive this decision.')
-  expect(api.decide).toHaveBeenCalledOnce()
-})
-it.each<[string, Partial<Review>, Partial<Summary>?]>([
-  ['a decision', { hosts: [host('a', { state: 'investigating' })] }],
-  ['a rule', { hosts: [host('a', { state: 'risk-accepted', rule: true })] }],
-  ['a request that waits', { hosts: [host('a', { waiting: { state: 'risk-accepted', by: 'Bob', actor: 'bob', edit: false } })] }],
-  ['a decision that lost its hold', { hosts: [host('a', { raised: true })] }],
-  ['a need for approval', { hosts: [host('a')], terms: { state: 'risk-accepted' } }, { approval: 'analyst' }],
-  ['a key that chose the decision', { hosts: [host('a')], state: 'investigating' }],
-  ['somebody who asked for it', { hosts: [host('a')], saved: () => undefined }],
-])('keeps the preview for one host with %s', (_, review, data) => {
-  open({ how: 'host', ...review }, data)
-  expect(screen.getByRole('button', { name: 'Preview impact' })).toBeVisible()
 })
 it('asks for a new preview after any change', async () => {
   vi.mocked(api.preview).mockResolvedValue(found)
@@ -153,7 +112,7 @@ it('decides for any version of an image, but a fix is in one', async () => {
   expect(await screen.findByText('All 2 images will receive this decision, and every version that comes later.')).toBeVisible()
   expect(vi.mocked(api.preview).mock.calls[0]?.[0]).toMatchObject({ scope: 'image', value: web, severity: 'critical', future: true })
   await user.selectOptions(screen.getByLabelText('Decision'), 'Marked as fixed')
-  await user.click(screen.getByRole('button', { name: 'Save decision' }))
+  await user.click(screen.getByRole('button', { name: 'Preview impact' }))
   expect(vi.mocked(api.preview).mock.calls[1]?.[0]).toMatchObject({ scope: 'host', value: 'image:' + web + ':2', state: 'fixed', future: false })
 })
 it('starts with this version where it has a decision of its own', () => {

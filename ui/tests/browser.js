@@ -463,10 +463,8 @@ await withDemo(4388, false, async (origin) => {
         .last()
         .selectOption({ label: rule ? 'Risk accepted' : 'Investigating' })
       await p.locator('#modal textarea').fill('Testing host specificity')
-      if (rule) {
-        await p.getByText('Preview impact').click()
-        await p.getByText(/3 of them keep their own decision/).waitFor()
-      }
+      await p.getByText('Preview impact').click()
+      if (rule) await p.getByText(/3 of them keep their own decision/).waitFor()
       await p.getByText(rule ? 'Save rule' : 'Save decision').click()
       await p.locator('#modal').waitFor({ state: 'hidden' })
       await p.waitForTimeout(300)

@@ -1,13 +1,13 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import * as api from '@/api'
-import { approvalNote, expiryRule, isNew, isUndecided, newTerms, noEnd, openDecisions, savedText, stillInstalled, toSend, usualEnd, withState } from '@/decisions'
+import { approvalNote, expiryRule, isUndecided, newTerms, noEnd, openDecisions, savedText, stillInstalled, toSend, usualEnd, withState } from '@/decisions'
 import { useShown } from '@/navigation'
 import { closeDialog, type Review } from '@/panels'
 import { Checkbox, FixedField } from '@/parts/ui/form'
 import { detailQuery, onCurrent, refresh, refreshAndTell, undoAction, useData } from '@/queries'
 import { countKinds, countOf, manyOf, oneOf } from '@/scanners'
-import type { CveDetail, CveHost, DecisionRequest, Preview, Summary, Terms } from '@/types'
+import type { CveDetail, CveHost, DecisionRequest, Summary, Terms } from '@/types'
 import { sameImage } from '@/versions'
 import { levelName, num, severityOf } from '@/words'
 import { DecisionFields } from './DecisionFields'
@@ -40,7 +40,6 @@ function stillOpen(data: Summary, { hosts }: Review, now: CveDetail) {
   const wanted = new Set(hosts.map((h) => h.id))
   return now.hosts.filter((h) => wanted.has(h.id) && isUndecided(data, h.state))
 }
-const isPlain = (p: Preview) => p.count === 1 && !p.previous && !p.protectedCount
 const manyHosts = 25
 const highestOf = (hosts: CveHost[]) => hosts.toSorted((a, b) => severityOf(b) - severityOf(a))[0]?.severity ?? 'all'
 function severityText(hosts: CveHost[], one: boolean) {
@@ -60,7 +59,6 @@ export function ReviewDialog({ review: asked }: { review: Review }) {
   const [rule, setRule] = useState(review.rule)
   const [terms, setTerms] = useState(() => firstTerms(data, review, scope))
   const [ownerChosen, setOwnerChosen] = useState(false)
-  const [failed, setFailed] = useState(false)
   // One image can be decided on for all of its versions. A decision that this one version has already would stay in force.
   const image = how === 'scope' || data.user.teamDecides ? undefined : sameImage(hosts)
   const [first] = hosts
@@ -93,10 +91,7 @@ export function ReviewDialog({ review: asked }: { review: Review }) {
       return refreshAndTell(!ids.length ? savedText(saved) : waiting ? `${cve.id} sent for approval. In force once a colleague approves it.` : `Decision on ${cve.id} saved`, undoAction(ids)).then(review.then)
     },
     // Something changed meanwhile: the preview has to be asked for again.
-    onError: () => {
-      preview.reset()
-      setFailed(true)
-    },
+    onError: () => preview.reset(),
   })
   // Any change makes the preview wrong, also one that is still on its way.
   function change(next: Partial<Terms>) {
@@ -123,15 +118,12 @@ export function ReviewDialog({ review: asked }: { review: Review }) {
   const found = preview.data
   const about = how === 'scope' ? matching(cve.hosts, scope) : hosts
   const note = approvalNote(data, terms.state, !anyVersion && about.some((h) => h.lost))
-  const still = stillInstalled(data, terms.state, about)
-  const atOnce = how !== 'scope' && hosts.length === 1 && !!first && isNew(data, first) && !anyVersion && !note && !still && !review.state && !review.saved && !failed
-  const shown = found && atOnce && isPlain(found) ? undefined : found
-  const button = useInView(shown)
+  const button = useInView(found)
   function send() {
     const request: DecisionRequest = { ...toSend(data, terms), ...(image && anyVersion ? { scope: 'image', value: image, severity: highestOf(hosts) } : targetOf(review, scope)), cve: cve.id, future: forRule || anyVersion, fingerprint: found?.fingerprint }
     if (found) return save.mutate(request)
     save.reset()
-    preview.mutate(request, { onSuccess: (now) => atOnce && isPlain(now) && save.mutate({ ...request, fingerprint: now.fingerprint }) })
+    preview.mutate(request)
   }
   if (review.onlyOpen && !first)
     return (
@@ -143,7 +135,7 @@ export function ReviewDialog({ review: asked }: { review: Review }) {
     <DialogFrame
       title={forRule ? 'Create rule' : how === 'scope' ? 'Decide for many ' + manyOf(countKinds(cve.hosts)) : 'Review findings'}
       about={<Target review={review} />}
-      ok={atOnce ? 'Save decision' : !found ? 'Preview impact' : note ? 'Send for approval' : forRule ? 'Save rule' : review.state && found.count > 1 ? `Save for ${countOf(found.count, kinds)}` : 'Save decision'}
+      ok={!found ? 'Preview impact' : note ? 'Send for approval' : forRule ? 'Save rule' : review.state && found.count > 1 ? `Save for ${countOf(found.count, kinds)}` : 'Save decision'}
       busy={preview.isPending || save.isPending}
       error={preview.error ?? save.error}
       onSubmit={send}
@@ -172,7 +164,7 @@ export function ReviewDialog({ review: asked }: { review: Review }) {
         </div>
       )}
       <DecisionFields terms={terms} onChange={change} forRule={forRule} severe={!!cve.kev || targetOf(review, scope).severity === 'critical'} noFix={how === 'scope' && anyVersion} gone={!forRule && !anyVersion && about.every((h) => h.lost)} />
-      {shown && <ReviewImpact still={still} found={shown} kinds={kinds} forRule={forRule} anyVersion={anyVersion} note={note} />}
+      {found && <ReviewImpact still={stillInstalled(data, terms.state, about)} found={found} kinds={kinds} forRule={forRule} anyVersion={anyVersion} note={note} />}
       {found && many && (
         <label className="flex min-h-8 items-center gap-2 font-medium">
           <Checkbox name="sure" required />

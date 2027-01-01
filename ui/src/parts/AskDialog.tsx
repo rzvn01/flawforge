@@ -37,8 +37,8 @@ export function AskDialog() {
           ),
         )}
         <div className="flex justify-end gap-2">
-          {!asked.only && <Button data-autofocus={asked.loses} onClick={() => answer(null)}>Cancel</Button>}
-          <Button type="submit" variant="primary" data-autofocus={asked.fields || asked.loses ? undefined : true}>{asked.ok}</Button>
+          {!asked.only && <Button onClick={() => answer(null)}>Cancel</Button>}
+          <Button type="submit" variant="primary" data-autofocus={asked.fields ? undefined : true}>{asked.ok}</Button>
         </div>
       </form>
     </Dialog>

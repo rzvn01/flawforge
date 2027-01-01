@@ -76,7 +76,9 @@ func (s *story) hours(n int) {
 		if err != nil {
 			s.Fatal(err)
 		}
-		read := s.w.Round
+		read := func(ctx context.Context, before *triage.Inventory, waiting []triage.Pending) (*triage.Inventory, error) {
+			return s.w.Round(ctx, before, waiting, false)
+		}
 		if s.full {
 			read = func(ctx context.Context, before *triage.Inventory, _ []triage.Pending) (*triage.Inventory, error) {
 				next, err := s.w.Read(ctx, before)

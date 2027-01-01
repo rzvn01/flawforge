@@ -20,9 +20,9 @@
   --fg: oklch(23% 0.016 255);
   --muted: oklch(46% 0.016 255);
   --faint: oklch(62% 0.01 255);
-  --action: #076457;
-  --action-ink: #ffffff;
-  --action-soft: #dff1ee;
+  --action: oklch(46% 0.115 252);
+  --action-strong: oklch(39% 0.11 254);
+  --action-soft: oklch(92.5% 0.03 250);
   --warn-bg: oklch(90% 0.075 88);
   --warn-fg: oklch(33% 0.06 70);
   --ok: oklch(55% 0.12 160);
@@ -63,9 +63,9 @@
   --fg: oklch(94% 0.005 255);
   --muted: oklch(72% 0.012 255);
   --faint: oklch(53% 0.01 255);
-  --action: #4fc3ae;
-  --action-ink: #0c1715;
-  --action-soft: #20393a;
+  --action: oklch(72% 0.11 250);
+  --action-strong: oklch(80% 0.09 250);
+  --action-soft: oklch(30% 0.05 252);
   --warn-bg: oklch(33% 0.06 80);
   --warn-fg: oklch(91% 0.07 90);
   --ok: oklch(72% 0.14 160);
@@ -673,6 +673,10 @@ select:hover {
   border-color: var(--action);
   color: var(--panel);
 }
+.primary:hover:not(:disabled) {
+  background: var(--action-strong);
+  border-color: var(--action-strong);
+}
 input::placeholder,
 textarea::placeholder {
   color: var(--faint);
@@ -750,6 +754,7 @@ textarea {
   --panel: var(--pane);
   --fg: var(--ink);
   --s4-fg: var(--late);
+  --action-strong: var(--action);
   --din: var(--body);
   .sky,
   .radar,

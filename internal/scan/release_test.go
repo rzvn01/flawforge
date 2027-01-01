@@ -166,7 +166,7 @@ func TestAReplicaThatDoesNotRead(t *testing.T) {
 	// After a start, the first round begins in the right form.
 	other.kinds = nil
 	l.x.Before = func(kind string) int { other.kinds = append(other.kinds, kind); return 0 }
-	if _, err := other.Round(t.Context(), inv, nil); err != nil || slices.Contains(other.kinds, "nobody") || slices.Contains(other.kinds, "programs of nobody") {
+	if _, err := other.Round(t.Context(), inv, nil, false); err != nil || slices.Contains(other.kinds, "nobody") || slices.Contains(other.kinds, "programs of nobody") {
 		t.Error(other.kinds, err)
 	}
 }
@@ -194,7 +194,7 @@ func TestTheUpdateToWazuh5(t *testing.T) {
 		t.Helper()
 		for range rounds {
 			l.clock = l.clock.Add(5 * time.Hour)
-			next, err := l.Round(t.Context(), inv, nil)
+			next, err := l.Round(t.Context(), inv, nil, false)
 			if refused != (err != nil) {
 				t.Fatalf("%s: %v", when, err)
 			}
@@ -259,7 +259,7 @@ func TestAnOldIndexBesideWazuh5(t *testing.T) {
 		}
 		for range c.rounds {
 			l.clock = l.clock.Add(c.pause)
-			next, err := l.Round(t.Context(), inv, nil)
+			next, err := l.Round(t.Context(), inv, nil, false)
 			if next != nil {
 				inv = next
 			}
@@ -305,7 +305,7 @@ func TestAWazuh5ThatNobodyKnows(t *testing.T) {
 		change(l.x, l)
 		for range 5 {
 			l.clock = l.clock.Add(8 * time.Hour)
-			next, err := l.Round(t.Context(), inv, nil)
+			next, err := l.Round(t.Context(), inv, nil, false)
 			why, ok := errors.AsType[*Unsupported](err)
 			if !ok || next != nil && next.Count() != 5 || !strings.HasPrefix(why.Error(), "This version of Wazuh is not supported yet.") {
 				t.Fatalf("%s: %v", what, err)
@@ -326,7 +326,7 @@ func TestBothInOneIndex(t *testing.T) {
 	r := l.found("001", 1)
 	r.CVE, r.Place = "CVE-77", wazuhtest.Release4
 	l.x.Write(r, false)
-	next, err := l.Round(t.Context(), inv, nil)
+	next, err := l.Round(t.Context(), inv, nil, false)
 	if why, ok := errors.AsType[*Unknown](err); next != nil || !ok || !why.Release4 || !why.Among || !strings.HasPrefix(why.Short(), "Records of Wazuh 4 and of Wazuh 5") {
 		t.Error(err)
 	}

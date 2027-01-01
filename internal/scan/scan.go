@@ -50,8 +50,9 @@ type Evidence struct {
 type Listener interface {
 	// Round returns what the scanner has now, given what it had before, or nil. The result is new also when nothing in it
 	// changed, because it knows more about how current it is. A round that was cut short returns what it got together
-	// with the error. Fixes that wait for confirmation have their hosts read again.
-	Round(ctx context.Context, before *triage.Inventory, waiting []triage.Pending) (*triage.Inventory, error)
+	// with the error. Fixes that wait for confirmation have their hosts read again. When somebody asked for the round, the
+	// hosts that changed do not wait until their last read is long enough ago.
+	Round(ctx context.Context, before *triage.Inventory, waiting []triage.Pending, asked bool) (*triage.Inventory, error)
 }
 
 // Assessor is a scanner that also checks how hosts are configured.

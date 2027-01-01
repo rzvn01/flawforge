@@ -135,6 +135,7 @@ func (s *Server) knownServers() *triage.Inventory {
 type handed struct {
 	part triage.Part
 	was  *triage.Inventory // what the round went on from, or nil
+	same bool              // it found nothing new, but what waits for a proof is judged again
 	gone bool              // the server was removed
 	done chan error
 }
@@ -174,11 +175,11 @@ func (s *Server) readServer(ctx context.Context, l *link, claim *store.Claim) (r
 	if old := all.Server(part.Key); old != nil {
 		was, part.Twins = old.Inv, old.Twins
 	}
-	next, broke := s.readPart(ctx, l, claim, part, was, all)
+	next, same, broke := s.readPart(ctx, l, claim, part, was, all)
 	if next != nil {
 		part.Inv = next
 		part.CarryFrom(s.combined())
-		if err := s.hand(ctx, &handed{part: part, was: was}); err != nil {
+		if err := s.hand(ctx, &handed{part: part, was: was, same: same}); err != nil {
 			return result, err
 		}
 	}
@@ -211,34 +212,35 @@ func (s *Server) combined() *triage.Inventory {
 	return inv.Base()
 }
 
-// readPart asks the server. It returns nil when there is nothing new, and with an error what was read before it.
-func (s *Server) readPart(ctx context.Context, l *link, claim *store.Claim, part triage.Part, was, all *triage.Inventory) (*triage.Inventory, error) {
+// readPart asks the server. It returns nil when there is nothing new, and with an error what was read before it. With same,
+// there is nothing new to store, but some findings wait for a proof, and this look counts for them.
+func (s *Server) readPart(ctx context.Context, l *link, claim *store.Claim, part triage.Part, was, all *triage.Inventory) (next *triage.Inventory, same bool, err error) {
 	w := l.wazuh
 	w.Lock()
 	defer w.Unlock()
 	defer beLean()()
 	waiting, err := s.db.Pending(ctx)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	if s.cfg.Listen == 0 {
 		reading, done, ok := s.turns.others(ctx)
 		if !ok {
-			return nil, scan.ErrTurn
+			return nil, false, scan.ErrTurn
 		}
 		defer done()
-		next, err := w.Read(reading, was)
+		next, err = w.Read(reading, was)
 		if err != nil {
-			return nil, fromWazuh{err}
+			return nil, false, fromWazuh{err}
 		}
 		if was != nil && triage.LostMany(was, next, len(was.AgentsReporting())) {
-			return nil, fromWazuh{errors.New("large inventory drop")}
+			return nil, false, fromWazuh{errors.New("large inventory drop")}
 		}
 		triage.CarrySeen(was, next, waiting)
 		triage.HoldRescans(was, next, scan.Asker(reading, w.Wazuh), time.Now())
 		part.Inv = next
 		part.CarryWaiting(all, waiting)
-		return next, app.CountUnnamed(ctx, s.db, was, next)
+		return next, false, app.CountUnnamed(ctx, s.db, was, next)
 	}
 	blob := blobOf(watchBlob, part.Key)
 	if was != nil {
@@ -250,23 +252,27 @@ func (s *Server) readPart(ctx context.Context, l *link, claim *store.Claim, part
 			was = &copied
 		}
 	}
-	next, broke := w.Round(ctx, was, waiting)
+	next, broke := w.Round(ctx, was, waiting, l.pressed.Load())
 	if broke != nil {
 		broke = fromWazuh{broke}
 	}
 	if next == nil {
-		return nil, broke
+		return nil, false, broke
 	}
 	part.Inv = next
 	part.CarryWaiting(all, waiting)
 	if err := app.CountUnnamed(ctx, s.db, was, next); err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	if was != nil && was.Watch != nil && was.Watch.Full == next.Watch.Full && next.Updated.Sub(was.Updated) < publishEvery && triage.Same(was, next) {
-		return nil, errors.Join(broke, s.db.SaveHeld(ctx, claim, blob, watched{Watch: next.Watch, Of: was.Updated}))
+		broke = errors.Join(broke, s.db.SaveHeld(ctx, claim, blob, watched{Watch: next.Watch, Of: was.Updated}))
+		if !slices.ContainsFunc(waiting, func(p triage.Pending) bool { return triage.ServerOf(p.Host) == part.Key }) {
+			next = nil
+		}
+		return next, next != nil, broke
 	}
 	slog.Info("Further Wazuh server read", "connection", l.Name, "hosts", len(next.Hosts), "pairs", next.Count(), "newRecords", next.Watch.NewRecords, "agentsRead", next.Watch.AgentsRead)
-	return next, broke
+	return next, false, broke
 }
 
 // takeOver puts what a round has read, or that a server is gone, together with what the other servers know. Only the read
@@ -315,6 +321,9 @@ func (s *Server) putTogether(ctx context.Context, before *triage.Inventory, h *h
 	}
 	if err != nil {
 		return nil, err
+	}
+	if h.same {
+		return nil, nil // everybody keeps the inventory in use
 	}
 	return next, nil
 }

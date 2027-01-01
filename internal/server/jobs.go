@@ -126,6 +126,7 @@ func (s *Server) readLoop() {
 		case <-tick:
 			s.read(s.quit, s.pause())
 		case <-s.sync:
+			s.pressed = true // until a round has brought something: another replica may be reading now, or Wazuh be away
 			s.read(s.quit, s.syncPause)
 			s.asked.Store(false)
 		case h := <-s.handover:
@@ -392,7 +393,8 @@ func (s *Server) scan(ctx context.Context, before *triage.Inventory) (*triage.In
 	if before != nil {
 		before = s.withWatch(ctx, before)
 	}
-	next, broke := l.Round(ctx, before, pending)
+	next, broke := l.Round(ctx, before, pending, s.pressed)
+	s.pressed = s.pressed && next == nil
 	report("Saving how Wazuh was read failed", s.noteLook(ctx, broke))
 	if broke == nil {
 		broke = s.understood(ctx)
@@ -492,7 +494,7 @@ func (s *Server) record(ctx context.Context, before, next *triage.Inventory) err
 		if err != nil {
 			return err
 		}
-		if installed, err = w.AskPrograms(ctx, s.db, was, is, s.cfg.FixConfirm, s.installed(ctx, key, several), s.verdictsOf(key)); err != nil {
+		if installed, err = w.AskPrograms(ctx, s.db, was, is, s.cfg.FixConfirm, s.installed(ctx, key, several, is), s.verdictsOf(key)); err != nil {
 			return err
 		}
 	}
@@ -675,15 +677,18 @@ func takeBack(ctx context.Context, db *store.Store, r *app.Rechecked) error {
 	return nil
 }
 
-// installed asks for the programs of each host at most every six hours: a fix waits as long as they do not change.
-func (s *Server) installed(ctx context.Context, key string, several bool) triage.Installed {
+// installed asks for the programs of each host at most every six hours, or when the host was read completely since: a fix
+// waits as long as they do not change.
+func (s *Server) installed(ctx context.Context, key string, several bool, is *triage.Inventory) triage.Installed {
 	ask := s.asker(ctx, key)
 	if ask == nil {
 		return nil
 	}
 	return func(agents, names []string) map[string]map[string][]string {
 		now := time.Now()
-		due := slices.DeleteFunc(agents, func(id string) bool { return now.Sub(s.programs[id]) < askAgain })
+		due := slices.DeleteFunc(agents, func(id string) bool {
+			return now.Sub(s.programs[id]) < askAgain && !is.Watch.ReadSince(id, s.programs[id])
+		})
 		if len(due) == 0 {
 			return map[string]map[string][]string{}
 		}

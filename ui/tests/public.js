@@ -54,6 +54,8 @@ try {
   await ann.locator('#drawer [data-review]').first().click()
   await ann.locator('#modal [name=reason]').fill(evil)
   await ann.locator('#modal button[type=submit]').click()
+  await ann.locator('#impact').waitFor()
+  await ann.locator('#modal button[type=submit]').click()
   await ann.locator('#modal').waitFor({ state: 'detached' })
   await ann.locator('#toast', { hasText: /saved/i }).waitFor()
   const said = await ann.evaluate(async ({ cve, evil }) => {

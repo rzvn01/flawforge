@@ -60,7 +60,7 @@ func (l *listener) record(id string, cve int) wazuhtest.Record {
 func (l *listener) round(t *testing.T, before *triage.Inventory) *triage.Inventory {
 	t.Helper()
 	l.clock, l.kinds, l.pauses = l.clock.Add(15*time.Minute), nil, nil
-	next, err := l.Round(t.Context(), before, nil)
+	next, err := l.Round(t.Context(), before, nil, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -128,6 +128,83 @@ func TestRoundsReadOnlyWhatChanged(t *testing.T) {
 	l.clock = l.clock.Add(25 * time.Hour)
 	if d := l.round(t, &wrong).Watch.Drift; d.Changed != 1 || d.Missing+d.Extra != 0 {
 		t.Errorf("drift %+v", d)
+	}
+}
+
+// Somebody presses Sync: a host that changed is read although that was done a short time ago, but only when it is at rest,
+// and the press still counts then. A host that did not change is not read.
+func TestAskedFor(t *testing.T) {
+	l := listen(t, 1, Pace{})
+	l.host("001", 5)
+	l.host("002", 5)
+	step := func(inv *triage.Inventory, asked bool) *triage.Inventory {
+		t.Helper()
+		l.clock, l.kinds = l.clock.Add(15*time.Minute), nil
+		next, err := l.Round(t.Context(), inv, nil, asked)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return next
+	}
+	fix := func(cve int) {
+		r := l.record("001", cve)
+		l.x.Delete(r.Key(), false)
+	}
+	inv := step(nil, false)
+	fix(0)
+	inv = step(step(inv, false), false)
+	if l.read("hosts") != 1 || inv.Count() != 9 {
+		t.Fatalf("%d findings, asked %v", inv.Count(), l.kinds)
+	}
+	if inv = step(inv, true); l.read("hosts") != 0 {
+		t.Error("read without a change")
+	}
+	fix(1)
+	if inv = step(inv, true); l.read("hosts") != 0 || !inv.Watch.Agents["001"].Asked || inv.Watch.Agents["002"] != nil && inv.Watch.Agents["002"].Asked {
+		t.Errorf("not at rest: asked %v", l.kinds)
+	}
+	if inv = step(inv, false); l.read("hosts") != 1 || inv.Watch.AgentsRead != 1 || inv.Count() != 8 || inv.Watch.Agents["001"].Asked {
+		t.Errorf("at rest: %d findings, asked %v", inv.Count(), l.kinds)
+	}
+	// Without another press it waits, and with one it does not.
+	fix(2)
+	inv = step(step(step(inv, false), false), false)
+	if inv.Count() != 8 {
+		t.Errorf("not asked for: %d findings", inv.Count())
+	}
+	if inv = step(inv, true); l.read("hosts") != 1 || inv.Count() != 7 {
+		t.Errorf("asked for: %d findings, asked %v", inv.Count(), l.kinds)
+	}
+}
+
+// As long as the complete read of a day fails, a host that somebody asked for is read once and not in every round.
+func TestAskedForWhileTheFullReadFails(t *testing.T) {
+	l := listen(t, 1, Pace{})
+	l.host("001", 5)
+	inv := l.round(t, nil)
+	count := l.x.Before
+	l.x.Before = func(kind string) int {
+		if count(kind); kind == "full" {
+			return http.StatusInternalServerError
+		}
+		return 0
+	}
+	l.clock = l.clock.Add(25 * time.Hour)
+	gone := l.record("001", 1)
+	l.x.Delete(gone.Key(), false)
+	hosts := 0
+	for n := range 8 {
+		l.clock, l.kinds = l.clock.Add(15*time.Minute), nil
+		next, err := l.Round(t.Context(), inv, nil, n == 1)
+		if next != nil {
+			inv = next
+		} else if err == nil {
+			t.Fatal("neither a result nor an error")
+		}
+		hosts += l.read("hosts")
+	}
+	if hosts != 1 || inv.Count() != 5 {
+		t.Errorf("read %d times, %d findings", hosts, inv.Count())
 	}
 }
 
@@ -230,14 +307,14 @@ func TestLooksThatProveNothing(t *testing.T) {
 			l.x.Delete(r.Key(), false)
 		}
 	}
-	if next, err := l.Round(t.Context(), inv, nil); next != nil || err == nil || !strings.Contains(err.Error(), "drop") {
+	if next, err := l.Round(t.Context(), inv, nil, false); next != nil || err == nil || !strings.Contains(err.Error(), "drop") {
 		t.Errorf("a half-empty index was believed: %v", err)
 	}
 	// The same is right when somebody removed these agents.
 	for i := range 4 {
 		l.x.SetAgent(wazuhtest.Agent{ID: fmt.Sprintf("%03d", i)})
 	}
-	if next, err := l.Round(t.Context(), inv, nil); err != nil || next == nil {
+	if next, err := l.Round(t.Context(), inv, nil, false); err != nil || next == nil {
 		t.Errorf("agents that were removed: %v", err)
 	}
 }
@@ -258,7 +335,7 @@ func TestABusyIndexerIsLeft(t *testing.T) {
 			}
 			return 0
 		}
-		next, err := l.Round(t.Context(), inv, nil)
+		next, err := l.Round(t.Context(), inv, nil, false)
 		if !errors.Is(err, ErrBusy) || (next != nil) != kept {
 			t.Errorf("%s: %v, kept %v", kind, err, next != nil)
 		}
@@ -968,7 +1045,7 @@ func TestRecordsWithoutAPackageAreCounted(t *testing.T) {
 			}
 			return 0
 		}
-		next, err := l.Round(t.Context(), &older, nil)
+		next, err := l.Round(t.Context(), &older, nil, false)
 		if err == nil && next == nil || next != nil && next.Unnamed != nil {
 			t.Fatalf("%d without a package, the read broke off: %v, %+v", bare, err, next)
 		}
@@ -1035,7 +1112,7 @@ func TestTheLastFindings(t *testing.T) {
 		c.change(l)
 		for range 60 * 4 {
 			l.clock = l.clock.Add(15 * time.Minute)
-			next, err := l.Round(t.Context(), inv, nil)
+			next, err := l.Round(t.Context(), inv, nil, false)
 			if got := fmt.Sprint(err); c.want != "" && (next != nil || got != c.want) || c.want == "" && err != nil {
 				t.Fatalf("%s: %v", name, got)
 			}
@@ -1060,7 +1137,7 @@ func TestTheLastFindings(t *testing.T) {
 		}
 	}
 	l := listen(t, 1, Pace{})
-	if _, err := l.Round(t.Context(), nil, nil); err == nil {
+	if _, err := l.Round(t.Context(), nil, nil, false); err == nil {
 		t.Error("an empty index at the first start proves nothing")
 	}
 	if _, err := l.Read(t.Context(), nil); err == nil {

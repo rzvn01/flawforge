@@ -58,7 +58,6 @@ interface Question {
   ok: string
   /** Something to read, with nothing to decide. */
   only?: true
-  loses?: true
   fields?: Field[]
 }
 export type Answer = Partial<Record<string, string>>

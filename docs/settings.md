@@ -34,7 +34,7 @@ Every setting is an environment variable. The Helm column names the chart value 
 | `WAZUH_API_FINGERPRINT` | `wazuh.api.fingerprint` | empty | SHA-256 fingerprint of a self-signed API certificate (Wazuh's default); only that certificate is accepted |
 | `WAZUH_API_ALLOW_WRITE_USER` | `wazuh.api.allowWriteUser` | `no` | `yes` allows an API user that can change Wazuh (not recommended); FlawForge still only reads |
 | `AGENT_STATUS_MINUTES` | `extraEnv` | `90` | Look-back for agent status snapshots, 20 to 10080 |
-| `LISTEN_MINUTES` | `listenMinutes` | `15` | Minutes from one look at Wazuh to the next, 0 to 1440. A look finds what changed, and only that is read. On a large index the pause is longer: 50 times as long as a look takes. Analysts can start one sooner with the Sync button. `0` turns the looks off, and every read is a full one |
+| `LISTEN_MINUTES` | `listenMinutes` | `15` | Minutes from one look at Wazuh to the next, 0 to 1440. A look finds what changed, and only that is read. On a large index the pause is longer: 50 times as long as a look takes. Analysts can start one sooner with the Sync button. Then hosts that changed are read completely even when that was done less than 6 hours ago. `0` turns the looks off, and every read is a full one |
 | `REFRESH_MINUTES` | `refreshMinutes` | `1440` | Minutes between full reads of Wazuh, 10 to 1440. With `LISTEN_MINUTES` at `0`, set it to about 360 |
 | `ASSET_GROUPS` | `hostGroups` | `{}` | JSON object: exact host name to group |
 | `HOST_GROUPS` | `hostGroupRules` | `[]` | JSON list of `{"match": "web-*", "group": "Web"}`; `*` matches any characters |

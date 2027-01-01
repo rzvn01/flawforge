@@ -30,6 +30,8 @@ type Reading struct {
 	Tried int64 `json:"tried,omitempty"` // the last read of this agent alone
 	// Findings were added since the last complete read, so that Data does not tell all.
 	Added bool `json:"added,omitempty"`
+	// Somebody pressed Sync since it changed, so it is read as soon as it is at rest.
+	Asked bool `json:"asked,omitempty"`
 }
 
 // Behind tells whether the findings may differ from what the scanner has.
@@ -51,6 +53,14 @@ type Watch struct {
 
 	// What the last round did, for the log.
 	NewRecords, AgentsRead int `json:"-"`
+}
+
+// ReadSince tells whether an agent was read completely after a time.
+func (w *Watch) ReadSince(agent string, at time.Time) bool {
+	if w == nil || w.Agents[agent] == nil {
+		return false
+	}
+	return time.Unix(w.Agents[agent].At, 0).After(at)
 }
 
 // Drift is what a full read found different from what the rounds before it had, on agents that did not change. All of

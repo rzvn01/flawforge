@@ -15,12 +15,12 @@ import { FileLinks } from '@/parts/FileLinks'
 import { Button } from '@/parts/ui/button'
 import { Dialog } from '@/parts/ui/dialog'
 import { Input } from '@/parts/ui/form'
-import { releasesOf, Severity } from '@/parts/cells'
+import { releasesOf } from '@/parts/cells'
 import { linkTo } from '@/address'
 import { detailQuery, infoQuery, listQuery, openCve, useData } from '@/queries'
 import type { CveDetail, Installed } from '@/types'
 import { aOneOf, countKinds, placesText } from '@/scanners'
-import { epssText, num, ordinal, severityOf, shortDate } from '@/words'
+import { epssText, num, ordinal, shortDate } from '@/words'
 import { CveAbout } from './cve/CveAbout'
 import { fixedIn } from './cve/fixedIn'
 import { useLayout } from '@/layout'
@@ -99,7 +99,7 @@ function OneCve({ opened }: { opened: Opened }) {
               <Users />
               Decide for a group or all
             </Button>
-            <Button data-action="rule" disabled={!!off} title={off} onClick={() => decide(true)}>
+            <Button variant="primary" data-action="rule" disabled={!!off} title={off} onClick={() => decide(true)}>
               <Plus />
               Create rule
             </Button>
@@ -140,15 +140,8 @@ function Facts({ cve, installed }: { cve: CveDetail; installed?: Partial<Record<
   const { kev, epss, hosts } = cve
   const late = hosts.filter((h) => h.overdue)
   const fixes = fixedIn(hosts, installed)
-  const [worst] = hosts.toSorted((a, b) => severityOf(b) - severityOf(a))
   return (
     <dl className="mb-3 grid gap-1 [&_dt]:w-26 [&_dt]:shrink-0 [&_dt]:text-muted [&>div]:flex [&>div]:gap-3">
-      {worst && (
-        <div>
-          <dt>Severity</dt>
-          <dd className="font-medium"><Severity of={worst} /></dd>
-        </div>
-      )}
       <div>
         <dt>Known exploited (KEV)</dt>
         <dd className="font-medium">{!hasNumber(cve.id) ? 'Not known without a CVE number' : kev ? listedText(kev) : !feeds.loaded ? 'List not loaded' : feeds.missing?.length ? `Not known: the ${feeds.missing.includes('eu') ? 'EU' : 'CISA'} list is not loaded` : 'Not listed'}</dd>

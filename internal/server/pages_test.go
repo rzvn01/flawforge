@@ -135,7 +135,7 @@ func serveServers(t *testing.T, port string) {
 		}
 		w, err := scan.NewWazuh(scan.WazuhConfig{URL: "https://indexer.example", User: "u", Password: "p", Server: key}, scan.Tools{Client: &http.Client{Transport: x}})
 		ok(t, err)
-		inv, err := w.Round(t.Context(), nil, nil)
+		inv, err := w.Round(t.Context(), nil, nil, false)
 		ok(t, err)
 		return inv
 	}

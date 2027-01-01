@@ -31,7 +31,7 @@ import (
 )
 
 // Version is what the About page shows unless APP_VERSION is set. The build can replace it.
-var Version = "1.0.0-beta.2"
+var Version = "1.0.0-beta.1"
 
 // mostDetails is how many questions about single CVEs the scanner gets at once.
 const mostDetails = 4
@@ -135,6 +135,7 @@ type Server struct {
 	judging  string       // the further server whose read is being taken over, empty for the first one; for readLoop only
 
 	programs map[string]time.Time // when each agent was last asked for its programs, for readLoop only
+	pressed  bool                 // somebody asked for a read, and none has ended since, for readLoop only
 	verdicts triage.Verdicts      // about findings that Wazuh lost, for readLoop only
 	// The same for each further server, and how many findings of each server wait.
 	verdictsOn map[string]*triage.Verdicts

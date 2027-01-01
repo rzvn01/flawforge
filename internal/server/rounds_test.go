@@ -689,6 +689,11 @@ func (h *history) readOn(n int, stops bool) (done bool) {
 		before = s.inventory.Inventory.Base()
 	}
 	second := h.y != nil && h.stored != nil && h.chance(0.5)
+	pressed := h.chance(0.15) // somebody presses Sync
+	s.pressed = s.pressed || pressed
+	for _, l := range s.links.all {
+		l.pressed.Store(pressed)
+	}
 	read := s.scan
 	if second {
 		read = h.readSecond(s)
@@ -813,12 +818,12 @@ func (h *history) readSecond(s *Server) func(context.Context, *triage.Inventory)
 		if old := before.Server(secondKey); old != nil {
 			was = old.Inv
 		}
-		next, err := s.readPart(ctx, s.links.all[0], nil, part, was, before)
+		next, same, err := s.readPart(ctx, s.links.all[0], nil, part, was, before)
 		if h.fresh = true; next == nil {
 			return nil, err
 		}
 		part.Inv = next
-		if h.brings = (&handed{part: part, was: was}); h.chance(0.2) {
+		if h.brings = (&handed{part: part, was: was, same: same}); h.chance(0.2) {
 			h.fresh = false
 			if h.log != nil {
 				h.log("round %d keeps what it has read for later", h.round)
