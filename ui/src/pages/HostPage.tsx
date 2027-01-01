@@ -41,7 +41,6 @@ export function HostPage() {
   const { data: host } = useSuspenseQuery(hostQuery(params.id ?? ''))
   useTabTitle(shortName(host.name))
   const facts = factsSentence(host, data)
-  const dashboard = data.dashboardUrl?.replace(/\/$/, '')
   const parts = [
     { name: 'cves', title: tr('CVEs') + ` (${num(host.total)})` },
     { name: 'more', title: tr('Reports and changes') },
@@ -50,9 +49,9 @@ export function HostPage() {
   return (
     <PageParts parts={parts}>
       <PageHeader title={shortName(host.name)} about={<><KindTag kind={host.kind} />{[host.kind !== 'host' && host.group === kindNames[host.kind][1] ? '' : host.group, host.kind !== 'host' && host.os === 'Unknown' ? '' : host.os].filter(Boolean).join(', ')}</>} from={{ page: 'Hosts', name: host.kind === 'host' ? listName(data.kinds) : kindNames[host.kind][1], params: host.kind === 'host' ? undefined : { kind: host.kind } }}>
-        {dashboard && inWazuh(host) && !further.test(host.id) && (
+        {host.inWazuh && (
           <Button asChild>
-            <a target="_blank" rel="noopener noreferrer" href={`${dashboard}/app/endpoints-summary#/agents?tab=welcome&agent=${encodeURIComponent(agentId(host))}`}>{rich('{externallink}Open in Wazuh', { externallink: <ExternalLink /> })}</a>
+            <a target="_blank" rel="noopener noreferrer" href={host.inWazuh}>{rich('{externallink}Open in Wazuh', { externallink: <ExternalLink /> })}</a>
           </Button>
         )}
         <Button asChild>

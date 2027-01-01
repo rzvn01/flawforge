@@ -25,8 +25,8 @@ Every setting is an environment variable. The Helm column names the chart value 
 | `WAZUH_MONITORING_INDEX` | `wazuh.monitoringIndex` | `wazuh-monitoring-*` | Agent status index pattern. With this default, `wazuh-metrics-agents` is read with Wazuh 5 |
 | `AGENT_STATUS` | `wazuh.agentStatus` | `on` | `on` or `off`: read agent status and Wazuh groups |
 | `STALE_DAYS` | `wazuh.staleDays` | `7` | Agents not seen for this many days are flagged as out of date. The days count to the last time that the list of agents was read |
-| `WAZUH_DASHBOARD_URL` | `wazuh.dashboardUrl` | empty | Wazuh dashboard address; adds links from hosts to the agent in Wazuh |
-| `WAZUH_API_URL` | `wazuh.api.url` | empty | Wazuh server API (port 55000) for configuration assessment (SCA) |
+| `WAZUH_DASHBOARD_URL` | `wazuh.dashboardUrl` | empty | Wazuh dashboard address; adds links from hosts to the agent in Wazuh. For the server in `INDEXER_URL`; each other one has a field for it on the page Scanners |
+| `WAZUH_API_URL` | `wazuh.api.url` | empty | Wazuh server API (port 55000) for configuration assessment (SCA) of the server in `INDEXER_URL`. Each other one has fields for it on the page Scanners |
 | `WAZUH_API_USERNAME` | Secret | empty | Read-only Wazuh API user (agent:read, sca:read); a user that can change anything is refused |
 | `WAZUH_API_PASSWORD` | Secret | empty | Its password |
 | `SCA_HOURS` | `wazuh.api.scaHours` | `12` | Hours between configuration assessment reads, 1 to 168 |
@@ -252,17 +252,21 @@ It needs `get` and `list` on `vulnerabilityreports` in the group `aquasecurity.g
 
 gvmd listens on a socket only, unless it is started with `--listen=0.0.0.0 --port=9390`. Greenbone appliances offer GMP over SSH only, which FlawForge does not speak: upload their reports.
 
-**`wazuh`** reads a Wazuh server. Every 15 minutes by default. Up to six servers are possible, the one in `INDEXER_URL` included, if there is one. The configuration checks of Wazuh (`WAZUH_API_URL`) are read for the server in `INDEXER_URL` only.
+**`wazuh`** reads a Wazuh server. Every 15 minutes by default. Up to six servers are possible, the one in `INDEXER_URL` included, if there is one.
 
 | Field | Meaning |
 | --- | --- |
 | `address` | The indexer, not the dashboard: `https://wazuh-indexer.example.org:9200` |
 | `username`, `passwordFile` or `passwordEnv` | A user of the indexer with read-only rights, see [technical.md](technical.md) |
 | `index`, `monitoringIndex` | As `WAZUH_INDEX` and `WAZUH_MONITORING_INDEX`, when they are not the usual ones |
+| `dashboard` | The Wazuh dashboard of this server, for the link *Open in Wazuh* on its hosts: `https://wazuh.example.org`. FlawForge does not connect to it |
+| `apiAddress` | The Wazuh API of this server, for its configuration checks (Wazuh 4 only): `https://wazuh-manager.example.org:55000`. Without it, there are none |
+| `apiUsername`, `apiPasswordFile` or `apiPasswordEnv` | A user of the API with only `agent:read` and `sca:read`. The variable begins with `CONNECTION_`. In the chart, `apiPasswordKey` names a key in `existingSecret` instead |
+| `apiFingerprint` | SHA-256 fingerprint of the certificate of the API. Usually needed, because the API makes its certificate itself |
 
-`LISTEN_MINUTES`, `REFRESH_MINUTES` and `FIX_CONFIRM_HOURS` count for all of them. [technical.md](technical.md#several-wazuh-servers) says how their hosts come together. The page *Insecure settings* (`WAZUH_API_URL`) does not have the hosts of these servers, and they have no links to the dashboard.
+`LISTEN_MINUTES`, `REFRESH_MINUTES` and `FIX_CONFIRM_HOURS` count for all of them. [technical.md](technical.md#several-wazuh-servers) says how their hosts come together. `SCA_HOURS`, `WAZUH_API_RATE` (for each server) and `WAZUH_API_ALLOW_WRITE_USER` count for the APIs of all servers.
 
-Administrators can overrule each field on the page Scanners, except `name`, `passwordFile`, `passwordEnv`, `caFile`, `proxy` and `allowHTTP`. What they did not change keeps following the configuration.
+Administrators can overrule each field on the page Scanners, except `name`, `passwordFile`, `passwordEnv`, `apiPasswordFile`, `apiPasswordEnv`, `caFile`, `proxy` and `allowHTTP`. What they did not change keeps following the configuration.
 
 ### Harbor
 

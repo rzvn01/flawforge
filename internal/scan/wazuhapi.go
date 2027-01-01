@@ -146,7 +146,7 @@ func (w *WazuhAPI) signIn(ctx context.Context) error {
 		return err
 	}
 	if status/100 != 2 {
-		return fmt.Errorf("Wazuh API sign-in failed: HTTP %d", status)
+		return &apiStatus{"sign-in failed", status}
 	}
 	w.token, w.tokenAt = strings.TrimSpace(string(body)), w.Now()
 	return nil
@@ -196,6 +196,21 @@ type apiStatus struct {
 }
 
 func (e *apiStatus) Error() string { return fmt.Sprintf("Wazuh API %s: HTTP %d", e.path, e.code) }
+
+// APIStatus returns the HTTP status behind an error of the API, or 0.
+func APIStatus(err error) int {
+	if e, ok := errors.AsType[*apiStatus](err); ok {
+		return e.code
+	}
+	return 0
+}
+
+// Try signs in and looks at what the user may do.
+func (w *WazuhAPI) Try(ctx context.Context) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.checkUser(ctx)
+}
 
 // withoutChecks tells whether the server is one of Wazuh 5: its API has no path that begins with /sca (api/api/spec/spec.yaml
 // at the tag v5.0.0, read on 24 December 2026). It is asked only after such a path was not found.

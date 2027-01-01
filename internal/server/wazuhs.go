@@ -425,7 +425,7 @@ func (s *Server) forgetServer(ctx context.Context, claim *store.Claim, gone *con
 		}
 	}
 	return s.db.Holding(ctx, claim, func(db *store.Store) error {
-		for _, name := range []string{blobOf(watchBlob, key), blobOf(sizesBlob, key), blobOf(programBlob, key), blobOf(programsBlob, key), blobOf(cameBackBlob, key), linkBlob(gone.ID)} {
+		for _, name := range []string{blobOf(watchBlob, key), blobOf(sizesBlob, key), blobOf(programBlob, key), blobOf(programsBlob, key), blobOf(cameBackBlob, key), blobOf(checksBlob, key), blobOf(checksPart, key), linkBlob(gone.ID)} {
 			if err := db.DropBlob(ctx, name); err != nil {
 				return err
 			}
@@ -845,6 +845,135 @@ func ofFirst(hosts []triage.Host) []triage.Host {
 	return slices.DeleteFunc(slices.Clone(hosts), func(h triage.Host) bool { return triage.ServerOf(h.ID) != "" })
 }
 
+// assessFurther looks after the configuration checks of the servers that are connections. Each one is read alone, so that a
+// slow one keeps nobody waiting.
+func (s *Server) assessFurther(context.Context) {
+	now, used := s.now.Load(), map[string]bool{"": true}
+	if now == nil {
+		return
+	}
+	for _, l := range s.allLinks() {
+		if !isServer(l) || l.config == nil || l.config.Second == nil {
+			continue
+		}
+		key := triage.KeyOf(l.ID)
+		used[key] = true
+		s.mu.Lock()
+		busy := s.assessing[key]
+		if s.assessing == nil {
+			s.assessing = map[string]bool{}
+		}
+		s.assessing[key] = true
+		s.mu.Unlock()
+		if busy {
+			continue
+		}
+		s.background(func() {
+			defer func() {
+				s.mu.Lock()
+				defer s.mu.Unlock()
+				delete(s.assessing, key)
+			}()
+			s.assessLink(l, key, now)
+		})
+	}
+	s.mu.Lock()
+	had := slices.Collect(maps.Keys(s.assessedOf))
+	s.mu.Unlock()
+	s.status.mu.Lock()
+	maps.DeleteFunc(s.status.further, func(key, _ string) bool { return !used[key] })
+	s.status.mu.Unlock()
+	for _, key := range had {
+		if !used[key] {
+			s.useChecksOf(key, nil)
+		}
+	}
+}
+
+func (s *Server) assessLink(l *link, key string, now *state) {
+	var err error
+	if l.checks != nil && l.runs() {
+		if p := now.Inv.Server(key); p != nil && p.Key != "" {
+			hosts := slices.Clone(p.Inv.Hosts)
+			for i := range hosts {
+				hosts[i].ID = triage.OwnID(hosts[i].ID) // as its API calls them
+			}
+			err = s.readChecks(l.ctx, key, l.checks, hosts)
+		}
+	} else if l.config.Waits != nil {
+		err = l.config.Waits
+	}
+	if l.ctx.Err() != nil {
+		return
+	}
+	problem := ""
+	if err != nil {
+		if problem = checksProblem(err); err == error(l.config.Waits) {
+			problem = strings.TrimSuffix(l.config.Waits.Text, ".")
+		} else {
+			report("Configuration assessment failed", fmt.Errorf("%s: %w", l.Name, err))
+		}
+	}
+	if err := s.loadChecks(l.ctx, key); err != nil && l.ctx.Err() == nil {
+		report("Configuration assessment failed", err)
+		problem = cmp.Or(problem, checksProblem(err))
+	}
+	s.status.mu.Lock()
+	defer s.status.mu.Unlock()
+	if s.status.further == nil {
+		s.status.further = map[string]string{}
+	}
+	s.status.further[key] = problem
+}
+
+// furtherChecks tells whether another server than the first one has configuration checks, and what is wrong with them. Only
+// administrators are told which server it is.
+func (s *Server) furtherChecks(admin bool) (some bool, problem string) {
+	all := s.allLinks()
+	s.status.mu.Lock()
+	defer s.status.mu.Unlock()
+	for _, l := range all {
+		if !isServer(l) || l.config == nil || l.config.Second == nil {
+			continue
+		}
+		some = true
+		if why := s.status.further[triage.KeyOf(l.ID)]; why != "" && problem == "" {
+			if problem = forReader(why); admin {
+				problem = l.Name + ": " + why
+			}
+		}
+	}
+	return some, problem
+}
+
+// startChecksAgain has the configuration checks of a server read with the new settings at once. Those of another API are forgotten.
+func (s *Server) startChecksAgain(ctx context.Context, l *link, next *connect.Saved) error {
+	if !isServer(l) {
+		return nil
+	}
+	key := triage.KeyOf(next.ID)
+	if connect.SecondAddress(l.entry, l.saved) == connect.SecondAddress(l.entry, next) {
+		return s.db.FreeBlob(ctx, blobOf(checksBlob, key))
+	}
+	return cmp.Or(s.db.DropBlob(ctx, blobOf(checksPart, key)), s.db.DropBlob(ctx, blobOf(checksBlob, key)))
+}
+
+// inWazuh is where a browser finds a host in the dashboard of a server that knows it, or nothing.
+func (s *Server) inWazuh(c *call, id string) string {
+	for _, own := range c.Inv.OwnHosts(id) {
+		key, base := triage.ServerOf(own), ""
+		if key == "" {
+			base = strings.TrimRight(s.cfg.DashboardURL, "/")
+		} else if l := s.serverLink(key); l != nil && l.config != nil {
+			base = l.config.Dashboard()
+		}
+		if base != "" {
+			return base + "/app/endpoints-summary#/agents?tab=welcome&agent=" + url.QueryEscape(triage.AgentID(triage.OwnID(own)))
+		}
+	}
+	return ""
+}
+
 // shownServer adds to the row of a further server what its part of the inventory has.
 func (s *Server) shownServer(c *call, l *link, x *connection) {
 	if p := c.Inv.Server(triage.KeyOf(l.ID)); p != nil && p.Key != "" {
@@ -853,6 +982,12 @@ func (s *Server) shownServer(c *call, l *link, x *connection) {
 		if c.user.Admin {
 			x.sayStatus(p.Inv)
 		}
+	}
+	s.status.mu.Lock()
+	why := s.status.further[triage.KeyOf(l.ID)]
+	s.status.mu.Unlock()
+	if why != "" && c.user.Admin {
+		x.Note = strings.TrimSpace(x.Note + " Its configuration checks cannot be read: " + why + ".")
 	}
 	if t := s.troubleWith(c.ctx(), blobOf(programsBlob, triage.KeyOf(l.ID))); t.shown() {
 		if x.NoLists = true; c.user.Admin {

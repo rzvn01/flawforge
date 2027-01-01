@@ -31,7 +31,7 @@ import (
 )
 
 // Version is what the About page shows unless APP_VERSION is set. The build can replace it.
-var Version = "1.0.0-beta.3"
+var Version = "1.0.0-beta.4"
 
 // mostDetails is how many questions about single CVEs the scanner gets at once.
 const mostDetails = 4
@@ -122,14 +122,16 @@ type Server struct {
 	guest  *guest  // on the servers behind it
 
 	// What the next state is made from.
-	taking    sync.Mutex // before mu: one new inventory after the other
-	mu        sync.Mutex
-	inventory *store.Snapshot
-	feeds     *feeds.Feeds
-	feedsKept time.Time         // the download whose stored lists were taken, see takeFeeds
-	windows   map[string]string // the builds of Windows and their updates, see refreshWindowsUpdates; nil when off
-	assessed  *scan.Assessment
-	uploaded  string // time of the latest upload that was taken
+	taking     sync.Mutex // before mu: one new inventory after the other
+	mu         sync.Mutex
+	inventory  *store.Snapshot
+	feeds      *feeds.Feeds
+	feedsKept  time.Time         // the download whose stored lists were taken, see takeFeeds
+	windows    map[string]string // the builds of Windows and their updates, see refreshWindowsUpdates; nil when off
+	assessed   *scan.Assessment
+	assessedOf map[string]*scan.Assessment // by the key of the server; assessed is all of them together
+	assessing  map[string]bool             // further servers that this replica is reading
+	uploaded   string                      // time of the latest upload that was taken
 
 	handover chan *handed // what was read of a further Wazuh server, see wazuhs.go
 	turns    turns        // for reading everything of a server
@@ -186,7 +188,8 @@ type status struct {
 	mu          sync.Mutex
 	feeds       string
 	checks      string
-	checksOff   bool // the scanner's user may do too much, so it is not used
+	checksOff   bool              // the scanner's user may do too much, so it is not used
+	further     map[string]string // the same as checks for the other servers, by key
 	readSeconds float64
 }
 
@@ -630,10 +633,25 @@ func (s *Server) currentFeeds() *feeds.Feeds {
 	return s.feeds
 }
 
-// useChecks takes a new result of the configuration assessment.
-func (s *Server) useChecks(found *scan.Assessment) {
+// useChecks takes a new result of the configuration assessment of the first server.
+func (s *Server) useChecks(found *scan.Assessment) { s.useChecksOf("", found) }
+
+// useChecksOf takes that of any server, or forgets it with nil. The pages show those of all servers together.
+func (s *Server) useChecksOf(key string, found *scan.Assessment) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.assessedOf[key] == found {
+		return
+	}
+	next := maps.Clone(s.assessedOf)
+	if next == nil {
+		next = map[string]*scan.Assessment{}
+	}
+	if next[key] = found; found == nil {
+		delete(next, key)
+	}
+	s.assessedOf = next
+	found = scan.Together(next)
 	s.assessed = found
 	if old := s.now.Load(); old != nil {
 		// The rest stays as it is, so nothing is counted again.

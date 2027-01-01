@@ -365,7 +365,7 @@ func (s *Server) draftDesk(c *call, l *link, kind string, in wanted, back bool) 
 	if k := connect.KindOf(kind); l == nil && (k == nil || !k.Desk) {
 		return nil, nil, errNoScanner
 	}
-	return s.draft(c, l, kind, in, back)
+	return s.draft(c, l, kind, in, goBack{Back: back})
 }
 
 func (s *Server) checkDesk(c *call) (any, error) {

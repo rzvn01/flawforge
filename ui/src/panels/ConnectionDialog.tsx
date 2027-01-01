@@ -47,21 +47,24 @@ function Chosen({ id, to, all }: { id?: string; to: To; all: Lists }) {
 }
 
 type Typed = Record<string, unknown>
+type Which = 'password' | 'second'
+const noSecret = { text: '', back: false }
 const same = (a: unknown, b: unknown) => valueText(a) === valueText(b)
 
 function Form({ to, kind, detail, mayEdit, hasKey }: { to: To; kind: ConnectionKind; detail?: ConnectionDetail; mayEdit: boolean; hasKey: boolean }) {
   // Only what was changed here is sent, so that the rest follows the configuration. Null is "back to it".
   const [typed, setTyped] = useState<Typed>({})
-  const [password, setPassword] = useState('')
-  const [back, setBack] = useState(false)
+  // The first password, and that of the second part of a source, such as the Wazuh API.
+  const [secrets, setSecrets] = useState<Record<Which, { text: string; back: boolean }>>({ password: noSecret, second: noSecret })
   const [removing, setRemoving] = useState(false)
   const [missing, setMissing] = useState('')
   const configured = detail?.configuration
   const fields = (kind.fields ?? []).filter((f) => !(f.id === 'name' && configured))
   const now = (f: ConnectionField) => (f.id in typed ? (typed[f.id] ?? configured?.[f.id] ?? null) : (detail?.values[f.id] ?? null))
   // The password goes only where it was typed for. The server refuses it too.
-  const moved = !!detail && fields.some((f) => f.target && f.id in typed && !same(now(f), detail.values[f.id]))
-  const settings = () => ({ values: typed, ...(password && { password }), ...(back && { back }) })
+  const movedFor = (secret: string) => !!detail && fields.some((f) => f.target && (!f.for || f.for === secret) && f.id in typed && !same(now(f), detail.values[f.id]))
+  const { password, second } = secrets
+  const settings = () => ({ values: typed, ...(password.text && { password: password.text }), ...(password.back && { back: true }), ...(second.text && { secondPassword: second.text }), ...(second.back && { secondBack: true }) })
   const change = (next: Typed) => {
     setTyped((before) => ({ ...before, ...next }))
     setMissing('')
@@ -78,10 +81,21 @@ function Form({ to, kind, detail, mayEdit, hasKey }: { to: To; kind: ConnectionK
   const set = useMutation({ mutationKey: ['decision'], mutationFn: (values: Typed) => api.changeConnection(detail?.connection.id ?? '', { mark: detail?.mark, values }, to), onSuccess: (_, values) => done(values.paused ? tr('Paused') : tr('Goes on')) })
   const reset = useMutation({ mutationKey: ['decision'], mutationFn: () => api.changeConnection(detail?.connection.id ?? '', { mark: detail?.mark, reset: true }, to), onSuccess: () => done(tr('Back to the configuration')) })
   if (removing && detail) return <Remove to={to} detail={detail} onBack={() => setRemoving(false)} onDone={() => void done(to === 'connections' ? tr('Connection removed') : tr('Ticket system removed'))} />
+  const setSecret = (which: Which, text: string, back: boolean) => {
+    setSecrets((before) => ({ ...before, [which]: { text, back } }))
+    setMissing('')
+    filledIn.set(true)
+    check.reset()
+  }
+  // The second password is needed as soon as there is an address for it, and without one it goes nowhere.
+  const unused = (f: ConnectionField) => f.id !== 'password' && !fields.some((t) => t.target && t.for === f.id && valueText(now(t)) !== valueText(null))
+  const secret = (f: ConnectionField) => {
+    const which: Which = f.id === 'password' ? 'password' : 'second'
+    const { text, back } = secrets[which]
+    return <SecretField key={f.id} field={which === 'password' ? f : { ...f, needed: !unused(f) }} state={which === 'password' ? detail?.password : detail?.secondPassword} value={text} moved={movedFor(f.id) && !unused(f)} back={back} hasKey={hasKey} mayEdit={mayEdit} onChange={(next) => setSecret(which, next, false)} onBack={() => setSecret(which, '', true)} />
+  }
   const field = (f: ConnectionField) =>
-    f.type === 'secret' ? (
-      <SecretField key={f.id} field={f} detail={detail} value={password} moved={moved} back={back} hasKey={hasKey} mayEdit={mayEdit} onChange={(text) => (setPassword(text), setBack(false), filledIn.set(true), check.reset())} onBack={() => (setBack(true), setPassword(''), filledIn.set(true), check.reset())} />
-    ) : (
+    f.type === 'secret' ? secret(f) : (
       <ValueField key={f.id} field={f} value={now(f)} detail={detail} mayEdit={mayEdit} typed={f.id in typed} onChange={(value) => change({ [f.id]: value })} />
     )
   const error = save.error ?? check.error ?? set.error ?? reset.error
@@ -95,7 +109,7 @@ function Form({ to, kind, detail, mayEdit, hasKey }: { to: To; kind: ConnectionK
     const empty = [...e.currentTarget.elements].find((el): el is HTMLInputElement => el instanceof HTMLInputElement && !el.validity.valid)
     if (empty) {
       const name = labelOf(kind, empty.name)
-      setMissing(!empty.validity.valueMissing ? `${name}: ${empty.validationMessage}` : empty.name === 'password' && moved ? tr('Type the {x1} again: you changed where it goes.', { x1: inside(name) }) : tr('{name} is needed.', { name }))
+      setMissing(!empty.validity.valueMissing ? `${name}: ${empty.validationMessage}` : (empty.name === 'password' ? detail?.password : empty.name === 'name' ? undefined : detail?.secondPassword)?.set && movedFor(empty.name) ? tr('Type the {x1} again: you changed where it goes.', { x1: inside(name) }) : tr('{name} is needed.', { name }))
       return empty.focus()
     }
     setMissing('')
@@ -118,7 +132,7 @@ function Form({ to, kind, detail, mayEdit, hasKey }: { to: To; kind: ConnectionK
             {detail.history.map((h) => (
               <li key={h.at + h.action} className="wrap-anywhere">
                 <span className="text-muted">{momentWithYear(h.at)}, {personOf(h)}: </span>
-                {(h.changes ?? []).map((c) => (c.field === 'password' ? (c.to ? tr('password typed') : tr('password taken away')) : tr('{kind} from {from} to {to}', { kind: labelOf(kind, c.field), from: valueText(c.from), to: valueText(c.to) }))).join('; ')}
+                {(h.changes ?? []).map((c) => (c.field === 'password' || c.field === 'secondPassword' ? (c.to ? tr('password typed') : tr('password taken away')) : tr('{kind} from {from} to {to}', { kind: labelOf(kind, c.field), from: valueText(c.from), to: valueText(c.to) }))).join('; ')}
               </li>
             ))}
           </ul>
@@ -220,8 +234,7 @@ function TeamsField({ field: f, value, disabled, note, onChange }: { field: Conn
 }
 
 /** A password goes in and never comes out: the page only knows that there is one. */
-function SecretField({ field: f, detail, value, moved, back, hasKey, mayEdit, onChange, onBack }: { field: ConnectionField; detail?: ConnectionDetail; value: string; moved: boolean; back: boolean; hasKey: boolean; mayEdit: boolean; onChange: (text: string) => void; onBack: () => void }) {
-  const p = detail?.password
+function SecretField({ field: f, state: p, value, moved, back, hasKey, mayEdit, onChange, onBack }: { field: ConnectionField; state?: ConnectionDetail['password']; value: string; moved: boolean; back: boolean; hasKey: boolean; mayEdit: boolean; onChange: (text: string) => void; onBack: () => void }) {
   const state = back
     ? tr('The one of the configuration counts again after saving.')
     : p?.here && p.at

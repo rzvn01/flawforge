@@ -61,6 +61,7 @@ type Kind struct {
 	User            Field // without a Label there is none
 	Secret          Field // the same
 	Options         []Field
+	Second          *Second // optional
 
 	// Check returns what is wrong with the settings, by field. It connects to nothing. Optional.
 	Check func(*Config) []Wrong
@@ -78,11 +79,19 @@ type Field struct {
 	Needed  bool     `json:"needed,omitempty"`
 	More    bool     `json:"more,omitempty"`   // in the second part of the form
 	Target  bool     `json:"target,omitempty"` // says where the password goes, so a change needs the password again
+	For     string   `json:"for,omitempty"`    // the only secret that this is about. Empty: all of them
+	Private bool     `json:"-"`                // not for the history
 	Hides   bool     `json:"-"`                // says which findings of an asset are left out, and not only which assets. A switch, or a text
 	Choices []string `json:"choices,omitempty"`
 	Min     float64  `json:"min,omitempty"`
 	Max     float64  `json:"max,omitempty"`
 	Most    int      `json:"-"` // bytes of a text or of an entry of a list, or 0 for the usual number
+}
+
+// Second names the options for another part of the same source, which has an address, an account and a certificate of its own.
+// Its password is the only option of the type secret.
+type Second struct {
+	Address, User, Secret, Fingerprint string
 }
 
 // Wrong is what is wrong with the value of a field.

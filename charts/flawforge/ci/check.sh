@@ -9,4 +9,6 @@ optional() { helm template flawforge charts/flawforge --set image.tag=x "$@" | g
 [ "$(optional)" = 1 ] || { echo "FlawForge starts without a Wazuh server: INDEXER_URL has to be optional"; exit 1; }
 [ "$(optional --set wazuh.enabled=true)" = 0 ] || { echo "With wazuh.enabled=true, INDEXER_URL is required"; exit 1; }
 if helm template flawforge charts/flawforge --set image.tag=x --set wazuh.enabled=false | grep -q INDEXER_URL; then echo "With wazuh.enabled=false, INDEXER_URL is not used"; exit 1; fi
+second=$(helm template flawforge charts/flawforge --set image.tag=x --set 'connections.list[0].kind=wazuh,connections.list[0].name=w,connections.list[0].passwordKey=A,connections.list[0].apiPasswordKey=B')
+echo "$second" | grep -A5 'name: CONNECTION_0_API_PASSWORD' | grep -q 'key: B' && echo "$second" | grep -q 'apiPasswordEnv.*CONNECTION_0_API_PASSWORD' || { echo "apiPasswordKey gives the password of the Wazuh API"; exit 1; }
 echo "chart: where the copies run is as set"

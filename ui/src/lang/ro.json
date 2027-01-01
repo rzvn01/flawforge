@@ -1868,7 +1868,7 @@
  "Settings damaged": "Setări deteriorate",
  "Settings damaged since {since}": "Setări deteriorate din {since}",
  "Settings on your hosts that differ from the security checklists in Wazuh, such as those of CIS. Select one to see why it matters and how to correct it.{x1}{checks}": "Setări de pe hosturile dumneavoastră care diferă de listele de verificare de securitate din Wazuh, de exemplu cele ale CIS. Selectați una ca să vedeți de ce contează și cum se corectează.{x1}{checks}",
- "Settings on your hosts that differ from the security checklists in Wazuh. FlawForge needs a read-only login for the Wazuh API to show them (WAZUH_API_URL).": "Setări de pe hosturile dumneavoastră care diferă de listele de verificare de securitate din Wazuh. Pentru a le arăta, FlawForge are nevoie de un cont doar cu drept de citire pentru Wazuh API (WAZUH_API_URL).",
+ "Settings on your hosts that differ from the security checklists in Wazuh. To show them, FlawForge needs a read-only login for the Wazuh API. Set it on the page Scanners, in the connection to Wazuh.": "Setări de pe hosturile dumneavoastră care diferă de listele de verificare de securitate din Wazuh. Pentru a le arăta, FlawForge are nevoie de un cont doar cu drept de citire pentru Wazuh API. Setați-l pe pagina Scannere, în conexiunea la Wazuh.",
  "Severity": "Severitate",
  "Severity changed": "Severitate schimbată",
  "Severity changed since the decision": "Severitatea s-a schimbat de la decizie",

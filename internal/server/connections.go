@@ -64,8 +64,9 @@ type link struct {
 	stop     context.CancelFunc
 	pressed  atomic.Bool
 	last     atomic.Pointer[fetched]
-	wazuh    *further  // when it is a Wazuh server
-	seen     time.Time // when last was read, for the loop only
+	wazuh    *further       // when it is a Wazuh server
+	checks   *scan.WazuhAPI // of a Wazuh server, or nil without its API
+	seen     time.Time      // when last was read, for the loop only
 	failures atomic.Int64
 }
 
@@ -227,6 +228,11 @@ func (s *Server) open(l *link) {
 	if l.line, l.reason = s.line(c); l.reason == nil && l.Kind.Asked {
 		if l.wazuh, l.reason = s.furtherOf(l); l.reason != nil {
 			l.line = nil
+		} else if line := l.line.Connector.(*connect.WazuhLine); c.Waits == nil {
+			var err error
+			if l.checks, err = line.Assessor(scan.WazuhAPIConfig{Rate: int(s.cfg.WazuhAPI.RequestsPerMinute), AllowWriteUser: s.cfg.WazuhAPI.AllowWriteUser}); err != nil {
+				c.Waits = connect.ExplainWazuhAPI(err, c.Second.Host())
+			}
 		}
 	}
 	if l.reason == nil && old {
@@ -265,6 +271,9 @@ func (s *Server) line(c *connect.Config) (*connect.Line, *connect.Problem) {
 	if err == nil {
 		var open connect.Connector
 		if open, err = c.Kind.Open(c, tools); err == nil {
+			if w, ok := open.(*connect.WazuhLine); ok {
+				w.WriteUser = s.cfg.WazuhAPI.AllowWriteUser
+			}
 			return &connect.Line{Config: c, Connector: open}, nil
 		}
 	}
@@ -294,7 +303,7 @@ func (s *Server) saveConnection(ctx context.Context, c *connect.Saved, before st
 	}
 	defer unlock()
 	var payload json.RawMessage
-	if c.Config == "" || c.Leaves != "" || len(c.Values) > 0 || c.Secret != "" {
+	if c.Config == "" || c.Leaves != "" || len(c.Values) > 0 || c.Secret != "" || c.HasSecond() {
 		if payload, err = json.Marshal(c); err != nil {
 			return err
 		}

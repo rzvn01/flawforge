@@ -29,7 +29,7 @@ export const readingText = ({ read, of }: { read?: number; of?: number }) => (of
 const about = (checks: Summary['checks']) =>
   checks?.enabled
     ? tr('Settings on your hosts that differ from the security checklists in Wazuh, such as those of CIS. Select one to see why it matters and how to correct it.{x1}{checks}', { x1: checks.reading ? ` ${readingText(checks)}` : checks.updated ? ' ' + tr('Read {updated}.', { updated: moment(checks.updated) }) : ' ' + tr('Not read yet.'), checks: unreadText(checks) })
-    : tr('Settings on your hosts that differ from the security checklists in Wazuh. FlawForge needs a read-only login for the Wazuh API to show them (WAZUH_API_URL).')
+    : tr('Settings on your hosts that differ from the security checklists in Wazuh. To show them, FlawForge needs a read-only login for the Wazuh API. Set it on the page Scanners, in the connection to Wazuh.')
 
 /** Which hosts these are, for administrators. */
 function UnreadHosts({ count }: { count: number }) {

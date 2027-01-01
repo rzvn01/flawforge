@@ -257,6 +257,14 @@ spec:
                   key: {{ $c.passwordKey }}
             {{- $c = merge (dict "passwordEnv" (printf "CONNECTION_%d_PASSWORD" $i)) (omit $c "passwordKey") }}
             {{- end }}
+            {{- if $c.apiPasswordKey }}
+            - name: CONNECTION_{{ $i }}_API_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.existingSecret }}
+                  key: {{ $c.apiPasswordKey }}
+            {{- $c = merge (dict "apiPasswordEnv" (printf "CONNECTION_%d_API_PASSWORD" $i)) (omit $c "apiPasswordKey") }}
+            {{- end }}
             {{- $list = append $list $c }}
             {{- end }}
             {{- if $list }}

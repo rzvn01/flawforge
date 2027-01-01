@@ -93,6 +93,7 @@ func (s *Server) Start() {
 	if s.assessor != nil {
 		s.every(time.Minute, 10*time.Minute, s.assess)
 	}
+	s.every(20*time.Second, time.Minute, s.assessFurther)
 	s.every(5*time.Minute, 5*time.Minute, s.sendMessages)
 	s.sendEvents()
 }
@@ -871,7 +872,7 @@ func (s *Server) tidy(ctx context.Context) {
 	}
 }
 
-// assess reads the configuration checks. One replica reads them, the others take its result.
+// assess reads the configuration checks of the first server. One replica reads them, the others take its result.
 func (s *Server) assess(ctx context.Context) {
 	s.status.mu.Lock()
 	off := s.status.checksOff
@@ -880,12 +881,12 @@ func (s *Server) assess(ctx context.Context) {
 	if off || now == nil {
 		return
 	}
-	err := s.readChecks(ctx, ofFirst(now.Inv.Hosts))
+	err := s.readChecks(ctx, "", s.assessor, ofFirst(now.Inv.Hosts))
 	if ctx.Err() != nil {
 		return
 	}
 	if err == nil {
-		err = s.loadChecks(ctx)
+		err = s.loadChecks(ctx, "")
 	}
 	report("Configuration assessment failed", err)
 	s.status.mu.Lock()
@@ -940,16 +941,17 @@ var apiAnswer = regexp.MustCompile(`Wazuh API [\w/ .:-]{1,80}: HTTP \d+`)
 
 // readChecks reads them when it is time. How often that is and how long a replica at work may be silent are two things: one
 // that was killed gives nothing back, and the others must not wait for the next reading then.
-func (s *Server) readChecks(ctx context.Context, hosts []triage.Host) (err error) {
+func (s *Server) readChecks(ctx context.Context, key string, by scan.Assessor, hosts []triage.Host) (err error) {
+	blob := blobOf(checksBlob, key)
 	every := s.cfg.WazuhAPI.Every
-	saved, err := s.db.Saved(ctx, checksBlob)
+	saved, err := s.db.Saved(ctx, blob)
 	if err != nil {
 		return err
 	}
 	if now, err := s.db.Clock(ctx); err != nil || now.Before(saved.Add(every)) {
 		return err
 	}
-	claim, err := s.db.ClaimBlob(ctx, checksBlob, s.lease, time.Time{})
+	claim, err := s.db.ClaimBlob(ctx, blob, s.lease, time.Time{})
 	if err != nil || claim == nil {
 		return err
 	}
@@ -963,7 +965,7 @@ func (s *Server) readChecks(ctx context.Context, hosts []triage.Host) (err error
 		report("Giving the configuration assessment back failed", s.db.RetryBlob(giving, claim, s.lease, wait))
 	}()
 	var before *scan.Assessment
-	saved, broken := s.db.LoadBlob(ctx, checksBlob, &before)
+	saved, broken := s.db.LoadBlob(ctx, blob, &before)
 	if broken != nil {
 		slog.Warn("The previous configuration assessment could not be read", failure(broken)...)
 	}
@@ -1002,10 +1004,10 @@ func (s *Server) readChecks(ctx context.Context, hosts []triage.Host) (err error
 			}
 		}
 	})
-	if w, ok := s.assessor.(*scan.WazuhAPI); ok {
-		w.Progress = s.checksProgress(working, claim, before == nil)
+	if w, ok := by.(*scan.WazuhAPI); ok {
+		w.Progress = s.checksProgress(working, key, claim, before == nil)
 	}
-	got, err := s.assessor.Assess(working, hosts, before)
+	got, err := by.Assess(working, hosts, before)
 	if cause := context.Cause(working); err != nil && cause != nil {
 		err = cause
 	}
@@ -1016,50 +1018,57 @@ func (s *Server) readChecks(ctx context.Context, hosts []triage.Host) (err error
 	}
 	got.KeepFailed(before)
 	if err := s.db.Holding(ctx, claim, func(db *store.Store) error {
-		return cmp.Or(db.SaveBlob(ctx, checksBlob, got), db.DropBlob(ctx, checksPart))
+		return cmp.Or(db.SaveBlob(ctx, blob, got), db.DropBlob(ctx, blobOf(checksPart, key)))
 	}); err != nil {
 		return err
 	}
-	slog.Info("Configuration assessment loaded", "agents", len(got.Agents), "failedAgents", len(got.Failed), "checks", len(got.Checks), "seconds", time.Since(began).Round(time.Millisecond).Seconds())
+	slog.Info("Configuration assessment loaded", "server", cmp.Or(key, "the first"), "agents", len(got.Agents), "failedAgents", len(got.Failed), "checks", len(got.Checks), "seconds", time.Since(began).Round(time.Millisecond).Seconds())
 	return nil
 }
 
 // checksProgress keeps what is read in the database. When this replica stops, another one goes on from there. The pages show
 // it when there is no whole result yet.
-func (s *Server) checksProgress(ctx context.Context, claim *store.Claim, first bool) scan.Progress {
+func (s *Server) checksProgress(ctx context.Context, key string, claim *store.Claim, first bool) scan.Progress {
 	return scan.Progress{
 		Load: func() (part *scan.Assessment) {
-			_, err := s.db.LoadBlob(ctx, checksPart, &part)
+			_, err := s.db.LoadBlob(ctx, blobOf(checksPart, key), &part)
 			report("What was read of the configuration assessment before could not be loaded, so it begins again", err)
 			return part
 		},
 		Save: func(part *scan.Assessment) {
-			if err := s.db.SaveHeld(ctx, claim, checksPart, part); err != nil {
+			if err := s.db.SaveHeld(ctx, claim, blobOf(checksPart, key), part); err != nil {
 				report("What was read of the configuration assessment could not be saved", err)
 				return
 			}
 			if first {
-				s.useChecks(part)
+				s.useChecksOf(key, part)
 			}
 		},
 	}
 }
 
-func (s *Server) loadChecks(ctx context.Context) error {
+func (s *Server) loadChecks(ctx context.Context, key string) error {
 	var got *scan.Assessment
-	if _, err := s.db.LoadBlob(ctx, checksBlob, &got); err != nil {
+	if _, err := s.db.LoadBlob(ctx, blobOf(checksBlob, key), &got); err != nil {
 		return err
 	}
 	if got == nil { // the first reading takes long on a large site: the pages show what is there
-		if _, err := s.db.LoadBlob(ctx, checksPart, &got); err != nil || got == nil {
+		if _, err := s.db.LoadBlob(ctx, blobOf(checksPart, key), &got); err != nil {
 			return err
 		}
 	}
+	if got == nil {
+		if key != "" {
+			s.useChecksOf(key, nil) // somebody changed where they come from
+		}
+		return nil
+	}
 	s.mu.Lock()
-	same := s.assessed != nil && s.assessed.Updated.Equal(got.Updated) && len(s.assessed.Agents) == len(got.Agents) && s.assessed.Of == got.Of
+	old := s.assessedOf[key]
+	same := old != nil && old.Updated.Equal(got.Updated) && len(old.Agents) == len(got.Agents) && old.Of == got.Of
 	s.mu.Unlock()
 	if !same {
-		s.useChecks(got)
+		s.useChecksOf(key, got)
 	}
 	return nil
 }

@@ -1819,7 +1819,7 @@
  "Settings damaged": "Einstellungen beschädigt",
  "Settings damaged since {since}": "Einstellungen beschädigt seit {since}",
  "Settings on your hosts that differ from the security checklists in Wazuh, such as those of CIS. Select one to see why it matters and how to correct it.{x1}{checks}": "Einstellungen auf Ihren Hosts, die von den Sicherheits-Checklisten in Wazuh abweichen, etwa denen von CIS. Wählen Sie eine aus, um zu sehen, warum sie wichtig ist und wie sie korrigiert wird.{x1}{checks}",
- "Settings on your hosts that differ from the security checklists in Wazuh. FlawForge needs a read-only login for the Wazuh API to show them (WAZUH_API_URL).": "Einstellungen auf Ihren Hosts, die von den Sicherheits-Checklisten in Wazuh abweichen. FlawForge braucht eine Anmeldung mit Leserechten für die Wazuh-API, um sie anzuzeigen (WAZUH_API_URL).",
+ "Settings on your hosts that differ from the security checklists in Wazuh. To show them, FlawForge needs a read-only login for the Wazuh API. Set it on the page Scanners, in the connection to Wazuh.": "Einstellungen auf Ihren Hosts, die von den Sicherheits-Checklisten in Wazuh abweichen. Um sie anzuzeigen, braucht FlawForge eine Anmeldung mit Leserechten für die Wazuh-API. Tragen Sie sie auf der Seite Scanner in der Verbindung zu Wazuh ein.",
  "Severity": "Schweregrad",
  "Severity changed": "Schweregrad geändert",
  "Severity changed since the decision": "Schweregrad seit der Entscheidung geändert",

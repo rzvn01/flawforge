@@ -77,6 +77,17 @@ try {
   await dialog.getByRole('button', { name: 'Add', exact: true }).click()
   await dialog.getByText('this is the first server, which is read already').waitFor()
   await accessible(admin, 'the form')
+  // The Wazuh API is a second part with an account of its own.
+  await dialog.locator('[name=address]').fill('https://harbour.example.org:9200')
+  await dialog.locator('#connection-more > summary').click()
+  await dialog.locator('[name=dashboard]').fill('https://wazuh.example.org')
+  await dialog.locator('[name=apiAddress]').fill('https://manager.example.org:55000')
+  await dialog.locator('[name=apiUsername]').fill('checks')
+  await dialog.getByRole('button', { name: 'Add', exact: true }).click()
+  await dialog.getByText('Password of the Wazuh API is needed.').waitFor()
+  assert.equal(await admin.evaluate(() => document.activeElement.name), 'apiPassword')
+  await accessible(admin, 'the form with the second part')
+  await shot(admin, 'add-server-api-1440')
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
 
   // The host with two agents is there once. The pages of hosts name the servers, and say when one is away.

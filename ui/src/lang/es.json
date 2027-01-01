@@ -1868,7 +1868,7 @@
  "Settings damaged": "Ajustes dañados",
  "Settings damaged since {since}": "Ajustes dañados desde {since}",
  "Settings on your hosts that differ from the security checklists in Wazuh, such as those of CIS. Select one to see why it matters and how to correct it.{x1}{checks}": "Ajustes de sus hosts que difieren de las listas de comprobación de seguridad de Wazuh, como las del CIS. Seleccione uno para ver por qué importa y cómo corregirlo.{x1}{checks}",
- "Settings on your hosts that differ from the security checklists in Wazuh. FlawForge needs a read-only login for the Wazuh API to show them (WAZUH_API_URL).": "Ajustes de sus hosts que difieren de las listas de comprobación de seguridad de Wazuh. Para mostrarlos, FlawForge necesita un acceso de solo lectura a la API de Wazuh (WAZUH_API_URL).",
+ "Settings on your hosts that differ from the security checklists in Wazuh. To show them, FlawForge needs a read-only login for the Wazuh API. Set it on the page Scanners, in the connection to Wazuh.": "Ajustes de sus hosts que difieren de las listas de comprobación de seguridad de Wazuh. Para mostrarlos, FlawForge necesita un acceso de solo lectura a la API de Wazuh. Configúrelo en la página Escáneres, en la conexión a Wazuh.",
  "Severity": "Gravedad",
  "Severity changed": "Gravedad cambiada",
  "Severity changed since the decision": "La gravedad cambió desde la decisión",
