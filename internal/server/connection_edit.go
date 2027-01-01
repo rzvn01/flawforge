@@ -248,6 +248,7 @@ type settingsDetail struct {
 	Set           map[string]connect.Who   `json:"set" about:"The settings that were changed in the app, and by whom."`
 	Configuration connect.Values           `json:"configuration,omitempty" about:"What the configuration of the server says."`
 	Password      passwordState            `json:"password"`
+	Second        *passwordState           `json:"secondPassword,omitempty" about:"The same for the password of the second part, such as the Wazuh API. Only kinds that have one."`
 	History       []store.ConnectionChange `json:"history"`
 }
 
@@ -274,16 +275,27 @@ func (s *Server) showConnection(c *call) (any, error) {
 
 func settingsOf(l *link, history []store.ConnectionChange) settingsDetail {
 	out := settingsDetail{Mark: l.mark, History: history, Values: connect.Shown(l.entry, l.saved)}
-	password := &out.Password
+	password, second := &out.Password, &passwordState{}
+	typed := func(p *passwordState, id string) {
+		if who, ok := l.saved.Set[id]; ok {
+			p.Set, p.Here, p.By, p.At = true, true, who.By, store.Stamp(who.At)
+		}
+	}
 	if l.entry != nil {
 		out.Configuration = connect.Shown(l.entry, nil)
 		password.Set, password.Configured = l.entry.HasPassword(), l.entry.HasPassword()
+		second.Set, second.Configured = l.entry.HasSecond(), l.entry.HasSecond()
 	}
 	if l.saved != nil {
-		out.Set = l.saved.Set
-		if who, ok := l.saved.Set["password"]; ok && l.saved.Secret != "" {
-			password.Set, password.Here, password.By, password.At = true, true, who.By, store.Stamp(who.At)
+		if out.Set = l.saved.Set; l.saved.Secret != "" {
+			typed(password, "password")
 		}
+		if l.saved.HasSecond() {
+			typed(second, "secondPassword")
+		}
+	}
+	if l.Kind != nil && l.Kind.Second != nil {
+		out.Second = second
 	}
 	return out
 }
@@ -304,6 +316,7 @@ func (s *Server) linkOf(c *call) (*link, error) {
 type wanted struct {
 	Values   connect.Values `json:"values,omitempty" about:"By the id of the field. null goes back to the configuration, or to the default."`
 	Password string         `json:"password,omitempty"`
+	Second   string         `json:"secondPassword,omitempty" about:"For kinds with a second account, such as the Wazuh API."`
 }
 
 type newConnection struct {
@@ -325,7 +338,8 @@ type connectionEdit struct {
 }
 
 type goBack struct {
-	Back bool `json:"back,omitempty" about:"Take the password that was typed in the app away, so that the one of the configuration counts again."`
+	Back       bool `json:"back,omitempty" about:"Take the password that was typed in the app away, so that the one of the configuration counts again."`
+	SecondBack bool `json:"secondBack,omitempty" about:"The same for the second password."`
 }
 
 type connectionRemoval struct {
@@ -432,11 +446,11 @@ func (s *Server) checkConnection(c *call) (any, error) {
 	if l != nil {
 		line, reason, name = l.line, l.reason, l.Name
 	}
-	if l == nil || len(in.Values) > 0 || in.Password != "" || in.Back {
+	if l == nil || len(in.Values) > 0 || in.Password != "" || in.Second != "" || in.Back || in.SecondBack {
 		if !s.cfg.Connections.Edit {
 			return nil, errEditing
 		}
-		saved, _, err := s.draft(c, l, in.Kind, in.wanted, in.Back)
+		saved, _, err := s.draft(c, l, in.Kind, in.wanted, in.goBack)
 		if err != nil {
 			return nil, err
 		}
@@ -502,7 +516,7 @@ type difference struct {
 }
 
 // draft works out what the settings of a connection would be, without saving them. L is nil for a new one.
-func (s *Server) draft(c *call, l *link, kindID string, in wanted, back bool) (*connect.Saved, []difference, error) {
+func (s *Server) draft(c *call, l *link, kindID string, in wanted, back goBack) (*connect.Saved, []difference, error) {
 	now := time.Now().UTC().Truncate(time.Second)
 	who := connect.Who{By: cmp.Or(c.user.Name, c.user.Actor), At: now}
 	next := &connect.Saved{ID: uuid.New().String(), Kind: kindID, Values: connect.Values{}, Set: map[string]connect.Who{}}
@@ -566,7 +580,7 @@ func (s *Server) draft(c *call, l *link, kindID string, in wanted, back bool) (*
 		}
 		next.Set["password"] = who
 		changes = append(changes, difference{"password", nil, "typed here"})
-	case back:
+	case back.Back:
 		if next.Secret != "" {
 			changes = append(changes, difference{"password", "typed here", nil})
 		}
@@ -580,6 +594,11 @@ func (s *Server) draft(c *call, l *link, kindID string, in wanted, back bool) (*
 			return nil, nil, errorf(bad, "Type the password again: it was given for another address or certificate, and is not sent anywhere else.")
 		}
 	}
+	more, err := s.draftSecond(kind, entry, next, in.Second, back.SecondBack, who)
+	if err != nil {
+		return nil, nil, err
+	}
+	changes = append(changes, more...)
 	if err := s.mayAdd(kind, next, entry); err != nil {
 		return nil, nil, err
 	}
@@ -595,6 +614,52 @@ func (s *Server) draft(c *call, l *link, kindID string, in wanted, back bool) (*
 	return next, changes, nil
 }
 
+// draftSecond does for the password of the second part what draft does for the first one.
+func (s *Server) draftSecond(kind *connect.Kind, entry *connect.Entry, next *connect.Saved, typed string, back bool, who connect.Who) (changes []difference, err error) {
+	const field = "secondPassword"
+	if kind.Second == nil {
+		if typed != "" {
+			return nil, errorf(bad, "This kind has no second password")
+		}
+		return nil, nil
+	}
+	if connect.SecondAddress(entry, next) == "" {
+		if typed != "" {
+			return nil, errorf(bad, "The second password needs an address that it is for")
+		}
+		back = true
+	}
+	switch {
+	case typed != "":
+		if !s.cfg.Connections.Keys.Ready() {
+			return nil, errNoKey
+		}
+		if len(typed) > 16<<10 || strings.ContainsAny(typed, "\x00\r\n") {
+			return nil, errorf(bad, "The password is too long or has a line break")
+		}
+		if err := next.SealSecond(entry, typed, s.cfg.Connections.Keys); err != nil {
+			return nil, err
+		}
+		next.Set[field] = who
+		return []difference{{field, nil, "typed here"}}, nil
+	case back:
+		if next.HasSecond() {
+			changes = append(changes, difference{field, "typed here", nil})
+		}
+		next.Second = nil
+		delete(next.Set, field)
+	}
+	goes := connect.SecondTarget(entry, next)
+	switch here := next.HasSecond(); {
+	case connect.SecondAddress(entry, next) == "":
+	case here && goes != next.Second.Target, !here && entry != nil && entry.HasSecond() && goes != connect.SecondTarget(entry, nil):
+		return nil, errorf(bad, "Type the password of the Wazuh API again: it was given for another address or certificate, and is not sent anywhere else.")
+	case !here && (entry == nil || !entry.HasSecond()):
+		return nil, errorf(bad, "Password of the Wazuh API: is needed")
+	}
+	return changes, nil
+}
+
 func (s *Server) addConnection(c *call) (any, error) {
 	in, err := c.in.(*newConnection), s.connectable()
 	if err != nil {
@@ -606,7 +671,7 @@ func (s *Server) addConnection(c *call) (any, error) {
 	if err := s.loadConnections(c.ctx()); err != nil {
 		return nil, err
 	}
-	next, changes, err := s.draft(c, nil, in.Kind, in.wanted, false)
+	next, changes, err := s.draft(c, nil, in.Kind, in.wanted, goBack{})
 	if err != nil {
 		return nil, err
 	}
@@ -653,12 +718,12 @@ func (s *Server) changeConnection(c *call) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	action, to, back := "change", in.wanted, in.Back
+	action, to, back := "change", in.wanted, in.goBack
 	if in.Reset {
 		if action, to, err = l.reset(); err != nil {
 			return nil, err
 		}
-		back = true
+		back = goBack{true, true}
 	}
 	next, changes, err := s.draft(c, l, "", to, back)
 	if err == nil && l.state == "unreadable" {
@@ -668,7 +733,9 @@ func (s *Server) changeConnection(c *call) (any, error) {
 		changes = append(changes, difference{"settings", "not readable", nil})
 	}
 	if err == nil && len(changes) > 0 {
-		err = s.saveEdit(c, action, next, l.mark, changes)
+		if err = s.saveEdit(c, action, next, l.mark, changes); err == nil {
+			report("The configuration checks cannot be read again at once", s.startChecksAgain(c.ctx(), l, next))
+		}
 	}
 	if err != nil {
 		return nil, err
@@ -706,7 +773,8 @@ func (s *Server) removeConnection(c *call) (any, error) {
 		return nil, errorf(bad, "The hosts of a Wazuh server leave with it. To keep them as they were read last, pause the connection instead.")
 	}
 	next := *l.saved
-	next.Leaves, next.Secret, next.Target = in.Findings, "", ""
+	next.DropPasswords()
+	next.Leaves = in.Findings
 	if next.Kind == "" { // it could not be read: its findings say which scanner it was
 		for _, a := range s.reports.Load().All() {
 			if i := slices.IndexFunc(connect.Kinds, func(k *connect.Kind) bool { return assets.ScannerName(k.Scanner) == assets.ScannerName(a.Scanner) }); i >= 0 && slices.Contains(a.From, l.ID) {

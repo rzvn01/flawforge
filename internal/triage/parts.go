@@ -216,6 +216,23 @@ func (inv *Inventory) OwnHosts(host string) []string {
 	return []string{host}
 }
 
+// LivingIDs are those of OwnHosts under which the agent was not removed.
+func (inv *Inventory) LivingIDs(h *Host) (ids []string) {
+	all := inv.twins[h.ID]
+	if all == nil {
+		return []string{h.ID}
+	}
+	for _, own := range all {
+		if p := inv.Server(ServerOf(own)); p != nil {
+			if n := p.Inv.Host(own); n >= 0 && p.Inv.Hosts[n].Agent != nil && p.Inv.Hosts[n].Agent.Status == "removed" {
+				continue
+			}
+		}
+		ids = append(ids, own)
+	}
+	return ids
+}
+
 // OtherIDs returns the IDs of a host at the other servers that know it.
 func (inv *Inventory) OtherIDs(host string) (out []string) {
 	for _, own := range inv.twins[host] {

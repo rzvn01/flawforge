@@ -62,13 +62,18 @@ func NewChecks(inv *triage.Inventory, found *scan.Assessment) *Checks {
 	return c
 }
 
-// policies returns the results of a host. Wazuh gives the ID of a removed agent to another one, whose results are not
-// those of the removed host.
+// policies returns the results of a host, of the first server that has some. Wazuh gives the ID of a removed agent to another
+// one, whose results are not those of the removed host.
 func (c *Checks) policies(h *triage.Host) []scan.Policy {
 	if h.Agent != nil && h.Agent.Status == "removed" {
 		return nil
 	}
-	return c.found.Agents[triage.AgentID(h.ID)]
+	for _, own := range c.inv.LivingIDs(h) {
+		if found, ok := c.found.Agents[triage.AgentID(own)]; ok {
+			return found
+		}
+	}
+	return nil
 }
 
 // Count is the number of checks that fail somewhere.
@@ -122,8 +127,16 @@ func (c *Checks) UnreadHosts() []UnreadHost {
 	}
 	for n := range c.inv.Hosts {
 		h := &c.inv.Hosts[n]
-		if id := triage.AgentID(h.ID); h.Agent != nil && h.Agent.Status != "removed" && failed[id] {
-			_, earlier := c.found.Agents[id]
+		if h.Agent == nil || h.Agent.Status == "removed" {
+			continue
+		}
+		unread, fresh, earlier := false, false, false
+		for _, own := range c.inv.LivingIDs(h) {
+			id := triage.AgentID(own)
+			_, has := c.found.Agents[id]
+			unread, fresh, earlier = unread || failed[id], fresh || has && !failed[id], earlier || has
+		}
+		if unread && !fresh {
 			out = append(out, UnreadHost{h.ID, h.Name, earlier})
 		}
 	}

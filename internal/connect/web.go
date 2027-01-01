@@ -39,6 +39,8 @@ type Tools struct {
 
 	proxy func(*http.Request) (*url.URL, error)
 	guard *Guard // nil for a target that the operator wrote
+
+	Second *Tools // for the second part, when there is one that can be used
 }
 
 // NewTools prepares the network for a connection. Trusted are the CAs that all of FlawForge trusts.
@@ -75,6 +77,13 @@ func NewTools(c *Config, trusted *x509.CertPool, allow Allow) (Tools, error) {
 			ctx = context.WithValue(ctx, dialled{}, address)
 		}
 		return dialer.DialContext(ctx, network, address)
+	}
+	if c.Second != nil && c.Waits == nil {
+		second, err := NewTools(c.Second, trusted, allow)
+		if err != nil {
+			return t, err
+		}
+		t.Second = &second
 	}
 	return t, nil
 }

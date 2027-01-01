@@ -1226,8 +1226,9 @@ export interface ConnectionField {
   type: 'text' | 'secret' | 'number' | 'switch' | 'choice' | 'list' | 'teams' | 'certificate'
   needed?: boolean
   more?: boolean
-  /** Says where the password goes. */
+  /** Says where a password goes: the one of the field `for`, or all of them. */
   target?: boolean
+  for?: string
   choices?: string[]
   min?: number
   max?: number
@@ -1254,6 +1255,8 @@ export interface ConnectionDetail {
   configuration?: Partial<Record<string, unknown>>
   set: Partial<Record<string, { by: string; at: Moment }>>
   password: { set: boolean; configured?: boolean; here?: boolean; by?: string; at?: Moment }
+  /** That of the second part of a source, such as the Wazuh API. */
+  secondPassword?: ConnectionDetail['password']
   history: { at: Moment; actor: string; name: string; action: string; changes?: { field: string; from: unknown; to: unknown }[] }[]
 }
 export interface ConnectionRequest {
@@ -1261,7 +1264,9 @@ export interface ConnectionRequest {
   mark?: string
   values?: Record<string, unknown>
   password?: string
+  secondPassword?: string
   back?: boolean
+  secondBack?: boolean
   reset?: boolean
   findings?: 'keep' | 'forget'
 }
@@ -1318,6 +1323,8 @@ export interface HostDetail extends Host {
   teamName: string | null
   /** The Wazuh servers that know it, when there are several. */
   servers?: string[]
+  /** Its address in the Wazuh dashboard, when that is known. */
+  inWazuh?: string
   checks: HostPolicy[] | null
   cves: HostCve[]
   reports?: Sighting[]

@@ -3,6 +3,7 @@ package server
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"maps"
 	"net"
 	"net/http"
@@ -10,15 +11,19 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/rzvn01/flawforge/internal/scan/wazuhtest"
 	"github.com/rzvn01/flawforge/internal/triage"
 )
 
-// inNetwork is an indexer at an address of the network, because no connection from the page may go to the computer itself.
-func inNetwork(t *testing.T, found map[string][]string) *indexer {
+// networked starts a server at an address of the network, because no connection from the page may go to the computer itself.
+func networked(t *testing.T, does http.Handler) *httptest.Server {
 	t.Helper()
 	all, err := net.InterfaceAddrs()
 	ok(t, err)
@@ -28,8 +33,7 @@ func inNetwork(t *testing.T, found map[string][]string) *indexer {
 			if err != nil {
 				continue
 			}
-			x := &indexer{found: found}
-			x.Server = httptest.NewUnstartedServer(x)
+			x := httptest.NewUnstartedServer(does)
 			x.Listener.Close()
 			x.Listener = l
 			x.StartTLS()
@@ -39,6 +43,18 @@ func inNetwork(t *testing.T, found map[string][]string) *indexer {
 	}
 	t.Skip("this computer is in no network")
 	return nil
+}
+
+func inNetwork(t *testing.T, found map[string][]string) *indexer {
+	t.Helper()
+	x := &indexer{found: found}
+	x.Server = networked(t, x)
+	return x
+}
+
+func printOf(x *httptest.Server) string {
+	sum := sha256.Sum256(x.Certificate().Raw)
+	return hex.EncodeToString(sum[:])
 }
 
 // Two replicas without any scanner in the configuration. Somebody adds a Wazuh server on the page: its hosts are there, its
@@ -82,8 +98,7 @@ func TestWazuhIsAConnectionLikeTheOthers(t *testing.T) {
 	equal(t, "nothing of Wazuh", wazuh(a), false)
 	equal(t, "no row", len(me.v1(a, "GET /connections", nil, 200)["items"].([]any)), 0)
 
-	sum := sha256.Sum256(x.Certificate().Raw)
-	print := hex.EncodeToString(sum[:])
+	print := printOf(x.Server)
 	values := object{"name": "Wazuh", "address": x.URL, "username": "reader", "fingerprint": print}
 	me.use(a, "add", "", object{"kind": "wazuh", "values": values, "password": "secret-of-the-indexer"}, 200)
 	both := []string{"till@till", "web@web"}
@@ -159,4 +174,112 @@ func TestWazuhIsAConnectionLikeTheOthers(t *testing.T) {
 	if strings.Contains(hosts(a)[0], ".") {
 		t.Error("its hosts have the key of a connection")
 	}
+}
+
+// Two Wazuh servers from the page have an agent with the same number. One of them has an API and a dashboard: its configuration
+// checks and its link are there on both replicas, and only for its own hosts.
+func TestChecksAndLinksOfAServerFromThePage(t *testing.T) {
+	address := schema(t)
+	plain := func(name, cve string) *httptest.Server {
+		x := wazuhtest.New(1)
+		x.SetAgent(wazuhtest.Agent{ID: "001", Name: name, OS: "Ubuntu 22.04", Status: "active"})
+		x.SetProgram("001", "openssl", "1")
+		x.Write(wazuhtest.Record{Agent: "001", Name: name, OS: "Ubuntu 22.04", Package: "openssl", CVE: cve, Severity: "High", Score: 7.5, Detected: time.Now().AddDate(0, 0, -40)}, false)
+		x.Refresh()
+		return networked(t, x)
+	}
+	one, two := plain("till", "CVE-1"), plain("desk", "CVE-2")
+	var asked, status atomic.Int64
+	var mu sync.Mutex
+	plays := &wazuhtest.API{Before: func(path string) int {
+		if strings.HasPrefix(path, "/sca/") {
+			asked.Add(1)
+		}
+		return int(status.Load())
+	}}
+	api := networked(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		plays.ServeHTTP(w, r)
+	}))
+	c := liveSettings(t, &indexer{Server: one}, map[string]string{"DATABASE_URL": address, "LISTEN_MINUTES": "15", "ADMIN_USERNAME": "admin", "ADMIN_PASSWORD": "the first password", "CONNECTIONS_KEY": randomKey(), "WAZUH_API_RATE": "6000",
+		"INDEXER_URL": "", "INDEXER_USERNAME": "", "INDEXER_PASSWORD": ""})
+	a, b := start(t, c), start(t, c)
+	defer func() { a.Close(); b.Close() }()
+	eventually(t, "the start", func() bool { return a.now.Load() != nil && b.now.Load() != nil })
+	me := &person{t: t}
+	me.signIn(a, "the first password")
+	me.v1(a, "PUT /me/password", object{"current": "the first password", "next": "another password"}, 204)
+	me.signIn(a, "another password")
+
+	values := object{"name": "Shops", "address": one.URL, "username": "reader", "fingerprint": printOf(one), "dashboard": "wazuh.example.org/",
+		"apiAddress": api.URL, "apiUsername": "checks", "apiFingerprint": printOf(api)}
+	shops := object{"kind": "wazuh", "values": values, "password": "secret-of-the-indexer"}
+	me.use(a, "add", "", shops, http.StatusBadRequest) // without the password of the API
+	shops["secondPassword"] = "secret-of-the-api"
+	check := me.use(a, "check", "", shops, 200)
+	if !strings.Contains(fmt.Sprint(check["text"]), "The Wazuh API works too.") {
+		t.Error(check)
+	}
+	for _, wrong := range []object{{"dashboard": "http://wazuh.example.org"}, {"dashboard": "javascript:alert(1)"}, {"apiAddress": "http://10.0.0.1:55000"}, {"apiUsername": ""}, {"apiAddress": ""}} {
+		bad := maps.Clone(values)
+		maps.Copy(bad, wrong)
+		me.use(a, "add", "", object{"kind": "wazuh", "values": bad, "password": "p", "secondPassword": "q"}, http.StatusBadRequest)
+	}
+	me.use(a, "add", "", shops, 200)
+	me.use(a, "add", "", object{"kind": "wazuh", "values": object{"name": "Office", "address": two.URL, "username": "reader", "fingerprint": printOf(two)}, "password": "p"}, 200)
+	ids := map[string]string{}
+	for _, x := range me.v1(a, "GET /connections", nil, 200)["items"].([]any) {
+		row := x.(map[string]any)
+		ids[row["name"].(string)] = row["id"].(string)
+	}
+	host := func(s *Server, name string) map[string]any {
+		return me.v1(s, "GET /hosts/"+triage.OnServer(triage.KeyOf(ids[name]), map[string]string{"Shops": "001@till", "Office": "001@desk"}[name]), nil, 200)
+	}
+	for _, s := range []*Server{a, b} {
+		eventually(t, "both servers", func() bool { return len(s.fresh().Inv.Hosts) == 2 })
+	}
+	failing := func(s *Server, name string) int {
+		s.assessFurther(t.Context())
+		list, _ := host(s, name)["checks"].([]any)
+		return len(list)
+	}
+	eventually(t, "the checks", func() bool { return failing(a, "Shops") == 1 })
+	reads := asked.Load()
+	eventually(t, "the checks at the other replica", func() bool { return failing(b, "Shops") == 1 })
+	equal(t, "which did not ask again", asked.Load(), reads)
+	equal(t, "nothing of the other server", failing(a, "Office"), 0)
+	equal(t, "the link", host(b, "Shops")["inWazuh"], "https://wazuh.example.org/app/endpoints-summary#/agents?tab=welcome&agent=001")
+	equal(t, "no link", host(b, "Office")["inWazuh"], nil)
+
+	id := url.PathEscape(ids["Shops"])
+	shown := me.use(a, "show", id, nil, 200)
+	if text := fmt.Sprint(shown); strings.Contains(text, "secret-of") {
+		t.Error("a password is shown: " + text)
+	}
+	equal(t, "there is one", shown["secondPassword"].(map[string]any)["here"], true)
+	mark := func() any { return me.use(a, "show", id, nil, 200)["mark"] }
+	me.use(a, "change", id, object{"mark": mark(), "values": object{"apiAddress": "https://10.1.2.3:55000"}}, http.StatusBadRequest)
+	me.use(a, "change", id, object{"mark": mark(), "values": object{"dashboard": "https://other.example.org/wazuh"}}, 200)
+	eventually(t, "the other dashboard", func() bool {
+		return strings.HasPrefix(fmt.Sprint(host(b, "Shops")["inWazuh"]), "https://other.example.org/wazuh/app/")
+	})
+	equal(t, "the checks stay", failing(a, "Shops"), 1)
+
+	// It is refused now: the last results stay, and administrators see which server it is.
+	status.Store(http.StatusUnauthorized)
+	eventually(t, "the problem", func() bool {
+		a.cfg.WazuhAPI.Every = 0
+		a.assessFurther(t.Context())
+		return strings.HasPrefix(fmt.Sprint(me.v1(a, "GET /summary", nil, 200)["checks"].(map[string]any)["error"]), "Shops: Wazuh API")
+	})
+	equal(t, "the last results", failing(a, "Shops"), 1)
+	status.Store(0)
+
+	me.use(a, "change", id, object{"mark": mark(), "values": object{"apiAddress": nil, "apiUsername": nil, "apiFingerprint": nil}}, 200)
+	for _, s := range []*Server{a, b} {
+		eventually(t, "no checks without the API", func() bool { return failing(s, "Shops") == 0 })
+		equal(t, "nor anything about them", me.v1(s, "GET /summary", nil, 200)["checks"], nil)
+	}
+	equal(t, "nor its password", me.use(a, "show", id, nil, 200)["secondPassword"].(map[string]any)["set"], false)
 }

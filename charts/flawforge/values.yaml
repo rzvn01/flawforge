@@ -26,7 +26,8 @@ reportDays: 30
 # Other scanners that FlawForge asks by itself. Administrators can also add connections on the page Scanners, and change
 # those from here field by field; the database keeps that.
 connections:
-  # Each entry has the fields of its kind, see docs/settings.md. passwordKey names a key in existingSecret.
+  # Each entry has the fields of its kind, see docs/settings.md. passwordKey names a key in existingSecret, and with Wazuh
+  # apiPasswordKey the one for its API.
   # Example:
   # - name: Vulnerability scanner
   #   kind: greenbone

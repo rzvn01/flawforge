@@ -188,25 +188,25 @@ func TestAPartOfTheAssessment(t *testing.T) {
 	}
 	a.assessor = assessor(func(*scan.Assessment) (*scan.Assessment, error) { return nil, scan.ErrBusy })
 	b.assessor = a.assessor
-	keep := a.checksProgress(t.Context(), nil, true)
+	keep := a.checksProgress(t.Context(), "", nil, true)
 	keep.Save(some(2, "web"))
 	equal(t, "at the one that reads", told(a), "true 1 2 1")
-	ok(t, b.loadChecks(t.Context()))
+	ok(t, b.loadChecks(t.Context(), ""))
 	equal(t, "at the other one", told(b), "true 1 2 1")
-	equal(t, "to go on from", len(b.checksProgress(t.Context(), nil, true).Load().Agents), 1)
+	equal(t, "to go on from", len(b.checksProgress(t.Context(), "", nil, true).Load().Agents), 1)
 	keep.Save(some(3, "web", "db"))
-	ok(t, b.loadChecks(t.Context()))
+	ok(t, b.loadChecks(t.Context(), ""))
 	equal(t, "more of it", told(b), "true 2 3 1")
 
 	a.cfg.WazuhAPI.Every = time.Hour
 	a.assessor = assessor(func(*scan.Assessment) (*scan.Assessment, error) { return some(0, "web", "db"), nil })
 	a.assess(t.Context())
 	equal(t, "all of it", told(a), "<nil> <nil> <nil> 1")
-	if part := a.checksProgress(t.Context(), nil, false).Load(); part != nil {
+	if part := a.checksProgress(t.Context(), "", nil, false).Load(); part != nil {
 		t.Error("the part is still there")
 	}
-	a.checksProgress(t.Context(), nil, false).Save(some(2, "web"))
-	ok(t, a.loadChecks(t.Context()))
+	a.checksProgress(t.Context(), "", nil, false).Save(some(2, "web"))
+	ok(t, a.loadChecks(t.Context(), ""))
 	equal(t, "during the next one", told(a), "<nil> <nil> <nil> 1")
 }
 

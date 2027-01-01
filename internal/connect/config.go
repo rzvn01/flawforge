@@ -43,6 +43,10 @@ type Config struct {
 	fingerprint string
 	proxy       string // empty: as the environment says; "none"; or an address
 	typed       bool   // somebody typed where it goes on the page, so it may not go everywhere
+
+	// Second is the other part of the source, or nil when it is not used. Waits is why it cannot be, although it is set.
+	Second *Config
+	Waits  *Problem
 }
 
 // These fields are the same for all kinds.
@@ -59,6 +63,25 @@ var operatorOnly = []string{fieldPasswordFile, fieldPasswordEnv, fieldCAFile, fi
 
 // targets are the fields that say where the password goes and who may answer there.
 var targets = []string{fieldAddress, fieldCA, fieldCAFile, fieldFingerprint, fieldDirect, fieldProxy, fieldHTTP}
+
+// secondTargets are the same for the second part. It shares the CA and the way with the first one.
+func (k *Kind) secondTargets() []string {
+	return []string{k.Second.Address, k.Second.Fingerprint, fieldCA, fieldCAFile, fieldDirect, fieldProxy}
+}
+
+// secondSources are where the configuration takes the password of the second part from.
+func (k *Kind) secondSources() (file, env string) {
+	if k.Second == nil {
+		return "", ""
+	}
+	return k.Second.Secret + "File", k.Second.Secret + "Env"
+}
+
+// operators tells whether only the configuration can have a setting.
+func (k *Kind) operators(id string) bool {
+	file, env := k.secondSources()
+	return slices.Contains(operatorOnly, id) || id != "" && (id == file || id == env)
+}
 
 // PasswordPrefix begins the name of every environment variable that a connection may take its password from, so that a
 // typing error cannot send the password of the database to a scanner. Ticket systems have a prefix of their own.
@@ -111,6 +134,13 @@ func (k *Kind) Fields() []Field {
 	if k.Leaves {
 		list = append(list, Field{ID: fieldGone, Label: "Days until something leaves", Type: "number", Min: 1, Max: 365, More: true, Example: fmt.Sprint(GoneAfter.Hours() / 24), Hint: "When it is not listed any more. That is no fix."})
 	}
+	if k.Second != nil {
+		for i := range list {
+			if list[i].ID == fieldAddress || list[i].ID == fieldFingerprint {
+				list[i].For = fieldSecret
+			}
+		}
+	}
 	return list
 }
 
@@ -127,6 +157,7 @@ type Entry struct {
 	Kind     *Kind
 	Values   Values
 	password Secret
+	second   Secret // password of the second part
 }
 
 func (e *Entry) Name() string { return e.Values.text(fieldName) }
@@ -152,7 +183,16 @@ func (v Values) list(id string) (out []string) {
 }
 
 // target is a mark of where the password goes. It is another one whenever that changes.
-func (v Values) target(kind *Kind) string {
+func (v Values) target(kind *Kind) string { return v.mark(kind, targets) }
+
+func (v Values) secondTarget(kind *Kind) string {
+	if kind.Second == nil {
+		return ""
+	}
+	return v.mark(kind, kind.secondTargets())
+}
+
+func (v Values) mark(kind *Kind, targets []string) string {
 	sum := sha256.New()
 	fmt.Fprintf(sum, "%s\n", kind.ID)
 	for _, id := range targets {
@@ -250,20 +290,33 @@ func entry(v Values, env func(string) string, kinds []*Kind, prefix string) (*En
 		delete(v, fieldSecret)
 		wrong = append(wrong, "a password cannot stand between the settings: use passwordFile, or passwordEnv with the name of an environment variable")
 	}
-	file, name := v.text(fieldPasswordFile), v.text(fieldPasswordEnv)
-	switch {
-	case file != "" && name != "":
-		wrong = append(wrong, "use passwordFile or passwordEnv, not both")
-	case file != "":
-		e.password.file = file
-		if _, err := e.password.Read(); err != nil {
-			wrong = append(wrong, err.Error())
+	take := func(into *Secret, byFile, byEnv string) {
+		file, name := v.text(byFile), v.text(byEnv)
+		switch {
+		case file != "" && name != "":
+			wrong = append(wrong, "use "+byFile+" or "+byEnv+", not both")
+		case file != "":
+			into.file = file
+			if _, err := into.Read(); err != nil {
+				wrong = append(wrong, err.Error())
+			}
+		case name != "" && !strings.HasPrefix(name, prefix):
+			wrong = append(wrong, "the variable in "+byEnv+" must begin with "+prefix)
+		case name != "":
+			if into.text = strings.TrimRight(env(name), "\r\n"); into.text == "" {
+				wrong = append(wrong, "the variable "+name+" is empty")
+			}
 		}
-	case name != "" && !strings.HasPrefix(name, prefix):
-		wrong = append(wrong, "the variable in passwordEnv must begin with "+prefix)
-	case name != "":
-		if e.password.text = strings.TrimRight(env(name), "\r\n"); e.password.text == "" {
-			wrong = append(wrong, "the variable "+name+" is empty")
+	}
+	take(&e.password, fieldPasswordFile, fieldPasswordEnv)
+	if x := e.Kind.Second; x != nil {
+		byFile, byEnv := e.Kind.secondSources()
+		if v[x.Secret] != nil {
+			delete(v, x.Secret)
+			wrong = append(wrong, "a password cannot stand between the settings: use "+byFile+", or "+byEnv+" with the name of an environment variable")
+		}
+		if take(&e.second, byFile, byEnv); v.text(x.Address) != "" && v.text(byFile)+v.text(byEnv) == "" {
+			wrong = append(wrong, x.Address+" needs "+byFile+" or "+byEnv)
 		}
 	}
 	_, bad := build(e.Kind, v, nil)
@@ -332,8 +385,11 @@ func build(k *Kind, v Values, typed map[string]bool) (*Config, []Wrong) {
 		switch {
 		case id == fieldPaused || id == fieldHTTP:
 			f = &Field{Type: "switch"}
-		case id == fieldKind || slices.Contains(operatorOnly, id):
+		case id == fieldKind || k.operators(id):
 			f = &Field{Type: "text"}
+		case f != nil && f.Type == "secret":
+			fail(id, "cannot stand between the settings")
+			continue
 		case f == nil:
 			fail(id, "this setting is not known")
 			continue
@@ -373,6 +429,7 @@ func build(k *Kind, v Values, typed map[string]bool) (*Config, []Wrong) {
 			fail(fieldProxy, "must not contain a password; set HTTPS_PROXY for one that needs it")
 		}
 	}
+	wrong = append(wrong, c.second(typed)...)
 	c.Every = k.Every
 	if n := v.number(fieldMinutes); n != 0 {
 		c.Every = time.Duration(math.Round(n * float64(time.Minute)))
@@ -382,6 +439,37 @@ func build(k *Kind, v Values, typed map[string]bool) (*Config, []Wrong) {
 		wrong = k.Check(c)
 	}
 	return c, wrong
+}
+
+// second makes the settings of the second part, when it has an address.
+func (c *Config) second(typed map[string]bool) (wrong []Wrong) {
+	x := c.Kind.Second
+	if x == nil {
+		return nil
+	}
+	address, user, print := c.Text(x.Address), c.Text(x.User), c.Text(x.Fingerprint)
+	if address == "" {
+		if user+print != "" {
+			wrong = append(wrong, Wrong{x.Address, "is needed for the other settings about it"})
+		}
+		return wrong
+	}
+	if user == "" {
+		wrong = append(wrong, Wrong{x.User, "is needed"})
+	}
+	if print != "" && !fingerprints.MatchString(print) {
+		wrong = append(wrong, Wrong{x.Fingerprint, "must be the SHA-256 fingerprint of the certificate (64 hex digits, colons allowed)"})
+	}
+	next := &Config{ID: c.ID, Name: c.Name, Kind: c.Kind, Address: address, Username: user, ca: c.ca, caFile: c.caFile, fingerprint: print, proxy: c.proxy,
+		typed: slices.ContainsFunc(c.Kind.secondTargets(), func(id string) bool { return typed[id] })}
+	if strings.HasPrefix(strings.ToLower(address), "http:") {
+		return append(wrong, Wrong{x.Address, "must begin with https://"})
+	}
+	for _, w := range next.address(false) {
+		wrong = append(wrong, Wrong{x.Address, w.Text})
+	}
+	c.Second = next
+	return wrong
 }
 
 // address checks the address and brings it into one form.
@@ -450,28 +538,61 @@ type Saved struct {
 	Values Values         `json:"values"`
 	Set    map[string]Who `json:"set"` // by field, also of the password
 	// The password, locked with Keys. Target marks where it may go.
-	Secret string `json:"secret,omitempty"`
-	Target string `json:"target,omitempty"`
-	Leaves string `json:"leaves,omitempty"` // somebody removed it, and "keep" or "forget" its findings is not done yet
+	Secret string  `json:"secret,omitempty"`
+	Target string  `json:"target,omitempty"`
+	Second *Locked `json:"second,omitempty"`
+	Leaves string  `json:"leaves,omitempty"` // somebody removed it, and "keep" or "forget" its findings is not done yet
 }
+
+// Locked is the password of the second part, like Secret and Target.
+type Locked struct {
+	Secret string `json:"secret"`
+	Target string `json:"target"`
+}
+
+// HasSecond tells whether the password of the second part was typed on the page.
+func (s *Saved) HasSecond() bool { return s.Second != nil && s.Second.Secret != "" }
+
+// DropPasswords forgets what was typed.
+func (s *Saved) DropPasswords() { s.Secret, s.Target, s.Second = "", "", nil }
 
 // Name is empty for changes to a connection of the configuration.
 func (s *Saved) Name() string { return s.Values.text(fieldName) }
 
 // LockAgain returns a copy with the password locked with the new key.
 func (s *Saved) LockAgain(keys *Keys) (*Saved, error) {
-	secret, _, err := keys.Open(s.Secret, s.bound())
-	if err != nil {
-		return nil, err
-	}
 	next := *s
-	next.Secret, err = keys.Seal(secret, next.bound())
-	return &next, err
+	again := func(sealed, bound string) (string, error) {
+		secret, _, err := keys.Open(sealed, bound)
+		if err != nil {
+			return "", err
+		}
+		return keys.Seal(secret, bound)
+	}
+	var err error
+	if s.Secret != "" {
+		if next.Secret, err = again(s.Secret, s.bound()); err != nil {
+			return nil, err
+		}
+	}
+	if s.HasSecond() {
+		sealed, err := again(s.Second.Secret, s.secondBound())
+		if err != nil {
+			return nil, err
+		}
+		next.Second = &Locked{sealed, s.Second.Target}
+	}
+	return &next, nil
 }
 
 // bound is what a secret is locked together with: nobody can move it to another connection or another address, not even
 // in the database.
 func (s *Saved) bound() string { return "connection\n" + s.ID + "\n" + s.Kind + "\n" + s.Target }
+
+// secondBound has one more line, so that neither password can stand in the place of the other one.
+func (s *Saved) secondBound() string {
+	return "connection\n" + s.ID + "\n" + s.Kind + "\nsecond\n" + s.Second.Target
+}
 
 // together lays the changes of the page over the configuration. Either can be nil, but not both.
 func together(e *Entry, s *Saved) (*Kind, Values, map[string]bool) {
@@ -487,7 +608,7 @@ func together(e *Entry, s *Saved) (*Kind, Values, map[string]bool) {
 		return k, v, typed
 	}
 	for id, raw := range s.Values {
-		if k.field(id) != nil || id == fieldPaused {
+		if f := k.field(id); f != nil && f.Type != "secret" || id == fieldPaused {
 			v[id], typed[id] = raw, true
 		}
 	}
@@ -514,8 +635,8 @@ func Use(e *Entry, s *Saved, keys *Keys) (c *Config, reason *Problem, old bool, 
 	if e == nil {
 		c.ID = s.ID
 	}
-	if k.Secret.Label == "" {
-		return c, nil, false, nil
+	if old = c.openSecond(e, s, v, keys); k.Secret.Label == "" {
+		return c, nil, old, nil
 	}
 	target := v.target(k)
 	switch {
@@ -531,7 +652,7 @@ func Use(e *Entry, s *Saved, keys *Keys) (c *Config, reason *Problem, old bool, 
 			}
 			return c, p, false, nil
 		}
-		c.Password.text, old = text, isOld
+		c.Password.text, old = text, old || isOld
 	case e != nil && e.password.Given():
 		// The password of the configuration goes only where the configuration says.
 		if target != e.Values.target(k) {
@@ -540,6 +661,37 @@ func Use(e *Entry, s *Saved, keys *Keys) (c *Config, reason *Problem, old bool, 
 		c.Password = e.password
 	}
 	return c, nil, old, nil
+}
+
+// openSecond gives the second part its password. Without one, only that part waits.
+func (c *Config) openSecond(e *Entry, s *Saved, v Values, keys *Keys) (old bool) {
+	if c.Second == nil {
+		return false
+	}
+	target := v.secondTarget(c.Kind)
+	switch {
+	case s != nil && s.HasSecond():
+		if s.Second.Target != target {
+			c.Waits = &Problem{Text: "Its address or certificate has changed since someone typed the password here, so it is not sent there.", Do: "Type the password again."}
+			return false
+		}
+		text, isOld, err := keys.Open(s.Second.Secret, s.secondBound())
+		if err != nil {
+			c.Waits = &Problem{Text: "The stored password cannot be opened with the key in CONNECTIONS_KEY.", Do: "Set the earlier key, also as CONNECTIONS_KEY_OLD, or type the password again.", Err: err}
+			return false
+		}
+		c.Second.Password.text = text
+		return isOld
+	case e != nil && e.second.Given():
+		if target != e.Values.secondTarget(c.Kind) {
+			c.Waits = &Problem{Text: "Its address or certificate was changed on this page, and the password of the configuration is not sent there.", Do: "Type a password for it."}
+			return false
+		}
+		c.Second.Password = e.second
+	default:
+		c.Waits = &Problem{Text: "There is no password for it.", Do: "Type one."}
+	}
+	return false
 }
 
 // Seal keeps a password for the settings as they are now.
@@ -551,6 +703,18 @@ func (s *Saved) Seal(e *Entry, secret string, keys *Keys) error {
 	s.Target = v.target(k)
 	var err error
 	s.Secret, err = keys.Seal(secret, s.bound())
+	return err
+}
+
+// SealSecond does the same for the password of the second part.
+func (s *Saved) SealSecond(e *Entry, secret string, keys *Keys) error {
+	k, v, _ := together(e, s)
+	if k == nil || k.Second == nil {
+		return errors.New("there is no second part")
+	}
+	s.Second = &Locked{Target: v.secondTarget(k)}
+	var err error
+	s.Second.Secret, err = keys.Seal(secret, s.secondBound())
 	return err
 }
 
@@ -569,6 +733,9 @@ func (c *Config) Host() string {
 // HasPassword tells whether the configuration gives one.
 func (e *Entry) HasPassword() bool { return e.password.Given() }
 
+// HasSecond tells the same about the second part.
+func (e *Entry) HasSecond() bool { return e.second.Given() }
+
 // Shown are the settings in force that the page may show. Names of files and variables of the server are left out.
 func Shown(e *Entry, s *Saved) Values {
 	if e == nil && s == nil {
@@ -586,7 +753,22 @@ func Shown(e *Entry, s *Saved) Values {
 }
 
 // Target is a mark of where the password goes with these settings.
-func Target(e *Entry, s *Saved) string {
+func Target(e *Entry, s *Saved) string { return targetOf(e, s, Values.target) }
+
+// SecondTarget is the same for the password of the second part.
+func SecondTarget(e *Entry, s *Saved) string { return targetOf(e, s, Values.secondTarget) }
+
+// SecondAddress is where the second part is, or empty.
+func SecondAddress(e *Entry, s *Saved) string {
+	return targetOf(e, s, func(v Values, k *Kind) string {
+		if k.Second == nil {
+			return ""
+		}
+		return strings.ToLower(strings.TrimRight(v.text(k.Second.Address), "/"))
+	})
+}
+
+func targetOf(e *Entry, s *Saved, of func(Values, *Kind) string) string {
 	if e == nil && s == nil {
 		return ""
 	}
@@ -594,7 +776,7 @@ func Target(e *Entry, s *Saved) string {
 	if k == nil {
 		return ""
 	}
-	return v.target(k)
+	return of(v, k)
 }
 
 // Public describes a connection of the configuration for the history: its kind, its group and its switches. It leaves out
@@ -614,7 +796,7 @@ func (e *Entry) Public() []string {
 	add(fieldPaused, "paused")
 	add(fieldGone, "gone after days")
 	for _, f := range e.Kind.Options {
-		if f.Type != "secret" && f.Type != "certificate" && !f.Target {
+		if f.Type != "secret" && f.Type != "certificate" && !f.Target && !f.Private {
 			add(f.ID, f.Label)
 		}
 	}

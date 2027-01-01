@@ -160,14 +160,15 @@ func (s *Server) checksState(c *call) *checksState {
 	problem, off := s.status.checks, s.status.checksOff
 	s.status.mu.Unlock()
 	updated := c.checks.Updated()
-	enabled := updated != nil || s.assessor != nil && !off
-	if !enabled && problem == "" {
+	further, why := s.furtherChecks(c.user.Admin)
+	enabled := updated != nil || s.assessor != nil && !off || further
+	if !enabled && problem == "" && why == "" {
 		return nil
 	}
 	if !c.user.Admin {
 		problem = forReader(problem)
 	}
-	if c.user.TeamReader {
+	if problem = cmp.Or(problem, why); c.user.TeamReader {
 		problem = withoutAgent(problem)
 	}
 	unread, unknown := c.checks.Unread()
@@ -730,6 +731,9 @@ func (s *Server) host(c *call) (any, error) {
 		return nil, err
 	}
 	out := hostDetail{HostPage: p, Kind: kindOr(p.Kind), CVEs: make([]hostCVE, len(p.CVEs)), Checks: c.checks.OfHost(p.ID)}
+	if len(p.Scanners) == 0 || slices.Contains(p.Scanners, triage.Wazuh) {
+		out.InWazuh = s.inWazuh(c, p.ID)
+	}
 	for i, x := range p.CVEs {
 		out.CVEs[i] = hostCVE{HostCVE: x, rating: ratingOf(x.Code)}
 	}

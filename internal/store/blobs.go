@@ -216,6 +216,11 @@ func (s *Store) holds(ctx context.Context, c *Claim, now time.Time) error {
 	return err
 }
 
+// FreeBlob takes the claim away from whoever has it, for work that has to begin again now. Its owner can save nothing then.
+func (s *Store) FreeBlob(ctx context.Context, name string) error {
+	return s.exec(ctx, "UPDATE triage_blobs SET claimed=NULL WHERE name=$1", name)
+}
+
 // DropBlob forgets a result and its claim.
 func (s *Store) DropBlob(ctx context.Context, name string) error {
 	return s.exec(ctx, "DELETE FROM triage_blobs WHERE name=$1", name)

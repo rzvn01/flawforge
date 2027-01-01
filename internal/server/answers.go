@@ -389,6 +389,8 @@ type hostDetail struct {
 	CVEs   []hostCVE        `json:"cves"`
 	Checks []app.HostPolicy `json:"checks" about:"Configuration assessment of Wazuh, one item for each policy."`
 
+	InWazuh string `json:"inWazuh,omitempty" about:"Address of this host in the Wazuh dashboard, when that is known."`
+
 	Perhaps []assets.Double `json:"perhaps,omitempty" about:"Hosts that may be the same machine. Only a person can say so, because something contradicts."`
 }
 

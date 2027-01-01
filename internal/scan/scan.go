@@ -193,6 +193,37 @@ func (a *Assessment) KeepFailed(before *Assessment) {
 	}
 }
 
+// Together joins the results of several servers, by the keys of the servers. Two servers can have an agent with the same
+// number, so the agents get the key of their server. It is as old as the oldest one, and a part while one of them is.
+func Together(of map[string]*Assessment) *Assessment {
+	if first := of[""]; len(of) == 0 || len(of) == 1 && first != nil {
+		return first
+	}
+	out, all, parts := &Assessment{Checks: map[string]Check{}, Agents: map[string][]Policy{}, Failed: []string{}}, 0, false
+	for _, key := range slices.Sorted(maps.Keys(of)) {
+		a := of[key]
+		if out.Updated.IsZero() || a.Updated.Before(out.Updated) {
+			out.Updated = a.Updated
+		}
+		for id, policies := range a.Agents {
+			out.Agents[triage.OnServer(key, id)] = policies
+		}
+		for _, id := range a.Failed {
+			out.Failed = append(out.Failed, triage.OnServer(key, id))
+		}
+		maps.Copy(out.Checks, a.Checks) // the same key has the same text
+		if parts = parts || a.Of > 0; a.Of > 0 {
+			all += a.Of
+		} else {
+			all += len(a.Agents)
+		}
+	}
+	if parts {
+		out.Of = all
+	}
+	return out
+}
+
 // has tells whether all texts of a result are there.
 func (a *Assessment) has(p *Policy) bool {
 	return !slices.ContainsFunc(p.Failed, func(key string) bool { _, ok := a.Checks[key]; return !ok })
