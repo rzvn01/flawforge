@@ -121,6 +121,19 @@ func (inv *Inventory) words(cve string) []Condition {
 	return nil
 }
 
+// Vacant is what stands in the place of the first server when there is none.
+func Vacant() *Inventory {
+	inv, none := NewBuilder().Finish(time.Time{}), 0
+	unnamed := none
+	inv.Agents, inv.Unnamed = &none, &unnamed
+	return inv
+}
+
+// IsVacant tells whether nothing was ever read for an inventory.
+func (inv *Inventory) IsVacant() bool {
+	return inv != nil && len(inv.Hosts) == 0 && inv.Updated.Unix() <= 0
+}
+
 // AllParts returns the parts, also when there is only the first one.
 func (inv *Inventory) AllParts() []Part {
 	switch {

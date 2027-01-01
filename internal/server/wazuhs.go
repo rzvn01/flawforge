@@ -22,7 +22,8 @@ import (
 	"github.com/rzvn01/flawforge/internal/triage"
 )
 
-// Several Wazuh servers. The first one is in the configuration and is read by the read loop, as if it were alone. Each
+// Several Wazuh servers. The first one is in the configuration and is read by the read loop, as if it were alone. Without
+// one there, its place is vacant and all servers are connections, see follow. Each
 // further one is a connection: the loop of the connections decides when it is asked, and its round reads it here, beside
 // everything else. What a round brings goes to the read loop. That puts it together with what the others know, and only
 // then the rules decide about the whole. So one that is slow, away or half read only keeps its own hosts as they were.
@@ -31,6 +32,39 @@ import (
 type further struct {
 	sync.Mutex
 	*scan.Wazuh
+}
+
+// hasServers tells whether there is a connection to a Wazuh server.
+func (s *Server) hasServers() bool { return slices.ContainsFunc(s.allLinks(), isServer) }
+
+// follow takes over what was read of the servers that are connections, when there is no first one. Its place is vacant then.
+// Only the read loop calls it, and the start.
+func (s *Server) follow(ctx context.Context) (err error) {
+	version := ""
+	s.mu.Lock()
+	if s.inventory != nil {
+		version = s.inventory.Version
+	}
+	s.mu.Unlock()
+	defer func() { s.unread.Store(err != nil && version == "") }()
+	if version == "" && !s.hasServers() {
+		if links, err := s.db.Links(ctx); err != nil || len(links) == 0 {
+			return err
+		}
+	}
+	data, err := triage.Encode(triage.Vacant())
+	if err != nil {
+		return err
+	}
+	if err := s.db.Open(ctx, data); err != nil {
+		return err
+	}
+	began := time.Now()
+	next, err := s.db.Latest(ctx, version, s.source())
+	if err != nil || next == nil {
+		return err
+	}
+	return s.take(ctx, next, began)
 }
 
 // blobOf is the name of something stored about a server. The first one has the names that there always were.
@@ -105,9 +139,6 @@ func (t *turns) taken() bool { return len(t.busy) > 0 }
 
 // furtherOf makes the reader of a connection. It connects to nothing.
 func (s *Server) furtherOf(l *link) (*further, *connect.Problem) {
-	if s.scanner == nil {
-		return nil, &connect.Problem{Text: "The first Wazuh server stands in the configuration, and there is none.", Do: "Set INDEXER_URL. Further servers can be added here then."}
-	}
 	groups := s.groups
 	if l.config.Group != "" {
 		groups = scan.NewGroups(nil, []scan.GroupRule{{Match: "*", Group: l.config.Group}})
@@ -137,6 +168,7 @@ type handed struct {
 	was  *triage.Inventory // what the round went on from, or nil
 	same bool              // it found nothing new, but what waits for a proof is judged again
 	gone bool              // the server was removed
+	open bool              // nothing is stored yet, and there is no first server to begin with
 	done chan error
 }
 
@@ -167,6 +199,12 @@ func (s *Server) hand(ctx context.Context, h *handed) error {
 // readServer is a round of a further server.
 func (s *Server) readServer(ctx context.Context, l *link, claim *store.Claim) (result connect.Result, err error) {
 	all := s.knownServers()
+	if all == nil && s.scanner == nil {
+		if err := s.hand(ctx, &handed{open: true}); err != nil {
+			return result, err
+		}
+		all = s.knownServers()
+	}
 	if all == nil {
 		return result, &connect.Problem{Text: "The first Wazuh server was never read. This one follows then.", Do: "See what the row of the first one says."}
 	}
@@ -285,6 +323,9 @@ func (s *Server) takeOver(ctx context.Context, h *handed) error {
 	defer s.letGo()
 	if err := s.syncReports(ctx); err != nil {
 		return err
+	}
+	if h.open {
+		return s.follow(ctx)
 	}
 	src := s.source()
 	src.Aside = true
@@ -539,6 +580,8 @@ func (s *Server) serversIn(inv *triage.Inventory) map[string]app.Server {
 		x := app.Server{Name: p.Name}
 		l := s.serverLink(p.Key)
 		switch {
+		case p.Key == "" && s.scanner == nil:
+			continue
 		case p.Key == "":
 			x.Name, x.Paused = "Wazuh", s.stale.Load()
 		case l == nil || l.state != "":
@@ -562,15 +605,16 @@ func (s *Server) serversIn(inv *triage.Inventory) map[string]app.Server {
 
 // allStale tells whether no server can be read, so that there is nothing to report about.
 func (s *Server) allStale() bool {
-	if !s.stale.Load() {
+	if s.scanner != nil && !s.stale.Load() {
 		return false
 	}
-	for key, x := range s.servers() {
+	servers := s.servers()
+	for key, x := range servers {
 		if key != "" && !x.Paused {
 			return false
 		}
 	}
-	return true
+	return s.scanner != nil || len(servers) > 0
 }
 
 // pausedOnSeveral refuses decisions about a CVE when every server that reports it has data that is too old.
@@ -648,13 +692,16 @@ func serversWith(inv *triage.Inventory, id string) map[string]bool {
 // askServers returns what the servers with hosts that have a CVE know about it.
 func (s *Server) askServers(ctx context.Context, now *state, id string) (*scan.Detail, error) {
 	if !now.Inv.Several() {
+		if s.scanner == nil {
+			return nil, errNoDetails
+		}
 		return s.scanner.Detail(ctx, id)
 	}
 	var out *scan.Detail
 	var failed error
 	var silent []string // there are more hosts than the answer has
 	for _, key := range slices.Sorted(maps.Keys(serversWith(now.Inv, id))) {
-		var of scan.Scanner = s.scanner
+		of := s.scanner
 		if key != "" {
 			l := s.serverLink(key)
 			if l == nil || !l.runs() || l.wazuh == nil {
@@ -708,6 +755,9 @@ func (s *Server) askServers(ctx context.Context, now *state, id string) (*scan.D
 // only what the others said.
 func (s *Server) packagesOn(ctx context.Context, now *state, first scan.PackageLister, host string) (map[string][]scan.Installed, error) {
 	if !now.Inv.Several() {
+		if first == nil {
+			return nil, errNoDetails
+		}
 		return first.PackagesOf(ctx, host)
 	}
 	out := map[string][]scan.Installed{}
@@ -721,6 +771,10 @@ func (s *Server) packagesOn(ctx context.Context, now *state, first scan.PackageL
 				continue
 			}
 			of = w
+		}
+		if of == nil {
+			failed = cmp.Or(failed, errNoDetails)
+			continue
 		}
 		got, err := of.PackagesOf(ctx, own)
 		if err != nil {
@@ -750,6 +804,9 @@ func (s *Server) readerOf(key string) *scan.Wazuh {
 // the others said.
 func (s *Server) behindOn(ctx context.Context, now *state, first scan.Witness, cve, host string) (out []scan.Evidence, failed error) {
 	if !now.Inv.Several() {
+		if first == nil {
+			return nil, errNoDetails
+		}
 		return first.Behind(ctx, cve, host)
 	}
 	for _, own := range now.Inv.OwnHosts(host) {
@@ -761,6 +818,10 @@ func (s *Server) behindOn(ctx context.Context, now *state, first scan.Witness, c
 				continue
 			}
 			of = w
+		}
+		if of == nil {
+			failed = cmp.Or(failed, errNoDetails)
+			continue
 		}
 		got, err := of.Behind(ctx, cve, own)
 		if err != nil {
@@ -819,16 +880,16 @@ func (s *Server) mayAdd(kind *connect.Kind, next *connect.Saved, entry *connect.
 	if kind == nil || !kind.Asked {
 		return nil
 	}
-	if s.scanner == nil {
-		return errorf(conflict, "The first Wazuh server stands in the configuration of FlawForge (INDEXER_URL). Further ones can be added here then.")
-	}
 	values := connect.Shown(entry, next)
 	text := func(id string) (out string) { _ = json.Unmarshal(values[id], &out); return strings.TrimSpace(out) }
-	if strings.EqualFold(text("name"), connect.WazuhID) {
+	most := connect.MostServers
+	if s.scanner == nil {
+		most++
+	} else if strings.EqualFold(text("name"), connect.WazuhID) {
 		return errorf(bad, "Name: the first server is called like that. Choose another one")
 	}
 	address := hostAndPort(text("address"))
-	if address == hostAndPort(s.cfg.Indexer.URL) {
+	if s.scanner != nil && address == hostAndPort(s.cfg.Indexer.URL) {
 		return errorf(bad, "Address of the indexer: this is the first server, which is read already")
 	}
 	count := 0
@@ -840,8 +901,8 @@ func (s *Server) mayAdd(kind *connect.Kind, next *connect.Saved, entry *connect.
 			return errorf(bad, "Address of the indexer: %s has the same one already", l.Name)
 		}
 	}
-	if count >= connect.MostServers {
-		return errorf(conflict, "There are %d further Wazuh servers already, which is the limit.", connect.MostServers)
+	if count >= most {
+		return errorf(conflict, "There are %d Wazuh servers already, which is the limit.", connect.MostServers+1)
 	}
 	return nil
 }

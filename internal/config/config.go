@@ -482,18 +482,18 @@ func (l *loader) connections(c *Config) {
 	for _, p := range problems {
 		l.fail("%s: %s", name, p)
 	}
-	servers := 0
+	servers, most := 0, connect.MostServers
+	if l.env("INDEXER_URL") == "" {
+		most++
+	}
 	for _, e := range list {
 		if e.Kind == nil || !e.Kind.Asked {
 			continue
 		}
-		if servers++; servers == connect.MostServers+1 {
-			l.fail("%s: at most %d further Wazuh servers are possible", name, connect.MostServers)
+		if servers++; servers == most+1 {
+			l.fail("%s: at most %d Wazuh servers are possible", name, connect.MostServers+1)
 		}
-		if l.env("INDEXER_URL") == "" {
-			l.fail("%s: connection %s: the first Wazuh server has to stand in INDEXER_URL", name, e.Name())
-		}
-		if strings.EqualFold(e.Name(), connect.WazuhID) {
+		if most == connect.MostServers && strings.EqualFold(e.Name(), connect.WazuhID) {
 			l.fail("%s: connection %s: the first Wazuh server is called like that, so choose another name", name, e.Name())
 		}
 	}

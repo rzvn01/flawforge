@@ -31,7 +31,7 @@ import (
 )
 
 // Version is what the About page shows unless APP_VERSION is set. The build can replace it.
-var Version = "1.0.0-beta.2"
+var Version = "1.0.0-beta.3"
 
 // mostDetails is how many questions about single CVEs the scanner gets at once.
 const mostDetails = 4
@@ -150,6 +150,7 @@ type Server struct {
 	stale    atomic.Bool             // the inventory is too old to decide on
 	refused  atomic.Pointer[refusal] // why nothing of what Wazuh says is taken, although it answers
 	knew     atomic.Bool             // Wazuh was read into this database before
+	unread   atomic.Bool             // what is stored of the servers that are connections could not be loaded
 	failed   atomic.Bool             // the last read of this replica failed
 	reading  atomic.Bool
 	// How many decisions one person can save in a day, zero for app.DecisionsADay.
@@ -274,7 +275,11 @@ func (s *Server) settleReason(ctx context.Context) error {
 // the pause after the last failure.
 func (s *Server) prepareFirst(ctx context.Context) error {
 	if s.scanner == nil {
-		return nil
+		report("What was read from Wazuh cannot be loaded yet", s.follow(ctx))
+		return ctx.Err()
+	}
+	if err := s.db.EndVacant(ctx); err != nil {
+		return err
 	}
 	knew, err := s.db.KnewWazuh(ctx)
 	s.knew.Store(knew)
@@ -831,7 +836,7 @@ func demoPackages(inv *triage.Inventory, n int) map[string][]scan.Installed {
 // askPackages asks Wazuh about one host. With errNoDetails, what it returns is not everything, and it is not remembered.
 func (s *Server) askPackages(ctx context.Context, now *state, host string) (map[string][]scan.Installed, error) {
 	lister, ok := s.scanner.(scan.PackageLister)
-	if !ok {
+	if !ok && s.scanner != nil {
 		return nil, errNoDetails
 	}
 	select {

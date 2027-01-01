@@ -5,14 +5,13 @@ import { PageHeader } from '@/parts/PageHeader'
 import { Button, LinkButton } from '@/parts/ui/button'
 import { whyNotAdmin } from '@/parts/whyOff'
 import { connectionsQuery, useData } from '@/queries'
-import { documentation, startAgain } from '@/connections'
 import { listed } from '@/scanners'
 import { HandInParts, mayHandIn } from './HandIn'
 
 /** The pages that are only tables of findings. */
 export const withoutData: PageName[] = ['Vulnerabilities', 'Packages', 'Hosts', 'Configuration', 'OtherResults', 'Dashboard', 'Fixes', 'Teams']
 
-/** The first page of an installation without Wazuh, until the first report is there. */
+/** The first page of an installation, until the first report is there. */
 export function Welcome() {
   const data = useData()
   const { user } = data
@@ -40,11 +39,6 @@ export function Welcome() {
         </li>
       </ol>
       <HandInParts />
-      {user.admin && (
-        <p data-slot="use-wazuh" className="border-t px-(--edge) py-4 text-muted">
-          Wazuh is connected in the configuration of the server: set <code>INDEXER_URL</code>, <code>INDEXER_USERNAME</code> and <code>INDEXER_PASSWORD</code>, and <code>WAZUH_ROOT_CA</code> when its certificate is its own. Then {startAgain}. <a className="text-action underline underline-offset-3" href={documentation + 'wazuh-access'} target="_blank" rel="noreferrer">How to make the read-only user in Wazuh</a>.
-        </p>
-      )}
     </>
   )
 }

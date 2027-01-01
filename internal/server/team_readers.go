@@ -230,7 +230,7 @@ func (s *Server) ownConnections(c *call, all []connection) (out []connection) {
 		}
 	}
 	for i, x := range all {
-		if i == 0 && s.reads() {
+		if i == 0 && (s.scanner != nil || !s.cfg.Live) {
 			if !slices.ContainsFunc(c.Inv.Hosts, func(h triage.Host) bool { return h.SeenBy()&triage.ByWazuh != 0 }) {
 				x.State = "ok"
 			}

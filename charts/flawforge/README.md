@@ -6,7 +6,7 @@ PostgreSQL is not included. You need a database and a Secret with its address an
 
 ```sh
 helm upgrade --install flawforge oci://ghcr.io/rzvn01/flawforge/charts/flawforge \
-  --version 1.0.0-beta.2 \
+  --version 1.0.0-beta.3 \
   -n flawforge --create-namespace -f my-values.yaml --wait --timeout 30m
 ```
 
@@ -25,7 +25,7 @@ ingress:
   tlsSecret: flawforge-tls
 ```
 
-Without the Wazuh connector, add `wazuh: {enabled: false}`. All values are documented in `values.yaml`; unknown values are rejected.
+All values are documented in `values.yaml`; unknown values are rejected.
 
 - `replicaCount` is 2 for high availability. Set it to 1 on a single-node cluster.
 - `networkPolicy.enabled` is off by default. To enable it, set your ingress controller in `networkPolicy.appFrom`.

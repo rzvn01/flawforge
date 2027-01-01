@@ -35,7 +35,7 @@ func TestDocumentsNameWhatTheProgramSays(t *testing.T) {
 	}
 	// The documents say what was tried, not what is still to come.
 	for _, x := range []struct{ file, said string }{
-		{"README.md", "| yes, version 5 tested with Linux hosts and with records of Windows hosts |"},
+		{"README.md", "| yes, tested with Linux hosts and with records of Windows hosts |"},
 		{"docs/technical.md", "Tried with files made by hand after the format of these scanners, not with their own output."},
 	} {
 		if !strings.Contains(read(x.file), x.said) {

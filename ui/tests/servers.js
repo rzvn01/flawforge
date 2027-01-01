@@ -68,7 +68,7 @@ try {
   await admin.locator('[data-action=addconnection]').click()
   const dialog = admin.locator('#modal')
   await dialog.locator('[name=kind]').selectOption('wazuh')
-  await dialog.getByText('Reads one more Wazuh server').waitFor()
+  await dialog.getByText('Reads a Wazuh server').waitFor()
   await dialog.locator('[name=name]').fill('Harbour')
   await dialog.locator('[name=address]').fill('https://wazuh.example.org:9200')
   await dialog.locator('[name=username]').fill('reader')

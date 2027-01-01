@@ -79,7 +79,7 @@ async function hand(p, ...files) {
 const cells = (row) => row.locator('td').allInnerTexts()
 
 try {
-  // An empty installation: what to do, and no word of Wazuh where there is none.
+  // An empty installation: what to do, and Wazuh is only one of the scanners that can be connected.
   const admin = await signedIn('admin', 1366, 850)
   const reader = await signedIn('reader')
   await open(admin, '/overview')
@@ -89,7 +89,8 @@ try {
   assert.equal(await admin.locator('#side a[href="/configuration"]').count(), 0)
   assert.match(await admin.locator('[data-slot=source]').innerText(), /No reports yet/)
   assert.doesNotMatch(await admin.locator('#rail').innerText(), /Wazuh/)
-  assert.match(await admin.locator('[data-slot=use-wazuh]').innerText(), /INDEXER_URL/)
+  assert.match(await admin.locator('[data-slot=first-steps]').innerText(), /Wazuh/)
+  assert.doesNotMatch(await text(admin), /INDEXER_URL/)
   assert.match(await admin.locator('[data-slot=first-steps]').innerText(), /you can connect .*Greenbone/)
   assert.match(await admin.locator('[data-slot=command] code').first().innerText(), new RegExp(`^curl .*"${own}/api/v1/reports"$`))
   for (const page of ['/vulnerabilities', '/packages', '/hosts', '/teams', '/reports']) {
@@ -106,7 +107,7 @@ try {
   await open(reader, '/overview')
   assert.match(await text(reader), /not upload reports\. Ask an analyst/)
   assert.doesNotMatch(await reader.locator('[data-slot=first-steps]').innerText(), /can connect/)
-  assert.equal(await reader.locator('#reportfile, [data-slot=use-wazuh]').count(), 0)
+  assert.equal(await reader.locator('#reportfile').count(), 0)
   assert.match(await reader.locator('#rail').textContent(), /Read only/)
 
   // The first report, from the first page. Its result stays when that page goes away.

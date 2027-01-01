@@ -62,7 +62,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "enabled": { "type": "boolean" },
+        "enabled": { "enum": ["auto", true, false] },
         "index": { "$ref": "#/definitions/indexPattern" },
         "monitoringIndex": { "$ref": "#/definitions/indexPattern" },
         "agentStatus": { "type": "boolean" },
