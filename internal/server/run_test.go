@@ -3,6 +3,7 @@ package server
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -120,26 +121,37 @@ func TestWrongSettingsStopTheStart(t *testing.T) {
 func TestAllAtOnce(t *testing.T) {
 	_, host := open(t, map[string]string{"MODE": "demo", "DEMO_DB": ":memory:"})
 	paths := []string{"summary", "vulnerabilities?state=needs-review", "vulnerabilities?state=open&q=ssl", "hosts", "packages", "checks", "teams", "teams/g-ot", "remediation?days=90", "vulnerabilities/CVE-2021-44228", "hosts/demo-1", "about", "exports/audit-trail.csv", "settings"}
-	send := func(method, path, body string) int {
+	once := func(method, path, body string) (int, string) {
 		r, _ := http.NewRequest(method, host.URL+v1+"/"+path, strings.NewReader(body))
 		r.Header.Set("Origin", host.URL)
 		r.Header.Set("Content-Type", "application/json")
 		res, err := http.DefaultClient.Do(r)
 		if err != nil {
 			t.Error(err)
-			return 0
+			return 0, ""
 		}
 		defer res.Body.Close()
-		io.Copy(io.Discard, res.Body)
-		return res.StatusCode
+		text, _ := io.ReadAll(res.Body)
+		return res.StatusCode, string(text)
 	}
+	// With the race detector on a small machine the one connection of the demo can be busy for longer than a person waits. Then
+	// the answer is 503, and the same question works a little later. A change is made with the revision of that moment.
+	send := func(method, path string, body func() string) (code int) {
+		for try := range 20 {
+			if code, _ = once(method, path, body()); code != http.StatusServiceUnavailable || !testrace.On {
+				return code
+			}
+			time.Sleep(time.Duration(try+1) * 100 * time.Millisecond)
+		}
+		return code
+	}
+	nothing := func() string { return "" }
 	var all sync.WaitGroup
 	for n := range 6 {
 		all.Go(func() {
 			for i := range 40 {
 				path := paths[(n*5+i)%len(paths)]
-				// With the race detector on a small machine the one connection of the demo can be busy for longer than a person waits.
-				if code := send("GET", path, ""); code != http.StatusOK && !(testrace.On && code == http.StatusServiceUnavailable) {
+				if code := send("GET", path, nothing); code != http.StatusOK {
 					t.Errorf("%s: %d", path, code)
 				}
 			}
@@ -147,7 +159,7 @@ func TestAllAtOnce(t *testing.T) {
 	}
 	all.Go(func() {
 		for range 12 {
-			if code := send("POST", "sync", ""); code != http.StatusAccepted {
+			if code := send("POST", "sync", nothing); code != http.StatusAccepted {
 				t.Errorf("sync: %d", code)
 			}
 			time.Sleep(20 * time.Millisecond)
@@ -155,7 +167,15 @@ func TestAllAtOnce(t *testing.T) {
 	})
 	all.Go(func() {
 		for i := range 10 {
-			body := fmt.Sprintf(`{"revision":%d,"values":{"notice":"Notice %d"}}`, i, i)
+			body := func() string {
+				var now struct{ Revision int }
+				for range 20 {
+					if code, text := once("GET", "settings", ""); code == http.StatusOK && json.Unmarshal([]byte(text), &now) == nil {
+						break
+					}
+				}
+				return fmt.Sprintf(`{"revision":%d,"values":{"notice":"Notice %d"}}`, now.Revision, i)
+			}
 			if code := send("PATCH", "settings", body); code != http.StatusOK {
 				t.Errorf("settings: %d", code)
 			}
