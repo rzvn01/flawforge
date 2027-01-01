@@ -5,7 +5,7 @@ replicaCount: 2
 requireSeparateNodes: false
 image:
   repository: ghcr.io/rzvn01/flawforge/server
-  # Required: a release such as 1.0.0-beta.3, a commit SHA, or one of them with a digest: 1.0.0-beta.3@sha256:... ("main" and "latest" are refused).
+  # Required: a release such as 1.0.0-beta.4, a commit SHA, or one of them with a digest: 1.0.0-beta.4@sha256:... ("main" and "latest" are refused).
   tag: ""
   pullPolicy: IfNotPresent
 imagePullSecrets: []
