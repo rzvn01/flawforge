@@ -136,14 +136,19 @@ func TestAllAtOnce(t *testing.T) {
 	}
 	// With the race detector on a small machine the one connection of the demo can be busy for longer than a person waits. Then
 	// the answer is 503, and the same question works a little later. A change is made with the revision of that moment.
-	send := func(method, path string, body func() string) (code int) {
+	send := func(method, path string, body func() string) (code int, text string) {
 		for try := range 20 {
-			if code, _ = once(method, path, body()); code != http.StatusServiceUnavailable || !testrace.On {
-				return code
+			busy := code == http.StatusServiceUnavailable
+			code, text = once(method, path, body())
+			if busy && strings.Contains(text, "Nothing changed") {
+				return http.StatusOK, text // it was saved, and only the answer came too late
+			}
+			if code != http.StatusServiceUnavailable || !testrace.On {
+				return code, text
 			}
 			time.Sleep(time.Duration(try+1) * 100 * time.Millisecond)
 		}
-		return code
+		return code, text
 	}
 	nothing := func() string { return "" }
 	var all sync.WaitGroup
@@ -151,16 +156,16 @@ func TestAllAtOnce(t *testing.T) {
 		all.Go(func() {
 			for i := range 40 {
 				path := paths[(n*5+i)%len(paths)]
-				if code := send("GET", path, nothing); code != http.StatusOK {
-					t.Errorf("%s: %d", path, code)
+				if code, text := send("GET", path, nothing); code != http.StatusOK {
+					t.Errorf("%s: %d %.200s", path, code, text)
 				}
 			}
 		})
 	}
 	all.Go(func() {
 		for range 12 {
-			if code := send("POST", "sync", nothing); code != http.StatusAccepted {
-				t.Errorf("sync: %d", code)
+			if code, text := send("POST", "sync", nothing); code != http.StatusAccepted {
+				t.Errorf("sync: %d %.200s", code, text)
 			}
 			time.Sleep(20 * time.Millisecond)
 		}
@@ -176,8 +181,8 @@ func TestAllAtOnce(t *testing.T) {
 				}
 				return fmt.Sprintf(`{"revision":%d,"values":{"notice":"Notice %d"}}`, now.Revision, i)
 			}
-			if code := send("PATCH", "settings", body); code != http.StatusOK {
-				t.Errorf("settings: %d", code)
+			if code, text := send("PATCH", "settings", body); code != http.StatusOK {
+				t.Errorf("settings: %d %.200s", code, text)
 			}
 		}
 	})

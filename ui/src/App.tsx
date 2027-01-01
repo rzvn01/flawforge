@@ -80,8 +80,8 @@ function Workspace() {
       </button>
       <div className={cn(
         'desk:grid desk:h-dvh',
-        layout === 'dashboard' ? 'desk:grid-rows-[auto_minmax(0,1fr)]' : collapsed ? 'desk:grid-cols-[56px_minmax(0,1fr)]' : 'desk:grid-cols-[var(--menu)_minmax(0,1fr)]',
-        layout === 'workbench' && (beside || shown.page === 'Vulnerabilities') && (collapsed ? 'desk:grid-cols-[56px_minmax(0,1fr)_var(--dock)]' : 'desk:grid-cols-[var(--menu)_minmax(0,1fr)_var(--dock)]'),
+        layout === 'dashboard' ? 'desk:grid-rows-[auto_minmax(0,1fr)]' : collapsed ? 'desk:grid-cols-[56px_minmax(0,1fr)]' : 'desk:grid-cols-[var(--menu-width)_minmax(0,1fr)]',
+        layout === 'workbench' && (beside || shown.page === 'Vulnerabilities') && (collapsed ? 'desk:grid-cols-[56px_minmax(0,1fr)_var(--dock)]' : 'desk:grid-cols-[var(--menu-width)_minmax(0,1fr)_var(--dock)]'),
       )}>
         <Shell />
         <main id="main" tabIndex={-1} data-beside={beside || undefined} className="relative flex min-h-0 min-w-0 flex-col desk:overflow-auto" aria-busy={busy || undefined} inert={waiting && (target.page !== shown.page || target.thrown !== shown.thrown)}>

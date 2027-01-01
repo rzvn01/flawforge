@@ -98,6 +98,7 @@ addEventListener(
   },
   true,
 )
+addEventListener('file-missing', () => void repair()) // from src/start.ts
 // If the app has not started after 15 s (a script failed while the server restarted), say so and reload.
 setTimeout(() => {
   if (repairing || document.documentElement.dataset.started || !document.querySelector('main .boot')) return

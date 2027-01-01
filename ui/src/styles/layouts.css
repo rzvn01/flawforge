@@ -1,8 +1,8 @@
 /* The menu. Most languages need more letters than English. */
 :root {
-  --menu: 236px;
+  --menu-width: 236px;
   &:lang(en) {
-    --menu: 200px;
+    --menu-width: 200px;
   }
 }
 /* The layouts, for windows with room for the menu beside the page. Everything narrower, and paper, looks as in Classic. */
