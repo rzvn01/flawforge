@@ -595,7 +595,7 @@ Each day keeps the figures it ended with, after every round and every report, al
     "flawforge": {
       "command": "docker",
       "args": ["run", "-i", "--rm", "-e", "FLAWFORGE_URL", "-e", "FLAWFORGE_TOKEN",
-               "ghcr.io/rzvn01/flawforge/server:1.0.0-beta.1", "/usr/local/bin/flawforge", "assistant"],
+               "ghcr.io/rzvn01/flawforge/server:1.0.0-beta.2", "/usr/local/bin/flawforge", "assistant"],
       "env": {
         "FLAWFORGE_URL": "https://flawforge.example.org",
         "FLAWFORGE_TOKEN": "<the token>"

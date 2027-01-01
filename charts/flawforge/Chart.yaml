@@ -2,8 +2,8 @@ apiVersion: v2
 name: flawforge
 description: Works through the findings of Wazuh, Trivy, Greenbone and other vulnerability scanners - updates to install first, decisions, deadlines and proof of the fix
 type: application
-version: 1.0.0-beta.1
-appVersion: "1.0.0-beta.1"
+version: 1.0.0-beta.2
+appVersion: "1.0.0-beta.2"
 home: https://flawforge.org
 icon: https://flawforge.org/mark.svg
 keywords:

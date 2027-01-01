@@ -2,9 +2,11 @@
 
 All notable changes to FlawForge are documented in this file. Back up the PostgreSQL database before you update.
 
-## Unreleased
+## 1.0.0 - first release
 
-### Changed
+This is a beta release. It is complete and in daily use with Wazuh, but several other integrations have only been tested against simulated servers (see *Known limitations*). Please [report](https://github.com/rzvn01/flawforge/issues/new/choose) any problems. The `latest` image tag will be available with 1.0.0; until then, use the version number.
+
+### Changed since 1.0.0-beta.1
 
 - Reading Wazuh 5 was tested with the official images of Wazuh 5.0.0: Linux hosts, and records of Windows hosts. The page Scanners and the documentation say so.
 - A decision for one host without an earlier decision, rule or approval is saved at the first press. Everything else shows the impact first, as before.
@@ -14,10 +16,6 @@ All notable changes to FlawForge are documented in this file. Back up the Postgr
 - The question before unsaved input is lost starts on *Cancel*.
 - The filter buttons in column headings are larger, and enlarged text no longer hides the names of hosts.
 - The sign-in page and the page for a wrong address have the colours of the app.
-
-## 1.0.0 - first release
-
-This is a beta release. It is complete and in daily use with Wazuh, but several other integrations have only been tested against simulated servers (see *Known limitations*). Please [report](https://github.com/rzvn01/flawforge/issues/new/choose) any problems. The `latest` image tag will be available with 1.0.0; until then, use the version number.
 
 ### Features
 
