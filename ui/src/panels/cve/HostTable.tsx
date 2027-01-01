@@ -76,12 +76,12 @@ export function HostTable({ cve, list, installed }: Props) {
             <Checkbox data-pick-page aria-label="Select all on this page" disabled={!!off || !ids.length} title={off ?? 'Select or clear this page'} checked={ids.length > 0 && ids.every((id) => chosen.has(id))} onChange={(e) => list.tick(ids, e.target.checked)} />
           </HeadCell>
           <ListHead {...head('name')} name={headOfOne(countKinds(list.listed))} />
-          <ListHead {...head('severity')} name="Severity" className="w-23 max-sm:w-19 wide:w-33" />
+          <ListHead {...head('severity')} name="Severity" className="w-22 max-sm:w-19 wide:w-33" />
           <ListHead {...head('installed')} name="Installed" className="w-36 max-sm:hidden wide:w-44" />
           {several ? <ListHead {...head('scanner')} name="Scanner" className="w-34 max-full:hidden" /> : <ListHead {...head('seen')} name="First seen" numeric className="w-30 max-full:hidden" />}
           <ListHead {...head('due')} name="Due" numeric tail="short" className={dueHeadShort} />
           <ListHead {...head('decision')} name="Decision" className="w-47 max-sm:hidden wide:w-52" />
-          <HeadCell className="w-22 wide:w-24"><span className="sr-only">Review</span></HeadCell>
+          <HeadCell className="w-20 wide:w-24"><span className="sr-only">Review</span></HeadCell>
         </TableHead>
         <tbody>
           {(isOpen ? visible : visible.slice(0, 50)).map((h) => (
