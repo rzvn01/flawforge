@@ -12,11 +12,28 @@ const startInside = {
   transformIndexHtml: (html) => html.replace('<script src="/theme.js"></script>', () => `<script>${readFileSync(new URL('./public/theme.js', import.meta.url), 'utf8')}</script>`),
 }
 
+// src/start.ts loads the program only after the language. The page names its files all the same: the browser gets them
+// at once, and during an update public/theme.js waits for all of them together and not for one after the other.
+const programAhead = {
+  name: 'program-ahead',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html, { bundle }) {
+      const main = Object.values(bundle).find((file) => file.facadeModuleId?.endsWith('/src/main.tsx'))
+      if (!main) throw Error('src/main.tsx is not a file of its own any more')
+      const files = new Set([main.fileName])
+      for (const name of files) bundle[name].imports.forEach((other) => files.add(other))
+      return [...files].filter((name) => !html.includes(name)).map((name) => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: '/' + name }, injectTo: 'head' }))
+    },
+  },
+}
+
 // The FlawForge server that answers /api during development. It only accepts changes from its own address.
 const api = process.env.FLAWFORGE || 'http://127.0.0.1:4317'
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), licenses(), startInside],
+  plugins: [react(), tailwindcss(), licenses(), startInside, programAhead],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     host: '127.0.0.1',
