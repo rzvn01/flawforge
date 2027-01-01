@@ -8,13 +8,13 @@ import { Button } from '@/parts/ui/button'
 import { report } from '@/messages'
 import { giveBack, take, whoText } from '@/taken'
 import { keepKeyboard, useData } from '@/queries'
-import { countKinds, countOf } from '@/scanners'
+import { countKinds, countOf, countOfLevel } from '@/scanners'
 import type { CveDetail, CveHost } from '@/types'
 import { levelName, num } from '@/words'
 import type { HostList } from './hostList'
 import { whyNoReviewOf, whyNoTake } from '@/parts/whyOff'
 
-const count = (hosts: CveHost[], level = '') => countOf(hosts.length, countKinds(hosts), level)
+const count = (hosts: CveHost[], level = '') => (level ? countOfLevel(hosts.length, countKinds(hosts), level) : countOf(hosts.length, countKinds(hosts)))
 
 /** Who takes care of the hosts that are shown, or of those that are ticked, and one click to do it oneself or to stop. */
 function TakeBar({ cve, list: { found, chosen } }: { cve: CveDetail; list: HostList }) {
@@ -53,7 +53,7 @@ export function HostBar({ cve, opened, list }: { cve: CveDetail; opened: CvePane
   const notAll = off ?? (!found.length ? tr('Nothing is listed') : chosen.size === found.length ? tr('All of them are selected') : undefined)
   const everyHost = cve.hosts.length
   const fewer = listed.length < everyHost
-  const level = severity != null && !all ? levelName(severity) + ' ' : ''
+  const level = severity != null && !all ? levelName(severity) : ''
   function showAll(yes: boolean) {
     changeCve({ ...opened, all: yes })
     document.getElementById('host-search')?.focus({ preventScroll: true })

@@ -1213,6 +1213,8 @@
  "No hosts yet.": "Noch keine Hosts.",
  "No hosts yet. They appear here after the first read of {x1}.": "Noch keine Hosts. Sie erscheinen hier, sobald {x1} zum ersten Mal gelesen wurde.",
  "No image is there in more than one version": "Kein Image ist in mehr als einer Version vorhanden",
+ "No known version fixes {noFix} in {hosts}": "Keine bekannte Version behebt {noFix} in {hosts}",
+ "No known version fixes {noFix} on {hosts}": "Keine bekannte Version behebt {noFix} auf {hosts}",
  "No longer covers anything": "Deckt nichts mehr ab",
  "No longer in the configuration": "Nicht mehr in der Konfiguration",
  "No longer reported": "Nicht mehr gemeldet",
@@ -2184,6 +2186,8 @@
  "Update of the link": "Update aus dem Link",
  "Update of {update}": "Update von {update}",
  "Update {name}": "{name} aktualisieren",
+ "Update {name} in {hosts}": "{name} in {hosts} aktualisieren",
+ "Update {name} on {hosts}": "{name} auf {hosts} aktualisieren",
  "Update, {n} CVEs": {
   "one": "Update, {n} CVE",
   "other": "Update, {n} CVEs"
@@ -2604,6 +2608,7 @@
  "none": "keiner",
  "none are open": "keine sind offen",
  "none set": "keines festgelegt",
+ "normally {days}, {share} of {findings} on time, past due:": "normalerweise {days}, {share} von {findings} fristgerecht, überfällig:",
  "not a package name that the command can take: update it by hand": "kein Paketname, den der Befehl annimmt: von Hand aktualisieren",
  "not all versions that had it were noted, so it is not known whether the installed one is among them": "nicht alle betroffenen Versionen wurden vermerkt, daher ist nicht bekannt, ob die installierte dazugehört",
  "not fixed yet": "noch nicht behoben",
@@ -2664,6 +2669,8 @@
  "or drop them here. Up to 32 MB each, also compressed with gzip.{x1}": "oder ziehen Sie sie hierher. Je bis zu 32 MB, auch mit gzip komprimiert.{x1}",
  "out of date": "nicht aktuell",
  "out of support": "nicht mehr unterstützt",
+ "paid support ended on {day}": "Kostenpflichtiger Support endete am {day}",
+ "paid support ends on {day}{then}": "Kostenpflichtiger Support endet am {day}{then}",
  "paid support until {x1}{why}": "kostenpflichtiger Support bis {x1}{why}",
  "password taken away": "Passwort entfernt",
  "password typed": "Passwort eingegeben",
@@ -2700,7 +2707,9 @@
  },
  "stored report cannot be read: its findings are not in the lists": "gespeicherter Bericht ist nicht lesbar: seine Befunde fehlen in den Listen",
  "stored reports cannot be read: their findings are not in the lists": "gespeicherte Berichte sind nicht lesbar: ihre Befunde fehlen in den Listen",
+ "support ended on {day}": "Support endete am {day}",
  "support ended on {ends}, stays without support until {until}{why}": "Support endete am {ends}, bleibt ohne Support bis {until}{why}",
+ "support ends on {day}{then}": "Support endet am {day}{then}",
  "systems whose command is not known": "Systeme, deren Befehl nicht bekannt ist",
  "teams {x1}": "Teams {x1}",
  "than Wazuh": "als Wazuh",
@@ -2781,6 +2790,7 @@
  "updated together": "zusammen aktualisiert",
  "upload the list": "die Liste hochladen",
  "upload the lists": "die Listen hochladen",
+ "uploaded": "hochgeladen",
  "versions that cannot be written safely": "Versionen, die sich nicht sicher schreiben lassen",
  "waiting for {data}": "wartet auf {data}",
  "waiting for {data} to confirm": "wartet auf Bestätigung durch {data}",
@@ -2823,6 +2833,7 @@
   "other": "{c} Sie verschwinden nach {days}, und ihre Befunde zählen nicht als behoben."
  },
  "{data} no longer reports it": "{data} meldet es nicht mehr",
+ "{days}, {share} of {findings} on time, past due:": "{days}, {share} von {findings} fristgerecht, überfällig:",
  "{day}. The deadline counts from this day": "{day}. Die Frist zählt ab diesem Tag",
  "{download}Updates for this {kind}": "{download}Passende Updates",
  "{download}{label} Excel": "{download}{label}: Excel",
@@ -2884,9 +2895,11 @@
  "{n1} critical, known exploited or unrated findings": "{n1} kritische, bekannt ausgenutzte oder unbewertete Befunde",
  "{n1} of critical findings removed": "{n1} der kritischen Befunde beseitigt",
  "{name} has a decision. Tick it if you want to change it.": "{name} hat eine Entscheidung. Kreuzen Sie den Eintrag an, wenn Sie sie ändern möchten.",
+ "{name} in {hosts}": "{name} in {hosts}",
  "{name} is being read": "{name} wird gelesen",
  "{name} is larger than 32 MB.": "{name} ist größer als 32 MB.",
  "{name} is needed.": "{name} wird benötigt.",
+ "{name} on {hosts}": "{name} auf {hosts}",
  "{name}: where the vendor says so": "{name}: wo der Hersteller das angibt",
  "{name}: {fail} to correct, score {score}%": "{name}: {fail} zu korrigieren, Wert {score} %",
  "{name}: {hosts}, {support}": "{name}: {hosts}, {support}",
@@ -3182,6 +3195,7 @@
   "one": "{n} Bericht abgewiesen",
   "other": "{n} Berichte abgewiesen"
  },
+ "{n} selected {kinds}": "{n} ausgewählte {kinds}",
  "{n} stored reports cannot be read": {
   "one": "{n} gespeicherter Bericht ist nicht lesbar",
   "other": "{n} gespeicherte Berichte sind nicht lesbar"
@@ -3194,6 +3208,7 @@
   "one": "{n} System oder Programm ohne Herstellersupport, oder mit bald endendem Support{x1}. Ersetzen oder entfernen Sie sie: neue Schwachstellen werden nicht behoben. 0 Befunde bedeutet nicht sicher: Scanner melden nicht jede Schwachstelle alter Versionen.",
   "other": "{n} Systeme und Programme ohne Herstellersupport, oder mit bald endendem Support{x1}. Ersetzen oder entfernen Sie sie: neue Schwachstellen werden nicht behoben. 0 Befunde bedeutet nicht sicher: Scanner melden nicht jede Schwachstelle alter Versionen."
  },
+ "{n} ticked {kinds}": "{n} angekreuzte {kinds}",
  "{n} updates": {
   "one": "{n} Update",
   "other": "{n} Updates"
@@ -3206,6 +3221,7 @@
   "one": "{n} mit früheren Ergebnissen hier",
   "other": "{n} mit früheren Ergebnissen hier"
  },
+ "{n} {level} {kinds}": "{n} {kinds} ({level})",
  "{n}th": "{n}.",
  "{ontime} in time": "{ontime} fristgerecht",
  "{ontime} within the deadline, {reopened} reopened": "{ontime} innerhalb der Frist, {reopened} wieder geöffnet",

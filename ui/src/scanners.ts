@@ -43,7 +43,9 @@ export const manyOf = (kinds?: Kinds) => listed(wordsFor(kinds).map((kind) => tr
 /** The name of the page that lists them all. */
 export const listName = (kinds?: Kinds) => capital(manyOf(kinds))
 /** A number of them when only the sum is known: "1 host or image", "240 hosts and images". */
-export const countOf = (n: number, kinds?: Kinds, before = '') => `${num(n)} ${before}${n === 1 ? oneOf(kinds) : manyOf(kinds)}`
+export const countOf = (n: number, kinds?: Kinds, say = (v: { n: string; kinds: string }) => `${v.n} ${v.kinds}`) => say({ n: num(n), kinds: n === 1 ? oneOf(kinds) : manyOf(kinds) })
+/** The same of one severity: "12 Critical hosts". */
+export const countOfLevel = (n: number, kinds: Kinds | undefined, level: string) => countOf(n, kinds, (v) => tr('{n} {level} {kinds}', { ...v, level }))
 /** The head of a column that counts them, or that names each of them. */
 export const headOf = (kinds?: Kinds) => capital(wordsFor(kinds).map((kind) => tr(kind + 's')).join(', '))
 export const headOfOne = (kinds?: Kinds) => capital(wordsFor(kinds).map((kind) => tr(kind)).join(', '))

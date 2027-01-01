@@ -15,7 +15,7 @@ export const signInText = (noSignIn: string, kept = 0) =>
 /** An image that no cluster lists any more. That is no fix, so it says so. */
 export const stoppedText = (since: string) => tr('It no longer runs, or nothing has reported it since {since}. It leaves by itself after some days. That does not count as a fix.', { since: momentWithYear(since) })
 /** How a report came here. */
-export const originText = ({ received, by, from }: Pick<Reported, 'received' | 'by' | 'from'>) => (from ? tr('read by FlawForge') + ' ' : 'uploaded ') + momentWithYear(received) + (by && !from ? ' ' + tr('by {by}', { by }) : '')
+export const originText = ({ received, by, from }: Pick<Reported, 'received' | 'by' | 'from'>) => (from ? tr('read by FlawForge') : tr('uploaded')) + ' ' + momentWithYear(received) + (by && !from ? ' ' + tr('by {by}', { by }) : '')
 
 /** Of what is gone, how much nothing shows a repair of. */
 export function leftText({ gone, left = 0, ignored = 0 }: { gone: number; left?: number; ignored?: number }) {

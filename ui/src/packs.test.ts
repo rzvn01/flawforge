@@ -10,13 +10,15 @@ function textsOfPages() {
   const files = import.meta.glob<string>(['./**/*.{ts,tsx}', '!./**/*.test.*'], { query: '?raw', import: 'default', eager: true })
   for (const [file, content] of Object.entries(files)) {
     const source = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+    // A condition can choose between texts: tr(one ? 'a' : 'b').
+    const choices = (n?: ts.Node): (ts.Node | undefined)[] => (n && ts.isConditionalExpression(n) ? [...choices(n.whenTrue), ...choices(n.whenFalse)] : [n])
     const text = (n?: ts.Node) => (n && ts.isStringLiteralLike(n) ? n.text : undefined)
     const look = (n: ts.Node) => {
       if (ts.isCallExpression(n)) {
         const [a, b, c] = n.arguments
         const name = n.expression.getText()
         const one = name === 'plural' ? text(b) : undefined
-        if ((name === 'tr' || name === 'rich') && text(a) != null) texts.add(text(a) ?? '')
+        if (name === 'tr' || name === 'rich') for (const one of choices(a)) if (text(one) != null) texts.add(text(one) ?? '')
         if ((name === 'many' || name === 'richMany') && text(c) != null) forms.set(text(c) ?? '', text(b) ?? '')
         if (one) forms.set(`{n} ${one}s`, `{n} ${one}`)
       }

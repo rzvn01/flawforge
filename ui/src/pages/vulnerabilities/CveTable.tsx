@@ -9,7 +9,7 @@ import { TakeButton } from '@/parts/TakenMark'
 import { Cell, inRow, NoRows, Row, RowLink, SecondLine, Table, TableHead } from '@/parts/ui/table'
 import { NoMatch } from '@/parts/ListPage'
 import { openCve, useData } from '@/queries'
-import { onlyOne, countOf, hasSeveral, headOf, kindsIn, manyOf, theScanners } from '@/scanners'
+import { onlyOne, countOfLevel, hasSeveral, headOf, kindsIn, manyOf, theScanners } from '@/scanners'
 import type { CveRow } from '@/types'
 import { linkToCve } from '@/address'
 import { epssText, levelName, levels, num } from '@/words'
@@ -93,7 +93,7 @@ const CveLine = memo(function CveLine({ row, severities, several }: { row: CveRo
       {severities.split(',').map((level) => {
         const severity = Number(level)
         const n = counts[severity] ?? 0
-        const what = countOf(n, row.kinds, levelName(severity) + ' ')
+        const what = countOfLevel(n, row.kinds, levelName(severity))
         return (
           <Cell key={level} data-column={levels[severity]} numeric className={onPhone(severity)}>
             {n ? (
