@@ -170,9 +170,9 @@ func TestHostsThatCanLackKernelFlaws(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	last := len(table[0]) - 1
+	column := slices.Index(table[0], "Kernel flaws can be missing")
 	for _, row := range table[1:] {
-		if table[0][last] != "Kernel flaws can be missing" || (row[last] == "yes") != want[row[2]] {
+		if column < 0 || (row[column] == "yes") != want[row[2]] {
 			t.Error(row)
 		}
 	}

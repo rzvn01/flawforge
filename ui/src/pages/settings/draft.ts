@@ -26,7 +26,7 @@ export interface Draft {
   askExceptions: 'off' | 'readers'
   owners: Keyed<{ id: string; name: string }>[]
   hostOwners: Keyed<{ match: string; team: string }>[]
-  hostContext: Keyed<{ match: string; critical: boolean; control: string; window: string }>[]
+  hostContext: Keyed<{ match: string; critical: boolean; exposed: boolean; control: string; window: string }>[]
   enabled: boolean
   hour: string
   /** Empty for no weekly report. */
@@ -63,7 +63,7 @@ export function toDraft({ sla, owners, hostOwners, hostContext, notify, support,
     askExceptions: v.askExceptions ?? 'off',
     owners: Object.entries(owners).map(([id, name]) => withKey({ id, name })),
     hostOwners: hostOwners.map(withKey),
-    hostContext: hostContext.map((f) => withKey({ match: f.match, critical: !!f.critical, control: f.control ?? '', window: f.window ?? '' })),
+    hostContext: hostContext.map((f) => withKey({ match: f.match, critical: !!f.critical, exposed: !!f.exposed, control: f.control ?? '', window: f.window ?? '' })),
     enabled: notify.enabled,
     hour: String(notify.hour),
     weekday: notify.weekday == null ? '' : String(notify.weekday),
@@ -97,7 +97,7 @@ export function toValues(d: Draft): SettingValues {
     askExceptions: d.askExceptions,
     owners: Object.fromEntries(d.owners.map(({ id, name }) => [id.trim(), name.trim()])),
     hostOwners: d.hostOwners.map(({ match, team }) => ({ match: match.trim(), team })).filter((r) => r.match),
-    hostContext: d.hostContext.map(({ match, critical, control, window }) => ({ match: match.trim(), critical, control: control.trim(), window: window.trim() })).filter((f) => f.match || f.control || f.window || f.critical),
+    hostContext: d.hostContext.map(({ match, critical, exposed, control, window }) => ({ match: match.trim(), critical, exposed, control: control.trim(), window: window.trim() })).filter((f) => f.match || f.control || f.window || f.critical || f.exposed),
     notify: {
       enabled: d.enabled,
       hour: Number(d.hour),

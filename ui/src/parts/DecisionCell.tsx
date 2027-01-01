@@ -45,7 +45,7 @@ export const claimant = ({ by, actor }: { by: string; actor: string }) => person
 
 /** What stands behind the state: a request, a fix check, the justification, and who owns the decision until when. */
 function decisionLines(data: Summary, decision: HostDecision) {
-  const { waiting, state, raised, closedBefore, exploitedLater, justification, owner, expires, rule, lost, markedBy, acceptedWith, by } = decision
+  const { waiting, state, raised, closedBefore, exploitedLater, fixedLater, justification, owner, expires, rule, lost, markedBy, acceptedWith, by } = decision
   const unconfirmed = !!decision.unconfirmed
   const lines: Line[] = []
   // Nothing else in force on this host: the request is the state. Otherwise it stands next to the decision that applies.
@@ -61,6 +61,7 @@ function decisionLines(data: Summary, decision: HostDecision) {
   }
   if (!unconfirmed) {
     if (exploitedLater != null) lines.push({ text: `Known to be exploited${exploitedLater && ' since ' + shortDate(exploitedLater)}; nothing says that this was known at the decision`, look: 'late' })
+    if (fixedLater) lines.push({ text: 'A fix is available now; there was none when the risk was accepted', look: 'late' })
     if (raised) lines.push({ text: 'Severity changed since the decision', look: 'late' })
     if (closedBefore) lines.push({ text: 'An older decision had closed it; that needs a new approval' })
     if (state === 'fixed' && !lost) lines.push({ text: `waiting for ${theScanners(data)} to confirm` })

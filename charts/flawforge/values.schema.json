@@ -62,7 +62,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "enabled": { "enum": ["auto", true, false] },
+        "enabled": { "type": "boolean" },
         "index": { "$ref": "#/definitions/indexPattern" },
         "monitoringIndex": { "$ref": "#/definitions/indexPattern" },
         "agentStatus": { "type": "boolean" },
@@ -185,6 +185,7 @@
         "properties": {
           "match": { "type": "string", "minLength": 1, "maxLength": 120 },
           "critical": { "type": "boolean" },
+          "exposed": { "type": "boolean" },
           "control": { "type": "string", "maxLength": 200 },
           "window": { "type": "string", "maxLength": 40 }
         }
@@ -203,7 +204,7 @@
             "not": { "anyOf": [{ "required": ["password"] }, { "required": ["token"] }] },
             "properties": {
               "name": { "$ref": "#/definitions/text" },
-              "kind": { "enum": ["jira-cloud", "jira", "github", "gitlab", "gitea", "forgejo", "youtrack", "azure-devops", "servicenow", "osticket", "webhook"] },
+              "kind": { "enum": ["jira-cloud", "jira", "github", "gitlab", "gitea", "forgejo", "youtrack", "redmine", "azure-devops", "servicenow", "osticket", "webhook"] },
               "address": { "type": "string" },
               "username": { "type": "string" },
               "passwordKey": { "type": "string", "pattern": "^[-._a-zA-Z0-9]+$" },

@@ -156,14 +156,14 @@ func (w *World) TableWith(q url.Values, u *User, prove func([]*Empty) error) ([]
 	case "findings":
 		return w.findingsTable(q, u, search)
 	case "assets":
-		out := [][]string{{"Host", "Group", "Operating system", "Owner team", "Agent status", "Last seen", "Out of date", "Business-critical", "Compensating control", "Maintenance window", "CVEs", "Critical awaiting review", "Awaiting review", "Past due", "Kind", "Scanners", "System seems unchecked", "No list of programs", "End of support", "Findings of versions not installed", "Programs without findings, unlike most hosts", "Kernel flaws can be missing"}}
+		out := [][]string{{"Host", "Group", "Operating system", "Owner team", "Agent status", "Last seen", "Out of date", "Business-critical", "Compensating control", "Maintenance window", "CVEs", "Critical awaiting review", "Awaiting review", "Past due", "Kind", "Scanners", "System seems unchecked", "No list of programs", "End of support", "Findings of versions not installed", "Programs without findings, unlike most hosts", "Kernel flaws can be missing", "Reachable from the internet"}}
 		for _, h := range w.hosts(q, u, search) {
 			agent, facts := value(h.Agent), value(h.Context)
 			found := []string{number(h.Total), number(h.Critical), number(h.Pending), number(h.Overdue)}
 			if h.Total == 0 && !h.HadFindings && h.SeenBy() == triage.ByWazuh {
 				found = []string{"no data", "", "", ""} // it was never scanned as far as anybody can tell, so 0 would be wrong
 			}
-			out = append(out, slices.Concat([]string{h.Name, h.Group, h.OS, value(h.Team), string(agent.Status), agent.LastSeen, value(h.Stale), yes(facts.Critical), facts.Control, facts.Window}, found, []string{kindOf(&h.Host), strings.Join(h.Scanners, ", "), unchecked(&h), yes(h.NoPrograms), w.supportCell(h.N), h.ReportedOld.cell(), h.NotJudged.cell(), yes(h.KernelGap)}))
+			out = append(out, slices.Concat([]string{h.Name, h.Group, h.OS, value(h.Team), string(agent.Status), agent.LastSeen, value(h.Stale), yes(facts.Critical), facts.Control, facts.Window}, found, []string{kindOf(&h.Host), strings.Join(h.Scanners, ", "), unchecked(&h), yes(h.NoPrograms), w.supportCell(h.N), h.ReportedOld.cell(), h.NotJudged.cell(), yes(h.KernelGap), yes(facts.Exposed)}))
 		}
 		return out, nil
 	case "packages":

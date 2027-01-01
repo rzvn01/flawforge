@@ -69,7 +69,10 @@ func DemoReports(inv *triage.Inventory, now time.Time) (out []report.Report) {
 	}
 
 	scan := func(name, address, os string) report.Report {
-		return report.Report{Scanner: "Greenbone", Version: "26.4", Scanned: now.Add(-9 * time.Hour), Asset: report.Asset{Kind: "host", Name: name, Address: address, OS: os, ID: "demo-asset-" + strings.ToLower(name)}, Skipped: 3, NoCVE: []string{"1.3.6.1.4.1.25623.1.0.105610", "1.3.6.1.4.1.25623.1.0.108718", "1.3.6.1.4.1.25623.1.0.117274"}}
+		return report.Report{Scanner: "Greenbone", Version: "26.4", Scanned: now.Add(-9 * time.Hour), Asset: report.Asset{Kind: "host", Name: name, Address: address, OS: os, ID: "demo-asset-" + strings.ToLower(name)}, Skipped: 3, NoCVE: []string{"1.3.6.1.4.1.25623.1.0.105610", "1.3.6.1.4.1.25623.1.0.108718", "1.3.6.1.4.1.25623.1.0.117274"}, Other: []report.Other{
+			{Check: "1.3.6.1.4.1.25623.1.0.105610", Title: "SSH: weak MAC algorithms", Severity: "Low", Where: "22/tcp"},
+			{Check: "1.3.6.1.4.1.25623.1.0.108718", Title: "TLS certificate expires soon", Severity: "Medium", Where: "443/tcp"},
+			{Check: "1.3.6.1.4.1.25623.1.0.117274", Title: "TLS 1.0 and 1.1 are accepted", Severity: "Medium", Where: "443/tcp"}}}
 	}
 	for n := range inv.Hosts {
 		h := &inv.Hosts[n]

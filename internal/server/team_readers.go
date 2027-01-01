@@ -142,7 +142,7 @@ func (p *parts) of(ctx context.Context, s *Server, whole *state, teams []string)
 	if inv.Updated.IsZero() {
 		inv.Updated = s.started
 	}
-	next.state = &state{World: world, feeds: whole.feeds, checks: app.NewChecks(inv, whole.assessed), teams: newCache[string, []*app.TeamFigures](5*time.Minute, 1), summaries: newCache[string, *app.Management](time.Minute, 1)}
+	next.state = &state{World: world, feeds: whole.feeds, checks: app.NewChecks(inv, whole.assessed), others: world.OwnOthers(whole.others), teams: newCache[string, []*app.TeamFigures](5*time.Minute, 1), summaries: newCache[string, *app.Management](time.Minute, 1)}
 	if old != nil {
 		world.After(old.state.World)
 	}
@@ -230,7 +230,7 @@ func (s *Server) ownConnections(c *call, all []connection) (out []connection) {
 		}
 	}
 	for i, x := range all {
-		if i == 0 && (s.scanner != nil || !s.cfg.Live) {
+		if i == 0 && s.reads() {
 			if !slices.ContainsFunc(c.Inv.Hosts, func(h triage.Host) bool { return h.SeenBy()&triage.ByWazuh != 0 }) {
 				x.State = "ok"
 			}

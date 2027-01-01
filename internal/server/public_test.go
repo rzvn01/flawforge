@@ -348,14 +348,14 @@ var reads = map[string][]string{
 	"/vulnerabilities/{cve}": {"", "CVE-2023-34362", "CVE-2024-3400"}, "/vulnerabilities/{cve}/details": {""}, "/vulnerabilities/{cve}/hosts/{id}": {"demo-1", "demo-2", "x"}, "/vulnerabilities/{cve}/hosts": {"", "state=needs-review&severity=critical&limit=2", "q=web&overdue=true"},
 	"/vulnerabilities/{cve}/changes": {"", "limit=1"}, "/vulnerabilities/{cve}/comments": {""}, "/vulnerabilities/{cve}/comments/{id}": {""}, "/vulnerabilities/{cve}/tickets": {""},
 	"/hosts": {"", "agent=disconnected", "agent=never-connected", "agent=no-data", "context=critical", "kind=image", "sort=overdue", "team=" + mark}, "/hosts/{id}": {"demo-1"}, "/hosts/{id}/changes": {"demo-1"}, "/hosts/{id}/report-changes": {"demo-1"}, "/hosts/{id}/installed": {"demo-1"},
-	"/packages": {"", "scanner=Trivy", "sort=pkg&direction=asc"}, "/checks": {"", "policy=x"}, "/checks/unread": {""}, "/checks/accepted": {""}, "/checks/{key}": {"cis_win11_enterprise:26001"},
+	"/packages": {"", "scanner=Trivy", "sort=pkg&direction=asc"}, "/checks": {"", "policy=x"}, "/other-results": {"", "severity=medium&sort=host&direction=asc"}, "/columns/other-results": {"column=result"}, "/exports/other-results.csv": {""}, "/exports/other-results.xlsx": {""}, "/checks/unread": {""}, "/checks/accepted": {""}, "/checks/{key}": {"cis_win11_enterprise:26001"},
 	"/plan": {"", "take=3&team=" + mark, "kind=image&first=critical"}, "/plan/hosts": {"update=Log4j+Core"}, "/plan/commands": {"update=Log4j+Core"},
 	"/decisions": {"", "history=true&limit=500", "list=rules", "list=expiring&days=30", "list=approvals&approvable=true", "list=my-teams", "list=my-teams&work=overdue", "covers=nothing", "covers=nothing&list=rules"}, "/decisions/{id}": {"demo-0"}, "/decision-sets": {"", "limit=3"}, "/decision-sets/{id}": {""}, "/tickets": {"", "open=true"}, "/tickets/{id}": {""},
 	"/assets": {"", "scanner=Trivy", "q=" + mark, "old=true"}, "/assets/{id}": {""}, "/teams": {""}, "/teams/{id}": {"g-ot", "none", mark}, "/remediation": {"", "days=90"}, "/remediation/changes": {"", "days=365&change=fixed"}, "/comparison": {"", "period=month", "team=g-ot", "team=" + mark, "period=dates&from=2027-01-02&to=2027-01-01"},
 	"/exports/findings.csv": {"severity=critical&kev=true"}, "/exports/findings.xlsx": {"severity=critical&kev=true"},
 	"/columns/vulnerabilities": {"column=pkg"}, "/columns/hosts": {"column=group"}, "/columns/packages": {"column=severity"}, "/columns/checks": {"column=policy"}, "/columns/decisions": {"column=owner"}, "/columns/tickets": {"column=by"}, "/columns/assets": {"column=scanner"}, "/columns/remediation": {"column=day"},
 	"/exports/vulnerabilities.csv": {"", "state=open&severity=high"}, "/exports/vulnerabilities.xlsx": {"", "state=open&severity=high"}, "/exports/hosts.csv": {""}, "/exports/hosts.xlsx": {""}, "/exports/packages.csv": {""}, "/exports/packages.xlsx": {""}, "/exports/vulnerability-hosts.csv": {"cve=" + oneCVE}, "/exports/vulnerability-hosts.xlsx": {"cve=" + oneCVE}, "/exports/checks.csv": {""}, "/exports/checks.xlsx": {""}, "/exports/decisions.csv": {"", "list=rules", "history=true"}, "/exports/decisions.xlsx": {"", "list=rules", "history=true"}, "/exports/decision-set.csv": {"id=x"}, "/exports/decision-set.xlsx": {"id=x"}, "/exports/findings-to-accept.csv": {"severity=medium&package=openssl"}, "/exports/findings-to-accept.xlsx": {"severity=medium&package=openssl"}, "/exports/tickets.csv": {""}, "/exports/tickets.xlsx": {""}, "/exports/plan.csv": {"", "update=Log4j+Core"}, "/exports/plan.xlsx": {"", "update=Log4j+Core"},
-	"/exports/remediation.csv": {""}, "/exports/remediation.xlsx": {""}, "/exports/comparison.csv": {""}, "/exports/comparison.xlsx": {""}, "/exports/comparison.pdf": {""}, "/exports/audit-trail.csv": {""}, "/exports/audit-trail.xlsx": {""}, "/exports/evidence.zip": {""}, "/exports/openvex.json": {""}, "/exports/cyclonedx.json": {""},
+	"/exports/remediation.csv": {""}, "/exports/remediation.xlsx": {""}, "/exports/comparison.csv": {""}, "/exports/comparison.xlsx": {""}, "/exports/comparison.pdf": {""}, "/exports/audit-trail.csv": {""}, "/exports/audit-trail.xlsx": {""}, "/exports/evidence.zip": {""}, "/exports/openvex.json": {""}, "/exports/csaf.json": {""}, "/exports/cyclonedx.json": {""},
 }
 
 // addressOf puts what reads says about a route into its address.
@@ -399,7 +399,7 @@ func everyRoute(t *testing.T) {
 }
 
 // moving are fields that change by themselves: times of the answer, and the name of the own copy.
-var moving = map[string]bool{"checked": true, "synced": true, "good": true, "tried": true, "next": true, "again": true, "copy": true, "@id": true, "timestamp": true, "serialNumber": true}
+var moving = map[string]bool{"checked": true, "synced": true, "good": true, "tried": true, "next": true, "again": true, "copy": true, "@id": true, "timestamp": true, "serialNumber": true, "tracking": true}
 
 func still(v any) any {
 	switch v := v.(type) {

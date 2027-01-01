@@ -65,6 +65,9 @@ var tables = []string{
 	"CREATE INDEX IF NOT EXISTS triage_records_cve ON triage_records(cve)",
 	// What was sent to the SIEM, see sent.go.
 	"CREATE TABLE IF NOT EXISTS triage_sent (key TEXT PRIMARY KEY, at TEXT NOT NULL, cve TEXT NOT NULL, host TEXT NOT NULL, day TEXT NOT NULL)",
+	// New findings that wait for the SIEM, see sent.go.
+	"CREATE TABLE IF NOT EXISTS triage_new (day TEXT NOT NULL, cve TEXT NOT NULL, host TEXT NOT NULL, severity INTEGER NOT NULL, name TEXT NOT NULL, grp TEXT, pkg TEXT, at TEXT NOT NULL, PRIMARY KEY (cve, host, day))",
+	"CREATE INDEX IF NOT EXISTS triage_new_at ON triage_new(at)",
 	// See taken.go.
 	"CREATE TABLE IF NOT EXISTS triage_taken (id TEXT PRIMARY KEY, host TEXT NOT NULL, at TEXT NOT NULL, payload TEXT NOT NULL)",
 	"CREATE INDEX IF NOT EXISTS triage_taken_host ON triage_taken(host, at)",

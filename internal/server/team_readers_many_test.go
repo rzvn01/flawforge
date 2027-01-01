@@ -52,7 +52,7 @@ func TestTeamReaderAndADecisionForManyFindings(t *testing.T) {
 	d := list[0].(map[string]any)
 	equal(t, "as a single decision", fmt.Sprint(d["cve"], d["state"], d["expires"], d["reason"], d["owner"], d["scope"], d["covered"], d["many"]), fmt.Sprint("CVE-1", "risk-accepted", inDays(20), "Reason not shown", "Another team", "selection", 1, nil))
 	for _, at := range []string{"/summary", "/about", "/sync", "/hosts", "/hosts/web-1@web-1", "/vulnerabilities", "/vulnerabilities/CVE-1", "/vulnerabilities/CVE-1/hosts", "/packages", "/plan", "/decisions", "/decisions?list=expiring", "/decisions?list=approvals",
-		"/decisions?list=my-teams", "/decisions/" + fmt.Sprint(d["id"]), "/teams", "/exports/vulnerabilities.csv", "/exports/hosts.csv", "/exports/decisions.csv", "/exports/plan.csv", "/exports/vulnerability-hosts.csv?cve=CVE-1", "/exports/openvex.json", "/exports/cyclonedx.json",
+		"/decisions?list=my-teams", "/decisions/" + fmt.Sprint(d["id"]), "/teams", "/exports/vulnerabilities.csv", "/exports/hosts.csv", "/exports/decisions.csv", "/exports/plan.csv", "/exports/vulnerability-hosts.csv?cve=CVE-1", "/exports/openvex.json", "/exports/csaf.json", "/exports/cyclonedx.json",
 		"/decisions/" + id, "/hosts/" + secret + "-1@" + secret + "-1", "/vulnerabilities/CVE-ZZMARK-3"} {
 		text := tom.send(s, "GET", v1+at, "", nil).Body.String()
 		for _, never := range []string{secret, "ZZMARK", id, `"many":{`, `"findings":5`} {

@@ -31,7 +31,7 @@ import (
 )
 
 // Version is what the About page shows unless APP_VERSION is set. The build can replace it.
-var Version = "1.0.0-beta.3"
+var Version = "1.0.0-beta.2"
 
 // mostDetails is how many questions about single CVEs the scanner gets at once.
 const mostDetails = 4
@@ -49,6 +49,7 @@ type state struct {
 	source    *store.Snapshot // of Wazuh, joined with the reports
 	reports   string          // their mark, and that of the findings that wait
 	checks    *app.Checks
+	others    []app.OtherResult
 	version   string // of the stored inventory
 	noted     int    // as in Server: how much of what left the sets it knows
 	saved     string // the last save of the settings, so that a new one is noticed
@@ -149,7 +150,6 @@ type Server struct {
 	stale    atomic.Bool             // the inventory is too old to decide on
 	refused  atomic.Pointer[refusal] // why nothing of what Wazuh says is taken, although it answers
 	knew     atomic.Bool             // Wazuh was read into this database before
-	unread   atomic.Bool             // what is stored of the servers that are connections could not be loaded
 	failed   atomic.Bool             // the last read of this replica failed
 	reading  atomic.Bool
 	// How many decisions one person can save in a day, zero for app.DecisionsADay.
@@ -274,11 +274,7 @@ func (s *Server) settleReason(ctx context.Context) error {
 // the pause after the last failure.
 func (s *Server) prepareFirst(ctx context.Context) error {
 	if s.scanner == nil {
-		report("What was read from Wazuh cannot be loaded yet", s.follow(ctx))
-		return ctx.Err()
-	}
-	if err := s.db.EndVacant(ctx); err != nil {
-		return err
+		return nil
 	}
 	knew, err := s.db.KnewWazuh(ctx)
 	s.knew.Store(knew)
@@ -471,7 +467,7 @@ func (s *Server) buildAfter(inv *store.Snapshot, old *state) *state {
 	}
 	next.World = app.NewWorldRated(s.db.Ratings(), inv.Inventory, s.db.Events(), s.db.Sets(), s.unsaved, settings, s.feeds.Known(settings.SLA.Lists), s.feeds.Chance, s.cfg.FixVerifyDays, s.cfg.StaleDays, time.Now, before)
 	next.Guard = s.feeds.Guard(settings.SLA.Lists)
-	next.WindowsUpdates = s.windows
+	next.WindowsUpdates, next.ListNew = s.windows, s.cfg.Events.URL != ""
 	next.noted = s.noted
 	if next.Lives() {
 		next.Behind = s.behind(reports)
@@ -488,6 +484,11 @@ func (s *Server) buildAfter(inv *store.Snapshot, old *state) *state {
 	same := old != nil && old.Inv == next.Inv
 	if same {
 		next.After(old.World)
+	}
+	if same && old.reports == reports {
+		next.others = old.others
+	} else {
+		next.others = next.Others(s.reports.Load().All())
 	}
 	if same && old.assessed == s.assessed {
 		next.checks = old.checks
@@ -830,7 +831,7 @@ func demoPackages(inv *triage.Inventory, n int) map[string][]scan.Installed {
 // askPackages asks Wazuh about one host. With errNoDetails, what it returns is not everything, and it is not remembered.
 func (s *Server) askPackages(ctx context.Context, now *state, host string) (map[string][]scan.Installed, error) {
 	lister, ok := s.scanner.(scan.PackageLister)
-	if !ok && s.scanner != nil {
+	if !ok {
 		return nil, errNoDetails
 	}
 	select {

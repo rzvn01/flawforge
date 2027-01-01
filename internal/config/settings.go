@@ -511,7 +511,7 @@ func readHostContext(v any) ([]triage.FactRule, error) {
 		}
 		control, controlFits := text("control", 200)
 		window, windowFits := text("window", 40)
-		out = append(out, triage.FactRule{Match: match, Critical: r["critical"] == true, Control: control, Window: window})
+		out = append(out, triage.FactRule{Match: match, Critical: r["critical"] == true, Exposed: r["exposed"] == true, Control: control, Window: window})
 		return controlFits && windowFits
 	})
 	if !ok {
@@ -521,8 +521,8 @@ func readHostContext(v any) ([]triage.FactRule, error) {
 		if r.Window != "" && !isWindow(r.Window) {
 			return nil, errors.New("A maintenance window is a date (2027-01-10), a weekday (Sunday) or a monthly day (2nd Sunday, last Friday)")
 		}
-		if !r.Critical && r.Control == "" && r.Window == "" {
-			return nil, errors.New(`The rule for "` + r.Match + `" says nothing yet: mark it business-critical, or add a control or a window`)
+		if !r.Critical && !r.Exposed && r.Control == "" && r.Window == "" {
+			return nil, errors.New(`The rule for "` + r.Match + `" says nothing yet: mark it business-critical or reachable from the internet, or add a control or a window`)
 		}
 	}
 	return out, nil

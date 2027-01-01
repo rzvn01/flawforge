@@ -287,6 +287,7 @@
     ],
     "context": [
       "critical",
+      "exposed",
       "control",
       "window"
     ],
@@ -349,6 +350,38 @@
       "newest"
     ],
     "window": []
+  },
+  "/other-results": {
+    "columns": [
+      "columns",
+      "host",
+      "result",
+      "scanner",
+      "severity",
+      "where"
+    ],
+    "direction": [
+      "asc",
+      "desc"
+    ],
+    "host": [],
+    "q": [],
+    "scanner": [],
+    "severity": [
+      "unknown",
+      "low",
+      "medium",
+      "high",
+      "critical"
+    ],
+    "sort": [
+      "result",
+      "severity",
+      "scanner",
+      "host",
+      "where",
+      "scanned"
+    ]
   },
   "/packages": {
     "columns": [
@@ -523,6 +556,9 @@
     "direction": [
       "asc",
       "desc"
+    ],
+    "exposed": [
+      "yes"
     ],
     "find": [],
     "first": [

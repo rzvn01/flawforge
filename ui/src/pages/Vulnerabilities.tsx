@@ -52,6 +52,7 @@ function narrowedTo(data: Summary, p: Params, host = 'One host') {
     p.update && 'Update of ' + p.update,
     p.unfixed && 'No update for ' + (p.unfixed === 'operating-system' ? 'the operating system' : p.unfixed),
     p.critical === 'yes' && 'Business-critical',
+    p.exposed === 'yes' && 'Reachable from the internet',
     p.window && 'Window ' + p.window,
     p.system,
     p.team && teamName(data, p.team),
@@ -127,6 +128,7 @@ function List() {
           <BarFilter className={beside} count={counts.unreported} name="unreported" label="Reported" first="Reported or not" options={[['yes', 'No longer reported']]} />
           <BarFilter className={beside} count={counts.unlisted} name="why" label="Why it is still open" first="For any reason" options={orSeveral([signedOut], params.why).map((w) => [w, whyName(w)] as const)} />
           <FilterSelect name="group" label="Host group" first="All groups" options={data.groups} />
+          <FilterSelect name="exposed" label="Reachable from" first="Reachable from anywhere" unusable={!data.exposedHosts && !params.exposed && 'No host is marked as reachable from the internet. Administrators do that under Settings, Host facts'} options={[['yes', 'From the internet']]} />
           <FilterSelect name="severity" label="Severity" first="All severities" options={orSeveral(data.levels.toReversed(), params.severity).map((l) => [l, listOf(l, nameOf)] as const)} />
           <ScannerFilters />
           {params.host && <DropFilter names={['host']} text={list.host ?? 'One host'} />}

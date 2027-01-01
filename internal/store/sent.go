@@ -54,6 +54,53 @@ func (s *Store) UnsentChanges(ctx context.Context, from, to string, limit int) (
 	return out, nil
 }
 
+// New is the type of a finding that was never there before. The history has no such entry: only the SIEM gets it.
+const New = "new"
+
+// AddNew notes new findings for the SIEM, leaving out those that the history knows. When the same read is compared again, it
+// notes nothing twice.
+func (s *Store) AddNew(ctx context.Context, day string, rows []triage.Change) error {
+	cves := make([]string, len(rows))
+	for i := range rows {
+		cves[i] = rows[i].CVE
+	}
+	slices.Sort(cves)
+	before, err := s.Known(ctx, slices.Compact(cves), endOfDays)
+	if err != nil {
+		return err
+	}
+	known := make(map[[2]string]bool, len(before))
+	for i := range before {
+		known[[2]string{before[i].CVE, before[i].Host}] = true
+	}
+	at := later()
+	for part := range slices.Chunk(slices.DeleteFunc(slices.Clone(rows), func(c triage.Change) bool { return known[[2]string{c.CVE, c.Host}] }), 500) {
+		var args []any
+		for _, r := range part {
+			args = append(args, day, r.CVE, r.Host, r.Severity, r.Name, r.Group, orNull(r.Pkg), at)
+		}
+		if err := s.exec(ctx, "INSERT INTO triage_new(day,cve,host,severity,name,grp,pkg,at) VALUES "+tuples(len(part), 8)+" ON CONFLICT(cve,host,day) DO NOTHING", args...); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+const endOfDays = "9999"
+
+// UnsentNew are the new findings from one time until before another, the oldest first.
+func (s *Store) UnsentNew(ctx context.Context, from, to string, limit int) ([]Unsent, error) {
+	const key = "'" + New + "|'||n.cve||'|'||n.host||'|'||n.day"
+	rows, err := list(ctx, s, "SELECT "+key+", n.at, n.day, n.cve, n.host, n.severity, n.name, COALESCE(n.grp,''), COALESCE(n.pkg,'') FROM triage_new n WHERE n.at >= $1 AND n.at < $2"+notSent+key+") ORDER BY n.at, n.cve, n.host LIMIT $3", func(u *Unsent) []any {
+		c := &u.Change
+		return []any{&u.Key, &u.At, &c.Day, &c.CVE, &c.Host, &c.Severity, &c.Name, &c.Group, &c.Pkg}
+	}, from, to, limit)
+	for i := range rows {
+		rows[i].Type, rows[i].Change.Kind, rows[i].Change.By = New, New, triage.Wazuh
+	}
+	return rows, err
+}
+
 // UnsentOfDays are the findings that left without a repair and those that were restored. Both have a day and no time.
 func (s *Store) UnsentOfDays(ctx context.Context, from, to string, limit int) ([]Unsent, error) {
 	const key = "l.cve||'|'||l.host||'|'||l.day"
@@ -143,5 +190,8 @@ func (s *Store) MarkSent(ctx context.Context, rows []Sent, withdrawn []string) e
 
 // PruneSent forgets what is too old to be sent again. Fixes stay longer: one can still be taken back.
 func (s *Store) PruneSent(ctx context.Context, before, fixesBefore string) error {
+	if err := s.exec(ctx, "DELETE FROM triage_new WHERE at < $1", before); err != nil {
+		return err
+	}
 	return s.exec(ctx, "DELETE FROM triage_sent WHERE at < $1 AND (cve='' OR at < $2)", before, fixesBefore)
 }

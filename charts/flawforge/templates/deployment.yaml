@@ -288,10 +288,7 @@ spec:
               value: {{ join "," . | quote }}
             {{- end }}
             {{- $needed := list "DATABASE_URL" }}
-            {{- $found := list }}
-            {{- if eq (toString .Values.wazuh.enabled) "auto" }}
-            {{- $found = list "INDEXER_URL" "INDEXER_USERNAME" "INDEXER_PASSWORD" }}
-            {{- else if .Values.wazuh.enabled }}
+            {{- if .Values.wazuh.enabled }}
             {{- $needed = concat $needed (list "INDEXER_URL" "INDEXER_USERNAME" "INDEXER_PASSWORD") }}
             {{- end }}
             {{- range $key := $needed }}
@@ -301,8 +298,8 @@ spec:
                   name: {{ $.Values.existingSecret }}
                   key: {{ $key }}
             {{- end }}
-            # Optional keys: a Wazuh server, the OIDC client secret (or the Entra trio), and the first local administrator.
-            {{- range $key := concat $found (list "OIDC_CLIENT_SECRET" "ENTRA_TENANT" "ENTRA_CLIENT" "ENTRA_SECRET" "ADMIN_USERNAME" "ADMIN_PASSWORD" "WAZUH_API_USERNAME" "WAZUH_API_PASSWORD" "SMTP_URL" "NOTIFY_WEBHOOK_URL" "CONNECTIONS_KEY" "CONNECTIONS_KEY_OLD" "EVENTS_TOKEN") }}
+            # Optional keys: the OIDC client secret (or the Entra trio), and the first local administrator.
+            {{- range $key := list "OIDC_CLIENT_SECRET" "ENTRA_TENANT" "ENTRA_CLIENT" "ENTRA_SECRET" "ADMIN_USERNAME" "ADMIN_PASSWORD" "WAZUH_API_USERNAME" "WAZUH_API_PASSWORD" "SMTP_URL" "NOTIFY_WEBHOOK_URL" "CONNECTIONS_KEY" "CONNECTIONS_KEY_OLD" "EVENTS_TOKEN" }}
             {{- if not (and (eq $key "ENTRA_TENANT") $.Values.auth.entraTenant) }}
             - name: {{ $key }}
               valueFrom:

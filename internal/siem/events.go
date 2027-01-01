@@ -236,12 +236,16 @@ func (s *Sender) collect(ctx context.Context, st *State, from, to string, limit 
 	if err != nil {
 		return nil, false, err
 	}
+	fresh, err := s.Store.UnsentNew(ctx, from, to, limit)
+	if err != nil {
+		return nil, false, err
+	}
 	others, err := s.Store.UnsentEntries(ctx, from, to, limit)
 	if err != nil {
 		return nil, false, err
 	}
-	more = len(changes) >= limit || len(days) >= limit || len(others) >= limit
-	for _, u := range slices.Concat(changes, days) {
+	more = len(changes) >= limit || len(fresh) >= limit || len(days) >= limit || len(others) >= limit
+	for _, u := range slices.Concat(changes, fresh, days) {
 		out = append(out, s.finding(st, u))
 	}
 	for _, u := range others {

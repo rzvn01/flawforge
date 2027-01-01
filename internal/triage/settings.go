@@ -35,14 +35,16 @@ func DeadlineRuleOf(rules []DeadlineRule, h *Host, team string) int {
 type FactRule struct {
 	Match    string `json:"match"`
 	Critical bool   `json:"critical"`
+	Exposed  bool   `json:"exposed" about:"Reachable from the internet."`
 	Control  string `json:"control"`
 	Window   string `json:"window"`
 }
 
-// Facts is what is known about a host: whether it is business-critical, the compensating control in place, and when
+// Facts is what is known about a host: whether it is business-critical or reachable from the internet, the compensating control in place, and when
 // it can be patched.
 type Facts struct {
 	Critical bool
+	Exposed  bool
 	Control  string
 	Window   string
 }
@@ -96,7 +98,7 @@ func FactsOf(rules []FactRule, h *Host) (f Facts) {
 		if !applies(r.Match, h) {
 			continue
 		}
-		f.Critical = f.Critical || r.Critical
+		f.Critical, f.Exposed = f.Critical || r.Critical, f.Exposed || r.Exposed
 		if f.Control == "" {
 			f.Control = r.Control
 		}

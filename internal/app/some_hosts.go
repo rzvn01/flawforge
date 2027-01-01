@@ -45,6 +45,7 @@ func (w *World) PartWith(teams []string, part *triage.Inventory, from *triage.Or
 	p := &World{Inv: part, KEV: w.KEV, Likely: w.Likely, Settings: &settings, Exploited: w.Exploited, Chance: w.Chance, Now: w.Now, StaleDays: w.StaleDays, ReportDays: w.ReportDays, FewPlans: true, again: map[int]*triage.Past{}, others: map[string]bool{},
 		Guard: w.Guard, WindowsUpdates: w.WindowsUpdates, Servers: w.namelessServers(), WithoutWazuh: w.WithoutWazuh, Unreadable: min(w.Unreadable, 1)} // how many reports cannot be read says something about others
 	p.rules = w.rules
+	p.rules.Fixable = func(q int) bool { return !p.unfixable(q) }
 	p.rules.Important, p.rules.Own = map[string]bool{}, map[string]*triage.Deadlines{}
 	for n, whole := range from.Hosts {
 		// The number of the rule stays behind: it says something about the rules for others.

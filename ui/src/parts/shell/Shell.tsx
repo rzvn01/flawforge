@@ -78,8 +78,8 @@ export function Shell() {
 
 /** How current the data is, the button that shows newer data, and the one that reads it again. */
 function Source({ narrow }: { narrow: boolean }) {
-  const { live, stale, updated, user, hosts } = useData()
-  const { reading, unfinished, checked, newer, connections, failing, synced, missing, problem, wazuh } = useSync()
+  const { live, stale, updated, user, wazuh, hosts } = useData()
+  const { reading, unfinished, checked, newer, connections, failing, synced, missing, problem } = useSync()
   // Several connections share one line; Wazuh alone is named. Without any, the data is as new as the last report.
   const all = connections > (wazuh ? 1 : 0) ? connectionsLine({ connections, failing, synced }) : null
   const reports = hosts ? 'Last change ' + lately(updated) : 'No reports yet'

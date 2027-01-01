@@ -150,6 +150,7 @@ type CVEHost struct {
 	Raised        bool         `json:"raised,omitempty"`
 	Superseded    bool         `json:"closedBefore,omitempty" about:"A decision had closed this, a newer one counted instead and has ended. While decisions need approval, the old one does not come back by itself."`
 	Overtaken     *string      `json:"exploitedLater,omitempty" about:"The CVE is known to be exploited since this day, or empty when the list does not say, and nothing says that this was known at the decision. An accepted risk awaits review again then."`
+	Repairable    bool         `json:"fixedLater,omitempty" about:"The risk was accepted while no fix was known, and one is known now. So it awaits review again."`
 	Scanners      []string     `json:"scanners"`
 	Lost          *lostView    `json:"lost,omitempty"`
 	NoFix         string       `json:"noFix,omitempty"` // no update removes it: the reason, one of triage.NoFixes
@@ -242,7 +243,7 @@ func (w *World) Detail(id string) (*Detail, error) {
 	for p := int(w.Inv.First[i]); p < int(w.Inv.First[i+1]); p++ {
 		x := w.finding(i, p, today, exploited)
 		h := CVEHost{Taken: holding.at(i, x.host), Host: w.Inv.Hosts[x.host], Code: int(w.Inv.Code[p]), Seen: isoDay(int(w.Inv.Seen[p])), Due: dueDay(x.due), Overdue: x.late, State: triage.States[x.state],
-			Stale: w.outOfDate(&w.Inv.Hosts[x.host]), Context: w.factsView(x.host), Raised: slices.Contains(w.Sum.Raised[i], uint32(x.host)), Superseded: slices.Contains(w.Sum.Superseded[i], uint32(x.host)), Overtaken: w.overtaken(i, x.host, x.applied), Scanners: w.Inv.Names(w.Inv.Of(p)), Lost: w.lost(p)}
+			Stale: w.outOfDate(&w.Inv.Hosts[x.host]), Context: w.factsView(x.host), Raised: slices.Contains(w.Sum.Raised[i], uint32(x.host)), Superseded: slices.Contains(w.Sum.Superseded[i], uint32(x.host)), Overtaken: w.overtaken(i, x.host, x.applied), Repairable: w.repairable(i, x.host), Scanners: w.Inv.Names(w.Inv.Of(p)), Lost: w.lost(p)}
 		h.Rated = w.ownLevel(i, x.host, x.level)
 		if r := w.left()[p]; !r.fixable() {
 			h.NoFix = triage.NoFixes[r-1]
@@ -365,6 +366,7 @@ type HostCVE struct {
 	Raised        bool         `json:"raised,omitempty"`
 	Superseded    bool         `json:"closedBefore,omitempty" about:"A decision had closed this, a newer one counted instead and has ended. While decisions need approval, the old one does not come back by itself."`
 	Overtaken     *string      `json:"exploitedLater,omitempty" about:"As in the list of the hosts of a CVE."`
+	Repairable    bool         `json:"fixedLater,omitempty" about:"As in the list of the hosts of a CVE."`
 	Expires       string       `json:"expires,omitempty"`
 	Rule          bool         `json:"rule,omitempty"`
 	By            *DecidedBy   `json:"by,omitempty" about:"Who made the decision that counts here, and when."`
@@ -493,7 +495,7 @@ func (w *World) HostPage(id string) (*HostPage, error) {
 		_, exploited := w.Exploited[c.ID]
 		x := w.finding(i, p, today, exploited)
 		row := HostCVE{ID: c.ID, Waiting: asked[c.ID], Code: int(w.Inv.Code[p]), State: triage.States[x.state], KEV: exploited, Seen: isoDay(int(w.Inv.Seen[p])), Due: dueDay(x.due), Overdue: x.late,
-			Unconfirmed: w.doubt(i, n), Raised: slices.Contains(w.Sum.Raised[i], uint32(n)), Superseded: slices.Contains(w.Sum.Superseded[i], uint32(n)), Overtaken: w.overtaken(i, n, x.applied), Scanners: w.Inv.Names(w.Inv.Of(p)), Lost: w.lost(p)}
+			Unconfirmed: w.doubt(i, n), Raised: slices.Contains(w.Sum.Raised[i], uint32(n)), Superseded: slices.Contains(w.Sum.Superseded[i], uint32(n)), Overtaken: w.overtaken(i, n, x.applied), Repairable: w.repairable(i, n), Scanners: w.Inv.Names(w.Inv.Of(p)), Lost: w.lost(p)}
 		found, sure := packages(i)
 		row.Pkg, row.Packages, row.Unsure = packageText(found, sure), append([]triage.HostPackage{}, found...), !sure
 		if row.Waiting == nil {

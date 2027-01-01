@@ -65,7 +65,7 @@ func play(t *testing.T, kind string) *played {
 func (p *played) open(t *testing.T, more object) System {
 	t.Helper()
 	set := object{"name": "S", "kind": p.kind, "address": p.URL, "allowHTTP": true, "passwordEnv": "TICKET_T"}
-	maps.Copy(set, map[string]object{"jira": {"project": "SEC", "issueType": "Task"}, "jira-cloud": {"project": "SEC", "issueType": "Task", "username": "bot@example.org"}, "github": {"repository": "example/infra"}, "gitlab": {"project": "example/sub/infra"}, "gitea": {"repository": "example/infra"}, "forgejo": {"repository": "example/infra"}, "youtrack": {"project": "SEC"}}[p.kind])
+	maps.Copy(set, map[string]object{"jira": {"project": "SEC", "issueType": "Task"}, "jira-cloud": {"project": "SEC", "issueType": "Task", "username": "bot@example.org"}, "github": {"repository": "example/infra"}, "gitlab": {"project": "example/sub/infra"}, "gitea": {"repository": "example/infra"}, "forgejo": {"repository": "example/infra"}, "youtrack": {"project": "SEC"}, "redmine": {"project": "infra"}}[p.kind])
 	maps.Copy(set, more)
 	return open(t, set)
 }
@@ -114,6 +114,8 @@ func (p *played) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch p.kind {
 	case "github":
 		status, out = p.github(r, in)
+	case "redmine":
+		status, out = p.redmine(r, in)
 	case "youtrack":
 		status, out = p.youTrack(r, in)
 	case "gitea", "forgejo":

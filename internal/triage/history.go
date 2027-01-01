@@ -92,6 +92,14 @@ func (inv *Inventory) Translate(events []Event) History {
 				e.Value = next
 			}
 		}
+		for k, id := range e.WithoutFix {
+			if next, ok := now(id); ok {
+				if mine(); &e.WithoutFix[0] == &events[i].WithoutFix[0] {
+					e.WithoutFix = slices.Clone(e.WithoutFix)
+				}
+				e.WithoutFix[k] = next
+			}
+		}
 		if len(e.Hosts) == 0 {
 			continue
 		}

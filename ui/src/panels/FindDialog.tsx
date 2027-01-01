@@ -16,7 +16,7 @@ const settingsPages = { 'Settings: general, deadlines': '/settings', 'Settings: 
 /** The pages by their names, so that nobody has to know in which part of the menu they are. */
 function pagesFor(q: string, data: Summary) {
   const all: { name: string; to: string }[] = [
-    ...(['Overview', 'Vulnerabilities', 'Packages', 'Configuration', 'Plan', 'Systems', 'EndOfLife', 'NoFix', 'Maintenance', 'Hosts', 'Scanners', 'Exceptions', 'Rules', 'Expiring', 'Tickets', 'Dashboard', 'Summary', 'Fixes', 'Evidence', 'Teams', 'About'] as const).filter((p) => !isClosed(data.user, p)).map((p) => ({ name: label(p), to: linkTo(p) })),
+    ...(['Overview', 'Vulnerabilities', 'Packages', 'Configuration', 'OtherResults', 'Plan', 'Systems', 'EndOfLife', 'NoFix', 'Maintenance', 'Hosts', 'Scanners', 'Exceptions', 'Rules', 'Expiring', 'Tickets', 'Dashboard', 'Summary', 'Fixes', 'Evidence', 'Teams', 'About'] as const).filter((p) => !isClosed(data.user, p)).map((p) => ({ name: label(p), to: linkTo(p) })),
     { name: 'Decisions: audit log', to: linkTo('Exceptions', { history: 'yes' }) },
     ...(data.user.admin ? Object.entries(settingsPages).map(([name, to]) => ({ name, to })) : []),
   ]

@@ -5,7 +5,7 @@ import type { ColumnFilter, ColumnFilters } from './parts/ui/order'
 
 /** Where the server says what is in the columns of the list of a page. */
 export const columnsOf: Partial<Record<PageName, [list: string, own?: Record<string, string>]>> = {
-  Vulnerabilities: ['vulnerabilities'], Hosts: ['hosts'], Packages: ['packages'], Configuration: ['checks'], Tickets: ['tickets'], Reported: ['assets'], Fixes: ['remediation'],
+  Vulnerabilities: ['vulnerabilities'], Hosts: ['hosts'], Packages: ['packages'], Configuration: ['checks'], OtherResults: ['other-results'], Tickets: ['tickets'], Reported: ['assets'], Fixes: ['remediation'],
   Exceptions: ['decisions'], Rules: ['decisions', { list: 'rules' }], Expiring: ['decisions', { list: 'expiring' }], Approvals: ['decisions', { list: 'approvals' }], Mine: ['decisions', { list: 'my-teams' }],
 }
 

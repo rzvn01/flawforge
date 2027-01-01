@@ -65,7 +65,7 @@ func (s *Server) askBehind(ctx context.Context, now *state, cve, host string) ([
 		return out, nil
 	}
 	witness, ok := s.scanner.(scan.Witness)
-	if !ok && s.scanner != nil {
+	if !ok {
 		return nil, errNoDetails
 	}
 	select {

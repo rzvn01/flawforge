@@ -83,7 +83,7 @@ const hostAt = (id: string) => 'hosts/' + segment(id)
 export const summary = () => get<T.Summary>('summary')
 /** Where each list is. The lists of decisions are one address with a parameter. */
 const listAt: Record<T.ListKind, [route: string, query?: Query]> = {
-  vulnerabilities: ['vulnerabilities'], hosts: ['hosts'], packages: ['packages'], checks: ['checks'], tickets: ['tickets'],
+  vulnerabilities: ['vulnerabilities'], hosts: ['hosts'], packages: ['packages'], checks: ['checks'], 'other-results': ['other-results'], tickets: ['tickets'],
   active: ['decisions'], rules: ['decisions', { list: 'rules' }], expiring: ['decisions', { list: 'expiring' }], approvals: ['decisions', { list: 'approvals' }], 'my-teams': ['decisions', { list: 'my-teams' }],
 }
 export function list<Kind extends T.ListKind>(kind: Kind, params: Query, offset: number, limit: number) {

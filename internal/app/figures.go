@@ -83,6 +83,7 @@ type Figures struct {
 	Owners       []Team     `json:"owners"`
 	HostRules    int        `json:"hostRules"`
 	ContextRules int        `json:"contextRules"`
+	Exposed      bool       `json:"exposedHosts" about:"Whether any host is marked as reachable from the internet."`
 	Windows      bool       `json:"windows" about:"Whether a rule gives some hosts a maintenance window."`
 	// Whether a rule gives some of these hosts other deadlines than the normal ones.
 	OwnDeadlines bool `json:"ownDeadlines,omitempty"`
@@ -133,7 +134,7 @@ func (w *World) Figures(u *User) *Figures {
 	s := w.Sum
 	f := &Figures{TopHosts: w.latest(6, func(int) bool { return true }), OverdueBySeverity: s.OverdueBy, OpenBySeverity: s.OpenBy, KEVOverdue: s.ExploitedOverdue, Totals: s.Totals, Severities: s.BySeverity, ByStatus: s.ByStatus,
 		Hosts: len(w.Inv.Hosts), CVEs: len(w.Inv.CVEs), Total: w.Inv.Count(), PendingCVEs: len(s.Queue), Revision: w.Events.Len(), Waiting: len(s.Waiting) + w.setsWaiting(), Owners: w.Teams(),
-		HostRules: len(w.Settings.HostOwners), ContextRules: len(w.Settings.HostContext), Windows: slices.ContainsFunc(w.facts, func(f triage.Facts) bool { return f.Window != "" }), Priority: []Vulnerability{}, Updates: []*Package{}, Kinds: map[string]int{}, CriticalKinds: map[string]int{}, LateKinds: map[string]int{}}
+		HostRules: len(w.Settings.HostOwners), ContextRules: len(w.Settings.HostContext), Exposed: slices.ContainsFunc(w.facts, func(f triage.Facts) bool { return f.Exposed }), Windows: slices.ContainsFunc(w.facts, func(f triage.Facts) bool { return f.Window != "" }), Priority: []Vulnerability{}, Updates: []*Package{}, Kinds: map[string]int{}, CriticalKinds: map[string]int{}, LateKinds: map[string]int{}}
 	f.Versions, f.Work = w.versions(nil), w.all()
 	f.OwnDeadlines = slices.ContainsFunc(w.own, func(d *triage.Deadlines) bool { return d != nil })
 	groups := map[string]bool{}

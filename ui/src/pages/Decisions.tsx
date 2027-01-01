@@ -154,6 +154,7 @@ export function Decisions() {
 const files = [
   { file: 'audit-trail.xlsx', name: 'Full audit trail (Excel)', about: 'The same as the CSV file, for Excel' },
   { file: 'audit-trail.csv', name: 'Full audit trail (CSV)', about: 'Every decision, edit and revocation, and who brought the reports that changed findings, with times in UTC' },
+  { file: 'csaf.json', name: 'VEX, CSAF (JSON)', about: 'Decisions in force, for other tools' },
   { file: 'cyclonedx.json', name: 'VEX, CycloneDX (JSON)', about: 'Decisions in force, for other tools' },
   { file: 'openvex.json', name: 'VEX, OpenVEX (JSON)', about: 'Decisions in force, for other tools' },
 ]

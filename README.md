@@ -19,7 +19,7 @@ Open-source vulnerability management for the scanners you already have. FlawForg
 - **Triage:** accept a risk, mark a false positive or plan a fix, for one host, a group or all hosts. Decisions have an owner, a reason and an expiry date, and can require a second approver.
 - **Remediation deadlines** by severity, shorter for known exploited vulnerabilities (CISA KEV or the EU list), with EPSS scores.
 - **Verified fixes:** a finding is closed when there is evidence, such as a newer package version, and not only because it is missing from a scan.
-- **Reports** for any period as a web page, PDF, Excel or CSV, and VEX export (OpenVEX, CycloneDX).
+- **Reports** for any period as a web page, PDF, Excel or CSV, and VEX export (CSAF, CycloneDX, OpenVEX).
 - **Integrations:** single sign-on, ticket systems, mail and chat notifications, SIEM events and a REST API.
 - **Optional AI assistant** with read-only access and without host names by default ([details](docs/technical.md#questions-from-an-ai-assistant)).
 
@@ -44,7 +44,7 @@ PostgreSQL and HTTPS are included in the Docker Compose file.
 ```sh
 git clone https://github.com/rzvn01/flawforge.git && cd flawforge
 cat > .env <<EOF
-FLAWFORGE_IMAGE=ghcr.io/rzvn01/flawforge/server:1.0.0-beta.3
+FLAWFORGE_IMAGE=ghcr.io/rzvn01/flawforge/server:1.0.0-beta.2
 POSTGRES_PASSWORD=$(openssl rand -hex 16)
 ADMIN_PASSWORD=$(openssl rand -hex 12)
 CONNECTIONS_KEY=$(openssl rand -base64 32)
@@ -88,8 +88,7 @@ Each scanner is a connector of its own, and none of them is required.
 | Qualys VMDR | yes¹ | |
 | Rapid7 InsightVM | yes¹ | |
 | Trivy | Trivy Operator, Harbor | JSON |
-| Wazuh 4.8 or later | yes | |
-| Wazuh 5 | yes, tested with Linux hosts and with records of Windows hosts | |
+| Wazuh 4.8 or later, Wazuh 5 | yes, version 5 tested with Linux hosts and with records of Windows hosts | |
 | Others | | CycloneDX, SARIF 2.1.0 |
 
 ¹ Tested against a simulated server only. Feedback from real installations is welcome.
@@ -111,8 +110,8 @@ Analysts and readers can be limited to the hosts of their own teams ([details](d
 ## Limitations
 
 - FlawForge is not a scanner and does not install updates.
-- Up to six Wazuh servers are supported. Configuration checks are read only from one in the configuration (`INDEXER_URL`).
-- Only software vulnerabilities are listed. Other scanner results, such as an expired certificate, are counted but not shown.
+- Up to six Wazuh servers are supported.
+- Deadlines and decisions are for software vulnerabilities. Other scanner results, such as an expired certificate, are listed for reading only.
 - The connections to Nessus, Tenable, Microsoft Defender, InsightVM, Qualys, GitHub Dependabot, AWS Inspector, Fleet, CrowdStrike and version 5 of Dependency-Track have been tested against simulated servers only, not against the real product.
 - The same applies to tickets in Jira Cloud, Jira Data Center, GitHub, GitLab, Azure DevOps, ServiceNow, Gitea, Forgejo and YouTrack, to notifications in Discord, Google Chat, ntfy, Gotify and Telegram, and to SIEM events. SARIF and VEX import have been tested with handwritten files.
 

@@ -433,6 +433,17 @@ func (n *nessus) item(x *xmlIn, c xml.StartElement, e *entry, seen *nessusHost) 
 	}
 	if len(ids) == 0 {
 		e.skip(byCheck(plugin))
+		at := port
+		if at == "0" {
+			at = ""
+		} else if at != "" {
+			at += "/" + attr(c, "protocol")
+		}
+		rank := level(risk)
+		if i, err := strconv.Atoi(severity); err == nil && i > 0 && i < len(ranks) {
+			rank = ranks[i]
+		}
+		n.b.other(e, Other{plugin, attr(c, "pluginName"), rank, at})
 		return nil
 	}
 	slices.Sort(ids)

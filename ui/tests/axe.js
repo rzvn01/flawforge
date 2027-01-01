@@ -34,6 +34,7 @@ const pages = {
   'hand in a report': ['/scanners/hand-in', (p) => p.locator('#make-report summary').click()],
   'installed versions': ['/vulnerabilities?state=needs-review', async (p) => (await cve(p), await p.locator('#drawer [data-versions]:visible').first().click(), p.locator('[data-action=copywhy]').waitFor())],
   Configuration: '/configuration',
+  OtherResults: '/other-results',
   check: ['/configuration', (p) => p.locator('tr[data-sca] button').first().click()],
   Decisions: '/decisions',
   'export menu': ['/decisions', (p) => p.getByText('More exports').click()],

@@ -15,6 +15,7 @@ import { Hosts } from './Hosts'
 import { Many } from './Many'
 import { Requests } from './Requests'
 import { NotForRole } from './NotForRole'
+import { OtherResults } from './OtherResults'
 import { Overview } from './Overview'
 import { Packages } from './Packages'
 import { Password } from './Password'
@@ -43,7 +44,7 @@ const Summary = fromFile('Summary', () => import('./Summary').then((m) => m.Summ
 const Settings = fromFile('Settings', () => import('./Settings').then((m) => m.Settings))
 
 const pages: Record<PageName, ComponentType> = {
-  Overview, Vulnerabilities, Packages, Hosts, Host: HostPage, Configuration, Tickets, Plan, Systems, EndOfLife, NoFix, Maintenance,
+  Overview, Vulnerabilities, Packages, Hosts, Host: HostPage, Configuration, OtherResults, Tickets, Plan, Systems, EndOfLife, NoFix, Maintenance,
   Exceptions: Decisions, Rules: Decisions, Expiring: Decisions, Approvals: Decisions, Mine: Decisions, Many, Requests,
   Dashboard: Reports, Summary, Fixes, Evidence, Teams, Settings, Profile, Appearance, Password, About,
   Scanners, Reported, HandIn,

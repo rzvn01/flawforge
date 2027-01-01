@@ -79,7 +79,7 @@ export interface SyncState {
   again: Moment
   /** The data is too old and decisions are paused. */
   stale: boolean
-  /** Whether there is a Wazuh server in the configuration. Those added on the page are among the connections. */
+  /** False: Wazuh is not read. */
   wazuh: boolean
   /** Whether other scanners are read too. */
   fetches?: boolean
@@ -201,6 +201,10 @@ export interface Summary {
   signIn: { local: boolean; sso: boolean; /** Only with single sign-on: for how long a token works after the last sign-in of who made it. */ tokenMakerDays?: number; /** Everybody from single sign-on sees all hosts. */ allHosts?: boolean }
   hostRules: number
   contextRules: number
+  /** Some host is marked as reachable from the internet. */
+  exposedHosts: boolean
+  /** How many results of scanners are no vulnerabilities. */
+  otherResults: number
   /** Whether some hosts have a maintenance window. */
   windows?: boolean
   ownDeadlines?: boolean
@@ -457,6 +461,7 @@ export interface SupportRule {
 }
 export interface HostContext {
   critical?: boolean
+  exposed?: boolean
   control?: string
   window?: string
   next?: Day | null
@@ -577,6 +582,17 @@ interface CheckRow {
   compliance?: string[]
   hosts: number
   assessed: number
+}
+/** What a scanner found that is no vulnerability, such as an expired certificate. */
+interface OtherResult {
+  title: string
+  check: string
+  severity: Level
+  scanner: string
+  host: string
+  name: string
+  where?: string
+  scanned?: Moment
 }
 export interface TicketRow {
   id: string
@@ -778,6 +794,7 @@ export interface ListRows {
   hosts: HostRow
   packages: PackageRow
   checks: CheckRow
+  'other-results': OtherResult
   tickets: TicketRow
   active: DecisionRow
   rules: DecisionRow
@@ -837,6 +854,8 @@ export interface HostDecision {
   closedBefore?: boolean
   /** The CVE is known to be exploited, since this day or empty when nobody says since when, and nothing says that the decision was made with that knowledge: it came onto the list later, or the list was not there. */
   exploitedLater?: string
+  /** The risk was accepted while no fix was known, and one is known now. */
+  fixedLater?: boolean
   /** `by` is a name, and empty when only the account is known. */
   waiting?: { state: string; by: string; actor: string; edit: boolean }
   /** Who marked it as fixed when no scanner confirmed that in time. */
@@ -1395,6 +1414,7 @@ export interface HostRule {
 interface HostFacts {
   match: string
   critical?: boolean
+  exposed?: boolean
   control?: string
   window?: string
 }

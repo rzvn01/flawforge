@@ -10,7 +10,7 @@ export const openDecisions = ['investigating', 'remediation-required']
 const names: Partial<Record<string, string>> = { 'needs-review': 'Awaiting review', fixed: 'Marked as fixed', 'no-longer-reported': 'Verified as removed', open: 'Open findings' }
 export const stateName = (state = '') => names[state] ?? nameOf(state)
 export const isUndecided = (data: Summary, state: string) => state === data.states[0]
-export const isNew = (data: Summary, h: HostDecision) => isUndecided(data, h.state) && !h.rule && !h.waiting && !h.unconfirmed && !h.raised && !h.closedBefore && h.exploitedLater == null
+export const isNew = (data: Summary, h: HostDecision) => isUndecided(data, h.state) && !h.rule && !h.waiting && !h.unconfirmed && !h.raised && !h.closedBefore && h.exploitedLater == null && !h.fixedLater
 /** Decides on everything: rules, groups, lists, tickets. */
 export const canEdit = (data: Summary) => data.user.edit && !data.stale
 /** Decides at all: on everything, or only on the hosts of the own teams, one by one. */

@@ -18,9 +18,9 @@ Every setting is an environment variable. The Helm column names the chart value 
 | `CONNECTIONS_KEY` | Secret | empty | Encrypts the passwords that administrators type on the page: at least 32 random bytes as Base64 or hexadecimal digits, for example from `openssl rand -base64 32`. Without it, only connections of the list can have a password. `CONNECTIONS_KEY_FILE` names a file with it |
 | `CONNECTIONS_KEY_OLD` | Secret | empty | The key before. To change the key, set both: every password is encrypted again at the start, and then the old key can go. Also as `CONNECTIONS_KEY_OLD_FILE` |
 | `CONNECTIONS_ALLOW` | `connections.allow` | empty | Hosts and networks that connections typed on the page may reach, with commas between them: `*.example.org,10.20.0.0/16`. Empty: all but FlawForge itself, link-local addresses and the metadata services of clouds, which are never allowed |
-| `INDEXER_URL` | Secret | none | Wazuh indexer, `https://` only, without credentials. Not needed: Wazuh servers can be added on the page Scanners |
-| `INDEXER_USERNAME` | Secret | with `INDEXER_URL` | Read-only indexer user. It needs to read `WAZUH_INDEX`, `WAZUH_MONITORING_INDEX` and `wazuh-states-inventory-packages-*` (the installed programs, so that findings that Wazuh lost do not count as fixed, and to see which hosts have no list of programs). For Wazuh 5: `wazuh-states-vulnerabilities*`, `wazuh-states-inventory-packages*` and `wazuh-metrics-agents*`. With Wazuh 5, it also needs the right `indices:data/read/scroll/clear`: without it, each question with many answers stays open on the indexer for some minutes, although nothing is wrong with what was read |
-| `INDEXER_PASSWORD` | Secret | with `INDEXER_URL` | Its password |
+| `INDEXER_URL` | Secret, with `wazuh.enabled` | none | Wazuh indexer, `https://` only, without credentials. Without it, FlawForge shows only the reports that are uploaded |
+| `INDEXER_USERNAME` | Secret, with `wazuh.enabled` | with `INDEXER_URL` | Read-only indexer user. It needs to read `WAZUH_INDEX`, `WAZUH_MONITORING_INDEX` and `wazuh-states-inventory-packages-*` (the installed programs, so that findings that Wazuh lost do not count as fixed, and to see which hosts have no list of programs). For Wazuh 5: `wazuh-states-vulnerabilities*`, `wazuh-states-inventory-packages*` and `wazuh-metrics-agents*`. With Wazuh 5, it also needs the right `indices:data/read/scroll/clear`: without it, each question with many answers stays open on the indexer for some minutes, although nothing is wrong with what was read |
+| `INDEXER_PASSWORD` | Secret, with `wazuh.enabled` | with `INDEXER_URL` | Its password |
 | `WAZUH_INDEX` | `wazuh.index` | `wazuh-states-vulnerabilities-*` | Vulnerability index pattern. With this default, the copies that a Wazuh upgrade leaves (`-*-backup`) are left out, and with Wazuh 5 `wazuh-states-vulnerabilities` is read ([Wazuh 5](technical.md#wazuh-5)) |
 | `WAZUH_MONITORING_INDEX` | `wazuh.monitoringIndex` | `wazuh-monitoring-*` | Agent status index pattern. With this default, `wazuh-metrics-agents` is read with Wazuh 5 |
 | `AGENT_STATUS` | `wazuh.agentStatus` | `on` | `on` or `off`: read agent status and Wazuh groups |
@@ -38,7 +38,7 @@ Every setting is an environment variable. The Helm column names the chart value 
 | `REFRESH_MINUTES` | `refreshMinutes` | `1440` | Minutes between full reads of Wazuh, 10 to 1440. With `LISTEN_MINUTES` at `0`, set it to about 360 |
 | `ASSET_GROUPS` | `hostGroups` | `{}` | JSON object: exact host name to group |
 | `HOST_GROUPS` | `hostGroupRules` | `[]` | JSON list of `{"match": "web-*", "group": "Web"}`; `*` matches any characters |
-| `TICKET_SYSTEMS` | `tickets.systems` | none | JSON list of ticket systems: Jira, GitHub, GitLab, Gitea, Forgejo, YouTrack, Azure DevOps, ServiceNow, osTicket and webhooks, see [below](#ticket-systems) |
+| `TICKET_SYSTEMS` | `tickets.systems` | none | JSON list of ticket systems: Jira, GitHub, GitLab, Gitea, Forgejo, YouTrack, Redmine, Azure DevOps, ServiceNow, osTicket and webhooks, see [below](#ticket-systems) |
 | `APPROVAL` | `approval` | `off` | Second person for risk accepted, not affected, false positive, duplicate and no longer reported, and for a claim that something is fixed that gives the scanner more time to confirm it than an earlier claim did: `off`, `analyst` or `admin`. Whoever can make accounts can also make the second person: the names of others are refused, the account stands beside each name, and the audit trail has every account that was made, changed or deleted. Switching it on can bring findings back to review that an old decision had closed ([how](technical.md#decisions)). No account can approve its own decision, but one person with two accounts can: see [sign-in](technical.md#sign-in) |
 | `APPEARANCE` | `appearance` | look of FlawForge, as the computer is set, compact | How the pages look for everyone who has not chosen, and on the sign-in page. JSON `{"look": "blue", "mode": "system", "density": "compact", "accent": "#0b5fa5", "organization": "Example"}`. `look`: `flawforge`, `blue`, `contrast` or `quiet`; `mode`: `system`, `light` or `dark`; `density`: `compact` or `comfortable`; `layout`: `classic`, `dashboard` or `workbench`; `overview`: the blocks of Overview. See [Appearance](#appearance) |
 | `REASON_REQUIRED` | `reasonRequired` | `critical` | Which decisions that close a finding without a fix (risk accepted, not affected, false positive, duplicate) need a reason in the note: `off`, `critical` (critical findings and known exploited CVEs) or `always`. For not affected, a justification is a reason too |
@@ -85,7 +85,7 @@ Every setting is an environment variable. The Helm column names the chart value 
 | `HOST_SUPPORT` | `hostSupport` | `[]` | JSON list of what you know about the support of the systems of some hosts: `{"match": "<group or host name>", "until": "2028-10-10", "paid": true}` for a contract, or `{"match": "...", "until": "2027-12-31", "reason": "The machine needs it"}` for systems that stay without support. At most 500 entries; each needs `"paid": true` or a `reason` of up to 200 characters. Administrators can change it under Settings, Host facts |
 | `NOTICE` | `notice` | empty | Plain text shown above every page, up to 300 characters |
 | `OWNER_GROUPS` | `ownerGroups` | `{}` | JSON object: groups claim value to team name; empty keeps owners as free text |
-| `HOST_CONTEXT` | `hostContext` | `[]` | JSON list of host facts: `{"match": "<group or host name>", "critical": true, "control": "<text>", "window": "2nd Sunday"}` |
+| `HOST_CONTEXT` | `hostContext` | `[]` | JSON list of host facts: `{"match": "<group or host name>", "critical": true, "exposed": true, "control": "<text>", "window": "2nd Sunday"}`. `exposed` marks hosts that can be reached from the internet: they can be filtered, and their deadlines stay the same |
 | `HOST_OWNERS` | `hostOwners` | `[]` | JSON list of `{"match": "<group or host name>", "team": "<OWNER_GROUPS key>"}` |
 | `DEADLINE_RULES` | `deadlineRules` | `[]` | JSON list of up to 50 rules `{"match": "<group or host name>", "days": {"critical": 7, "high": 14, "medium": 30, "low": 90, "unknown": 90}, "kev": 7}`, or with `"team": "<OWNER_GROUPS key>"` instead of `match`. The first fitting rule counts, other hosts have the days of `SLA` ([more](technical.md#other-deadlines-for-some-hosts)) |
 | `SLA` | `sla` | Critical 15, High 30, Medium 90, Low 180, KEV 15, critical hosts 50%, list of CISA | JSON `{"days": {...}, "kev": n, "criticalShare": percent, "exploitedLists": "both"}`: remediation days from first detection; business-critical hosts get that share of the time. `exploitedLists` says which lists make a vulnerability known to be exploited: `cisa`, `eu` or `both` ([more](technical.md#lists-of-exploited-vulnerabilities)) |
@@ -195,6 +195,18 @@ The account needs to create and read records of this table and to add work notes
 | token | A permanent token with the scope *YouTrack* only. It has the rights of its account, so make an account of its own that has, in this project only: *Read Project Basic*, *Read Issue*, *Create Issue*, and for comments *Create Comment* |
 | `project` | The ID of the project, such as `SEC` |
 
+**`redmine`** (tried with Redmine 6.1).
+
+| Field | Meaning |
+| --- | --- |
+| `address` | The address of your server, with its path when it has one |
+| token | An API access key, from *My account*. It has the rights of its account, so make an account of its own whose role in this project can only view and add issues and add notes. An administrator has to enable the REST web service under *Administration*, *Settings*, *API* |
+| `project` | The identifier of the project, as in its address |
+| `tracker` | The name of a tracker of the project. Without it, Redmine takes the first one |
+| `format` | `Markdown` (the default) or `Textile`, as under *Administration*, *Settings*, *General* |
+
+Redmine leaves out what an account may not write, such as a note, without an error: look at the first ticket and its first comment. An issue gets a due date only when that is after today, because Redmine refuses one that is due before it starts.
+
 **`osticket`**: `address` is `https://<server>/api/tickets.json`, and the token is an API key of osTicket. The key is tied to the address that osTicket sees, which is its reverse proxy if there is one. `email` is the requester, `link` the address of a ticket with `{number}` in it, for example `https://<server>/scp/tickets.php?number={number}`, and `topics` a list of help topics such as `["default: 1", "<team ID>: 12"]`.
 
 **`webhook`**: `address` receives each ticket as JSON, with the token as a bearer token; the token is optional, and `link` is as for osTicket. `title` and `text` are for people. `pkg`, `cve` and the names in `hosts` are for programs, exactly as the scanner wrote them: escape them before you show them. When the hosts of a ticket have the CVE in several packages, `pkg` is one of them, the one under which it is listed there; `text` names up to 20 with the version that fixes each and the number of hosts, those on most hosts first, and says how many more there are.
@@ -240,12 +252,12 @@ It needs `get` and `list` on `vulnerabilityreports` in the group `aquasecurity.g
 
 gvmd listens on a socket only, unless it is started with `--listen=0.0.0.0 --port=9390`. Greenbone appliances offer GMP over SSH only, which FlawForge does not speak: upload their reports.
 
-**`wazuh`** reads a Wazuh server. Every 15 minutes by default. Up to six servers are possible, the one in `INDEXER_URL` included, if there is one. The configuration checks of Wazuh (`WAZUH_API_URL`) are read for the server in `INDEXER_URL` only.
+**`wazuh`** reads one more Wazuh server, beside the one in `INDEXER_URL`. Every 15 minutes by default. The first server has to stand in `INDEXER_URL`; up to five others can be connections.
 
 | Field | Meaning |
 | --- | --- |
 | `address` | The indexer, not the dashboard: `https://wazuh-indexer.example.org:9200` |
-| `username`, `passwordFile` or `passwordEnv` | A user of the indexer with read-only rights, see [technical.md](technical.md) |
+| `username`, `passwordFile` or `passwordEnv` | A user of the indexer with the same read-only rights as that of the first server |
 | `index`, `monitoringIndex` | As `WAZUH_INDEX` and `WAZUH_MONITORING_INDEX`, when they are not the usual ones |
 
 `LISTEN_MINUTES`, `REFRESH_MINUTES` and `FIX_CONFIRM_HOURS` count for all of them. [technical.md](technical.md#several-wazuh-servers) says how their hosts come together. The page *Insecure settings* (`WAZUH_API_URL`) does not have the hosts of these servers, and they have no links to the dashboard.

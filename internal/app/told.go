@@ -102,6 +102,42 @@ func (w *World) listed(cve string) *bool {
 	return &yes
 }
 
+// withoutFix is what an accepted risk notes about known fixes, see Event.WithoutFix. A rule names no hosts itself: it is about
+// all that match it now.
+func (w *World) withoutFix(e *triage.Event, hosts []string) []string {
+	i := w.Inv.CVE(e.CVE)
+	if e.State != accepted || i < 0 {
+		return nil
+	}
+	named := make(map[string]bool, len(hosts))
+	for _, id := range hosts {
+		named[id] = true
+	}
+	var none []string
+	all := true
+	for p := int(w.Inv.First[i]); p < int(w.Inv.First[i+1]); p++ {
+		h := &w.Inv.Hosts[w.Inv.On[p]]
+		if !named[h.ID] && !(e.Future && triage.Matches(h, e.Scope, e.Value) && triage.Covers(int(w.Inv.Code[p]>>7), slices.Index(triage.Levels, e.MaxSeverity), e.Unrated)) {
+			continue
+		}
+		if !w.unfixable(p) {
+			all = false
+			continue
+		}
+		none = append(append(none, h.ID), w.Inv.OtherIDs(h.ID)...)
+	}
+	if all && none != nil {
+		return []string{triage.NoFixAnywhere}
+	}
+	slices.Sort(none)
+	return none
+}
+
+// repairable tells whether an accepted risk awaits review again because a fix is known that was not there at the decision.
+func (w *World) repairable(cve, host int) bool {
+	return slices.Contains(w.Sum.Repairable[cve], uint32(host))
+}
+
 // TellAll returns what is named after the messages of a day. Failed are the teams, or "all", whose message did not get
 // through: they hear about it next time.
 func (w *World) TellAll(before *Told, at time.Time, failed map[string]bool) *Told {

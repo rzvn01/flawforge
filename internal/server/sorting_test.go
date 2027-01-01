@@ -32,7 +32,7 @@ func TestEveryListSortsByEveryColumn(t *testing.T) {
 		return a
 	}
 	name := func(x map[string]any) string {
-		return fmt.Sprint(x["id"], x["pkg"], x["key"], x["cve"], x["host"], x["day"], x["kind"])
+		return fmt.Sprint(x["id"], x["pkg"], x["key"], x["cve"], x["host"], x["day"], x["kind"], x["check"], x["where"])
 	}
 	lists := 0
 	for _, r := range calls {

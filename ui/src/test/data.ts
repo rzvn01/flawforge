@@ -73,6 +73,8 @@ export const summary = (change: Partial<Summary> = {}): Summary => ({
   signIn: { local: false, sso: false },
   hostRules: 1,
   contextRules: 0,
+  exposedHosts: false,
+  otherResults: 0,
   myHosts: 0,
   mine: 0,
   feeds: { loaded: true, updated: null, error: null, lists: 'cisa' },

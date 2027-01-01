@@ -290,7 +290,7 @@ func TestSplunkForm(t *testing.T) {
 }
 
 // The history has four kinds of changes of a finding, and each one is an event. A finding that is seen for the first time
-// is none of them, and the text for administrators names exactly these.
+// is none of them and comes from a list of its own, see TestNewFindings. The text for administrators names all of them.
 func TestEachKindOfChangeOfAFindingIsAnEvent(t *testing.T) {
 	db, got, sender := setUp(t, "json", false)
 	round(t, sender())
@@ -314,12 +314,36 @@ func TestEachKindOfChangeOfAFindingIsAnEvent(t *testing.T) {
 	if want := []string{"finding-fixed", "finding-reopened", "finding-restored", "finding-unreported"}; !slices.Equal(types, want) {
 		t.Fatal(types)
 	}
-	for _, kind := range types {
+	for _, kind := range append(types, "finding-new") {
 		if !strings.Contains(string(text), "`"+kind+"`") {
 			t.Error("docs/technical.md does not name", kind)
 		}
 	}
-	if !strings.Contains(string(text), "A finding that is found for the first time has no entry of its own in the history") {
-		t.Error("docs/technical.md does not say that a new finding gives no event")
+}
+
+// A new finding goes once, and one from before the sending was switched on never does.
+func TestNewFindings(t *testing.T) {
+	db, got, sender := setUp(t, "json", false)
+	add := func(cve string) {
+		t.Helper()
+		if err := db.AddNew(t.Context(), time.Now().UTC().Format(time.DateOnly), []triage.Change{{CVE: cve, Host: "web@lab", Name: "web", Group: "g", Pkg: "curl", Severity: 4}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	add("CVE-1")
+	round(t, sender())
+	add("CVE-2")
+	add("CVE-2")
+	fix(t, db, "CVE-3", "web@lab", "web")
+	add("CVE-3") // the history knows it
+	round(t, sender())
+	round(t, sender())
+	got.lines = slices.DeleteFunc(got.lines, func(l map[string]any) bool { return l["type"] == "finding-fixed" })
+	if len(got.lines) != 1 {
+		t.Fatalf("%v", got.lines)
+	}
+	l := got.lines[0]
+	if l["type"] != "finding-new" || l["cve"] != "CVE-2" || l["severity"] != "Critical" || l["package"] != "curl" || l["scanner"] != triage.Wazuh || l["hostName"] != nil || !strings.HasPrefix(l["host"].(string), "ref-") {
+		t.Errorf("%v", l)
 	}
 }

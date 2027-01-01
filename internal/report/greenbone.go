@@ -475,6 +475,7 @@ func (r *greenboneReport) add(v *greenboneResult) error {
 	}
 	if !added {
 		e.skip(ids...)
+		r.b.other(e, Other{v.oid, v.title, f.Severity, port})
 	}
 	return nil
 }

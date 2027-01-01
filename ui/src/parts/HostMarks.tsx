@@ -1,4 +1,4 @@
-import { CircleHelp, Shield, Star, TriangleAlert } from 'lucide-react'
+import { CircleHelp, Globe, Shield, Star, TriangleAlert } from 'lucide-react'
 import { withoutAdvice } from '@/scanners'
 import type { Host } from '@/types'
 import { kernelGapHost, notJudgedHost, uncheckedHost, unsureHost } from '@/unchecked'
@@ -12,6 +12,7 @@ export function HostMarks({ host: { context, stale: why, uncheckedSystem, unsure
   return (
     <span data-slot="host-marks" className="inline-flex shrink-0 gap-1 align-[-2px] not-empty:ml-1.5 [&_svg]:size-3.5">
       {context?.critical && <Star role="img" aria-label="Business-critical: shorter deadlines" className="text-high"><title>Business-critical: shorter deadlines</title></Star>}
+      {context?.exposed && <Globe role="img" aria-label="Reachable from the internet" className="text-high"><title>Reachable from the internet</title></Globe>}
       {control && <Shield role="img" aria-label={control} className="text-muted"><title>{control}</title></Shield>}
       {stale && <TriangleAlert role="img" aria-label={stale} className="text-warn"><title>{stale}</title></TriangleAlert>}
       {unchecked && <CircleHelp role="img" aria-label={unchecked} className={certain ? 'text-warn' : 'text-muted'}><title>{unchecked}</title></CircleHelp>}

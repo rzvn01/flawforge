@@ -45,7 +45,7 @@ func TestPartIsLikeTheFilter(t *testing.T) {
 					at := inv.Finding(k, m)
 					a, b := all.finding(i, p, all.today(), exploited), part.finding(k, at, part.today(), exploited)
 					if a.state != b.state || a.level != b.level || a.due != b.due || a.late != b.late || all.Inv.Recorded(p) && all.packageAt(i, p) != part.packageAt(k, at) ||
-						slices.Contains(all.Sum.Raised[i], uint32(n)) != slices.Contains(part.Sum.Raised[k], uint32(m)) || slices.Contains(all.Sum.Superseded[i], uint32(n)) != slices.Contains(part.Sum.Superseded[k], uint32(m)) ||
+						slices.Contains(all.Sum.Raised[i], uint32(n)) != slices.Contains(part.Sum.Raised[k], uint32(m)) || slices.Contains(all.Sum.Superseded[i], uint32(n)) != slices.Contains(part.Sum.Superseded[k], uint32(m)) || all.repairable(i, n) != part.repairable(k, m) ||
 						slices.Contains(all.Sum.Unconfirmed[i], uint32(n)) != slices.Contains(part.Sum.Unconfirmed[k], uint32(m)) {
 						t.Fatalf("seed %d, %v: %s on %s is %+v in %s for all and %+v in %s for the team", seed, teams, all.Inv.CVEs[i].ID, all.Inv.Hosts[n].ID, a, all.packageAt(i, p), b, part.packageAt(k, at))
 					}

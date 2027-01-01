@@ -407,6 +407,11 @@ func (c *Change) prepare(r *report.Report, h *Handed) (*Asset, error) {
 	for _, name := range r.NoCVE {
 		a.NoCVE = noCVE(a.NoCVE, name)
 	}
+	for _, o := range r.Other[:min(report.MostOther, len(r.Other))] {
+		if o = (report.Other{Check: clean(o.Check, 64), Title: clean(o.Title, 300), Severity: cmp.Or(o.Severity, "Unknown"), Where: clean(o.Where, 300)}); o.Title != "" {
+			a.Other = append(a.Other, o)
+		}
+	}
 	if known, ok := scannerNames[strings.ToLower(a.Scanner)]; ok {
 		a.Scanner = known
 	}

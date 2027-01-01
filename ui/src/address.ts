@@ -14,6 +14,7 @@ const paths = {
   /** With the ID of the host behind it. */
   Host: '/hosts',
   Configuration: '/configuration',
+  OtherResults: '/other-results',
   Scanners: '/scanners',
   Reported: '/scanners/reports',
   HandIn: '/scanners/hand-in',
@@ -155,14 +156,14 @@ export const isOurs = (path: string) => path === '/' || byPath.has(path) || /^\/
 
 /** The pages that are one list, and the name of that list. */
 export const listKinds: Partial<Record<PageName, ListKind>> = {
-  Vulnerabilities: 'vulnerabilities', Hosts: 'hosts', Packages: 'packages', Configuration: 'checks', Tickets: 'tickets',
+  Vulnerabilities: 'vulnerabilities', Hosts: 'hosts', Packages: 'packages', Configuration: 'checks', OtherResults: 'other-results', Tickets: 'tickets',
   Mine: 'my-teams', Exceptions: 'active', Rules: 'rules', Expiring: 'expiring', Approvals: 'approvals',
 }
 /** The decision lists are tabs of one page; each keeps its own address. */
 export const isDecisionPage = (page: PageName) => ['Exceptions', 'Rules', 'Expiring', 'Approvals', 'Mine', 'Many', 'Requests'].includes(page)
 
 const labels: Partial<Record<PageName, string>> = {
-  Configuration: 'Insecure settings', Plan: 'All updates', Systems: 'Operating systems', EndOfLife: 'End of life', NoFix: 'No fix available', Dashboard: 'Reports', Summary: 'Reports: summary', Fixes: 'Reports: fixes', Evidence: 'Reports: evidence', Host: 'Hosts', Exceptions: 'Decisions', Rules: 'Decisions: rules', Expiring: 'Decisions: expiring',
+  Configuration: 'Insecure settings', OtherResults: 'Other results', Plan: 'All updates', Systems: 'Operating systems', EndOfLife: 'End of life', NoFix: 'No fix available', Dashboard: 'Reports', Summary: 'Reports: summary', Fixes: 'Reports: fixes', Evidence: 'Reports: evidence', Host: 'Hosts', Exceptions: 'Decisions', Rules: 'Decisions: rules', Expiring: 'Decisions: expiring',
   HandIn: 'Upload a report', Reported: 'Scanners: reports', Approvals: 'Decisions: approvals', Mine: 'Decisions: my teams', Many: 'Decisions: for many findings', Requests: 'Decisions: requests', Password: 'Change password', Profile: 'Your profile',
 }
 export const label = (page: PageName) => labels[page] ?? page

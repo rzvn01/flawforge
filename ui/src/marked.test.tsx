@@ -70,3 +70,7 @@ describe('marked as fixed, and nobody reports it any more', () => {
     expect(approvalNote(summary({ approval: 'off' }), 'fixed', true)).toBe('')
   })
 })
+
+it('says that a fix came after the risk was accepted', () => {
+  expect(cell({ state: 'needs-review', fixedLater: true }).textContent).toBe('Awaiting reviewA fix is available now; there was none when the risk was accepted')
+})

@@ -85,7 +85,7 @@ export const NoCveTag = ({ id }: { id: string }) =>
   )
 const tones = ['bg-unknown', 'bg-low', 'bg-medium', 'bg-high', 'bg-critical']
 /** The severity as a word. */
-export function Severity({ of }: { of: Rated }) {
+export function Severity({ of }: { of: Pick<Rated, 'severity'> }) {
   const severity = severityOf(of)
   return (
     <span className="inline-flex items-center gap-2">

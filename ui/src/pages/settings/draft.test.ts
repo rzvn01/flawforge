@@ -7,7 +7,7 @@ const values: SettingValues = {
   owners: { 'g-web': 'Web team' },
   hostOwners: [{ match: 'web-*', team: 'g-web' }],
   deadlineRules: [{ team: 'g-web', days: { critical: 7, high: 14, medium: 30, low: 90, unknown: 90 }, kev: 7 }, { match: 'test-*', days: { critical: 60, high: 90, medium: 180, low: 365, unknown: 365 }, kev: 30 }],
-  hostContext: [{ match: 'Database servers', critical: true, control: '', window: '2nd Sunday' }],
+  hostContext: [{ match: 'Database servers', critical: true, exposed: false, control: '', window: '2nd Sunday' }],
   defaultExpiryDays: 30,
   maxExpiryDays: 365,
   quietDays: 30,
@@ -25,7 +25,7 @@ const values: SettingValues = {
 describe('the settings form', () => {
   it('gives back what it got', () => expect(toValues(toDraft(values))).toEqual(values))
   it('reads facts whose empty fields the server left out', () => {
-    expect(toValues(toDraft({ ...values, hostContext: [{ match: 'Kiosks' }] })).hostContext).toEqual([{ match: 'Kiosks', critical: false, control: '', window: '' }])
+    expect(toValues(toDraft({ ...values, hostContext: [{ match: 'Kiosks' }] })).hostContext).toEqual([{ match: 'Kiosks', critical: false, exposed: false, control: '', window: '' }])
   })
   it('keeps what is edited here and takes the rest from what somebody else saved', () => {
     const draft = { ...toDraft(values), notice: 'Tonight', dueDays: '5' }
@@ -35,7 +35,7 @@ describe('the settings form', () => {
   it('drops lines that say nothing', () => {
     const draft = toDraft(values)
     draft.hostOwners.push(withKey({ match: ' ', team: 'g-web' }))
-    draft.hostContext.push(withKey({ match: '', critical: false, control: '', window: '' }))
+    draft.hostContext.push(withKey({ match: '', critical: false, exposed: false, control: '', window: '' }))
     expect(toValues(draft)).toEqual(values)
   })
   it('keeps who gets the monthly report alone apart from the others', () => {

@@ -54,6 +54,8 @@ type Asset struct {
 	Skipped    int `json:"skipped,omitempty"`
 	// What the first of the skipped entries are called instead of a CVE. Empty for a report from before this was kept.
 	NoCVE []string `json:"noCve,omitempty"`
+	// Of the skipped entries, those that say something by themselves, such as an expired certificate.
+	Other []report.Other `json:"other,omitempty"`
 	// Why the last report is not complete. What it does not have any more is kept then.
 	Partial string `json:"partial,omitempty"`
 	// Why the scan saw the host only from the network. What was seen with a sign-in is kept then.

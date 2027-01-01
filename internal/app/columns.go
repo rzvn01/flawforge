@@ -38,6 +38,8 @@ func ColumnNames(kind string) []string {
 		return sortedKeys(packageSays)
 	case "sca":
 		return sortedKeys(checkSays)
+	case "others":
+		return sortedKeys(otherSays)
 	case "tickets":
 		return sortedKeys(ticketSays)
 	case "mine", "expiring", "waiting", "events", "rules":

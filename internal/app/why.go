@@ -481,6 +481,9 @@ func factLines(s *config.Settings) (out []string) {
 		if r.Critical {
 			facts = append(facts, "business-critical")
 		}
+		if r.Exposed {
+			facts = append(facts, "reachable from the internet")
+		}
 		if r.Control != "" {
 			facts = append(facts, "control "+r.Control)
 		}

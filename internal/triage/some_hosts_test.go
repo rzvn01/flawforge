@@ -10,7 +10,7 @@ import (
 func TestHidingSaysWhatEachFieldIs(t *testing.T) {
 	hidden := map[string]bool{"Reason": true, "Actor": true, "Name": true, "Maker": true, "SamePerson": true,
 		// About the decision and its hosts. PartOf leaves out what is about others.
-		"ID": false, "CVE": false, "Scope": false, "Value": false, "Severity": false, "MaxSeverity": false, "Unrated": false, "Half": false, "Listed": false, "State": false, "Justification": false, "Owner": false, "OwnerGroup": false, "Expires": false,
+		"ID": false, "CVE": false, "Scope": false, "Value": false, "Severity": false, "MaxSeverity": false, "Unrated": false, "Half": false, "Listed": false, "WithoutFix": false, "State": false, "Justification": false, "Owner": false, "OwnerGroup": false, "Expires": false,
 		"Future": false, "At": false, "FixedAt": false, "Checked": false, "Count": false, "Waiting": false, "Revokes": false, "Rejected": false, "Approves": false, "ByTeam": false, "Replaces": false, "Batch": false, "Hosts": false, "Also": false}
 	var e Event
 	full := reflect.ValueOf(&e).Elem()

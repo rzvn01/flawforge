@@ -44,7 +44,7 @@ curl -H "Authorization: Bearer $TOKEN" "https://<host>/api/v1/vulnerabilities?st
 | `/connections` | The scanners that are asked: `GET`, `POST`, `PATCH` and `DELETE`, `…/{id}/check`, `…/{id}/fetch` and `…/{id}/confirm`. Changes need the `mark` of the settings, which works like a `revision` |
 | `GET /teams`, `/teams/{id}` | The owner teams with their figures |
 | `GET /remediation?days=`, `/remediation/changes`, `/comparison` | What was fixed and how fast, the list of every fix and every return, and the report that compares two dates |
-| `GET /exports/…` | Lists as files: `vulnerabilities`, `vulnerability-hosts`, `hosts`, `packages`, `checks`, `decisions`, `decision-set`, `findings-to-accept`, `tickets`, `plan`, `remediation`, `comparison` and `audit-trail`, each with `.csv` or `.xlsx`; also `comparison.pdf`, `evidence.zip`, `openvex.json` and `cyclonedx.json` |
+| `GET /exports/…` | Lists as files: `vulnerabilities`, `vulnerability-hosts`, `hosts`, `packages`, `checks`, `decisions`, `decision-set`, `findings-to-accept`, `tickets`, `plan`, `remediation`, `comparison` and `audit-trail`, each with `.csv` or `.xlsx`; also `comparison.pdf`, `evidence.zip`, `csaf.json`, `openvex.json` and `cyclonedx.json` |
 | `/views` | The saved views of the person who asks: `GET`, `POST`, `PATCH` and `DELETE /views/{id}` |
 | `/tokens`, `/users` | API tokens and FlawForge accounts, with `POST /users/{username}/password` |
 | `GET` and `PATCH /settings`, `GET /settings/teams`, `PUT` and `DELETE /settings/logo`, `POST /settings/test-message` | The settings, which hosts belong to which team, the logo, and a test message |
@@ -87,7 +87,7 @@ fw /decisions -d "$(echo "$decision" | jq --arg f "$fingerprint" '.fingerprint =
 | Overview | `/overview`; `/` opens the page that someone chose to start with |
 | Vulnerabilities | `/vulnerabilities`, with filters such as `?state=needs-review&severity=critical,high` |
 | One vulnerability | `/vulnerabilities/CVE-2027-1`; over other pages `?cve=CVE-2027-1` |
-| Hosts, packages, insecure settings | `/hosts`, `/hosts/{id}`, `/packages`, `/configuration` |
+| Hosts, packages, insecure settings, other results | `/hosts`, `/hosts/{id}`, `/packages`, `/configuration`, `/other-results` |
 | Updates | `/updates/systems`, `/updates/end-of-life`, `/updates/no-fix`, `/updates/maintenance`, and all of them in one order at `/plan` |
 | Decisions | `/decisions`, `/decisions/rules`, `/decisions/expiring`, `/decisions/approvals`, `/decisions/my-teams`, `/decisions/many`, `/decisions/many/{id}`, `/decisions/requests` |
 | Tickets | `/tickets` |

@@ -460,6 +460,7 @@ func PartOf(events History, part *Inventory, own map[string]string, open bool) H
 			continue
 		}
 		e := *saved
+		e.WithoutFix = slices.DeleteFunc(slices.Clone(e.WithoutFix), func(id string) bool { return id != NoFixAnywhere && part.Known(id) < 0 })
 		if e.Future {
 			some := false
 			for n := range part.Hosts {

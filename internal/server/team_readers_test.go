@@ -290,7 +290,7 @@ func probes() (out []probe) {
 }
 
 // These differ between two installations: when each was read and asked, and IDs that are made up. All other times count.
-var changing_ = regexp.MustCompile(`"(updated|checked|synced|next|again|started|lastSeen|since|timestamp|Last seen|refreshSeconds)": ?("[^"]*"|[^,}]+)|\d{4}-\d\d-\d\dT[\d:.]+Z(,Exported)|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f-]{21}|"fingerprint":"\w+"`)
+var changing_ = regexp.MustCompile(`"(updated|checked|synced|next|again|started|lastSeen|since|timestamp|initial_release_date|current_release_date|Last seen|refreshSeconds)": ?("[^"]*"|[^,}]+)|\d{4}-\d\d-\d\dT[\d:.]+Z(,Exported)|[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f-]{21}|"fingerprint":"\w+"|"date": "[^"]*",\s*"number"`)
 
 // route is the line of the table without what stands behind the question mark, and with the parts of the path as they are.
 func (p probe) route() string { at, _, _ := strings.Cut(p.path, "?"); return p.method + " " + at }
@@ -384,8 +384,8 @@ func TestAsIfOthersDidNotExist(t *testing.T) {
 // forTeamReaders is what each address gives a team reader. A new address fails here until somebody has thought about it: closed is
 // the answer when there is any doubt.
 var forTeamReaders = map[forTeam]string{
-	inView: `GET /vulnerabilities, GET /vulnerabilities/{cve}, GET /vulnerabilities/{cve}/hosts, GET /hosts, GET /hosts/{id}, GET /packages, GET /checks, GET /checks/{key}, GET /plan, GET /plan/hosts, GET /plan/commands, GET /decisions, GET /decisions/{id},
-		GET /exports/vulnerabilities.csv, GET /exports/vulnerabilities.xlsx, GET /exports/hosts.csv, GET /exports/hosts.xlsx, GET /exports/packages.csv, GET /exports/packages.xlsx, GET /exports/checks.csv, GET /exports/checks.xlsx, GET /exports/decisions.csv, GET /exports/decisions.xlsx, GET /exports/plan.csv, GET /exports/plan.xlsx, GET /exports/openvex.json, GET /exports/cyclonedx.json,
+	inView: `GET /vulnerabilities, GET /vulnerabilities/{cve}, GET /vulnerabilities/{cve}/hosts, GET /hosts, GET /hosts/{id}, GET /packages, GET /checks, GET /checks/{key}, GET /other-results, GET /columns/other-results, GET /exports/other-results.csv, GET /exports/other-results.xlsx, GET /plan, GET /plan/hosts, GET /plan/commands, GET /decisions, GET /decisions/{id},
+		GET /exports/vulnerabilities.csv, GET /exports/vulnerabilities.xlsx, GET /exports/hosts.csv, GET /exports/hosts.xlsx, GET /exports/packages.csv, GET /exports/packages.xlsx, GET /exports/checks.csv, GET /exports/checks.xlsx, GET /exports/decisions.csv, GET /exports/decisions.xlsx, GET /exports/plan.csv, GET /exports/plan.xlsx, GET /exports/openvex.json, GET /exports/csaf.json, GET /exports/cyclonedx.json,
 		GET /exports/findings.csv, GET /exports/findings.xlsx, GET /columns/vulnerabilities, GET /columns/hosts, GET /columns/packages, GET /columns/checks, GET /columns/decisions`,
 	sorted:  `GET /summary, GET /about, GET /sync, GET /hosts/{id}/installed, GET /teams, GET /teams/{id}, GET /exports/vulnerability-hosts.csv, GET /exports/vulnerability-hosts.xlsx, POST /vulnerabilities/{cve}/requests, GET /requests`,
 	ownOnly: `GET /me, PUT /me/password, PUT /me/start-page, GET /me/appearance, PUT /me/appearance, GET /views, POST /views, GET /views/{id}, PATCH /views/{id}, DELETE /views/{id}`,

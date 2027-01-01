@@ -72,6 +72,11 @@ func (h *HostScan) Flaw(cves []string, f Finding, severity string, cvss float64,
 	}
 	if len(ids) == 0 {
 		h.e.skip(append([]string{byCheck(f.Check)}, cves[:min(len(cves), 5)]...)...)
+		rank := level(severity)
+		if s := score(cvss); s != nil {
+			rank = fromScore(s)
+		}
+		h.b.other(h.e, Other{f.Check, f.Title, rank, f.Where})
 		return nil
 	}
 	if f.Score = score(cvss); f.Score != nil {

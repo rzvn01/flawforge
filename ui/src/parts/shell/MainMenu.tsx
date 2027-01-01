@@ -1,6 +1,6 @@
 import { groupHead } from '@/parts/ui/headings'
 import { useEffect, useRef } from 'react'
-import { Ban, CalendarClock, ChartArea, ChevronsLeft, ChevronsRight, Download, FileCheck, Hourglass, LayoutDashboard, MonitorCog, Package, Radar, Server, ShieldAlert, ShieldCheck, Settings, Ticket, UsersRound, X, type LucideIcon } from 'lucide-react'
+import { Ban, CalendarClock, ChartArea, ClipboardList, ChevronsLeft, ChevronsRight, Download, FileCheck, Hourglass, LayoutDashboard, MonitorCog, Package, Radar, Server, ShieldAlert, ShieldCheck, Settings, Ticket, UsersRound, X, type LucideIcon } from 'lucide-react'
 import { isDecisionPage, label, linkTo, type PageName } from '@/address'
 import { isClosed } from '@/closed'
 import { cn } from '@/lib/cn'
@@ -17,7 +17,7 @@ import { SavedViews } from './SavedViews'
 
 const groups: [string, [PageName, LucideIcon][]][] = [
   ['', [['Overview', LayoutDashboard]]],
-  ['Findings', [['Vulnerabilities', ShieldAlert], ['Packages', Package], ['Configuration', ShieldCheck]]],
+  ['Findings', [['Vulnerabilities', ShieldAlert], ['Packages', Package], ['Configuration', ShieldCheck], ['OtherResults', ClipboardList]]],
   ['Updates', [['Plan', Download], ['Systems', MonitorCog], ['EndOfLife', Hourglass], ['NoFix', Ban], ['Maintenance', CalendarClock]]],
   ['Inventory', [['Hosts', Server], ['Scanners', Radar]]],
   ['Follow-up', [['Exceptions', FileCheck], ['Tickets', Ticket]]],
@@ -93,8 +93,8 @@ export function MainMenu() {
         <div key={name} className="flex shrink-0 flex-col gap-px">
           {name && <p className={cn('px-2.5 pb-1 desk:[@media(max-height:860px)]:pb-0', groupHead, collapsed && 'desk:sr-only')}>{name}</p>}
           {items
-            // The configuration checks come from Wazuh.
-            .filter(([item]) => !isClosed(data.user, item) && (item !== 'Tickets' || data.tickets !== 'off') && (item !== 'Configuration' || (data.wazuh && !!data.checks?.enabled)) && (item !== 'Maintenance' || data.windows))
+            // The configuration checks come from Wazuh, and the other results from scanners that have some.
+            .filter(([item]) => !isClosed(data.user, item) && (item !== 'Tickets' || data.tickets !== 'off') && (item !== 'Configuration' || (data.wazuh && !!data.checks?.enabled)) && (item !== 'OtherResults' || data.otherResults > 0) && (item !== 'Maintenance' || data.windows))
             .map(([item, Icon]) => {
               const counts = waiting(item, data)
               const links = counts.filter((count) => count.href)

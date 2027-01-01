@@ -31,6 +31,7 @@ export function Target({ review: { cve, how, hosts } }: { review: Review }) {
       {current && <span>Currently: {stateName(host.state)}{host.owner && ', ' + host.owner}.</span>}
       {host?.waiting && <span className="text-action">{stateName(host.waiting.state)} by {claimant(host.waiting)} is awaiting approval.</span>}
       {how === 'scope' && <span>{nameOf(many)} with a decision of their own keep it.</span>}
+      {host?.context?.exposed && <span>Reachable from the internet.</span>}
       {host?.context?.control && <span>Compensating control: {host.context.control}.</span>}
     </>
   )

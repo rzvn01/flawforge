@@ -72,7 +72,7 @@ func (w *World) same(e *triage.Event) *triage.Event {
 func saysTheSame(old, e *triage.Event) bool {
 	known := func(e *triage.Event) bool { return e.Listed != nil && *e.Listed }
 	if old.CVE != e.CVE || old.Scope != e.Scope || old.Value != e.Value || old.Future != e.Future || old.State != e.State || old.Reason != e.Reason || old.Justification != e.Justification ||
-		old.Expires != e.Expires || old.Owner != e.Owner || old.OwnerGroup != e.OwnerGroup || old.Severity != e.Severity || old.MaxSeverity != e.MaxSeverity || old.Unrated != e.Unrated || old.Half != e.Half || known(old) != known(e) {
+		old.Expires != e.Expires || old.Owner != e.Owner || old.OwnerGroup != e.OwnerGroup || old.Severity != e.Severity || old.MaxSeverity != e.MaxSeverity || old.Unrated != e.Unrated || old.Half != e.Half || known(old) != known(e) || !slices.Equal(old.WithoutFix, e.WithoutFix) {
 		return false
 	}
 	has := make(map[string]bool, len(old.Hosts))

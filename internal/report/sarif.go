@@ -295,6 +295,7 @@ func (s *sarif) add(r *sarifRun) error {
 		}
 		if len(ids) == 0 {
 			e.skip(x.rule)
+			b.other(e, Other{x.rule, f.Title, f.Severity, x.where})
 			continue
 		}
 		for _, id := range ids {

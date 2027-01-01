@@ -49,6 +49,7 @@ POST /api/v1/hosts/{id}/decisions/preview: analysts
 POST /api/v1/hosts/{id}/decisions: analysts
 GET /api/v1/packages: readers
 GET /api/v1/checks: readers
+GET /api/v1/other-results: readers
 GET /api/v1/checks/unread: administrators
 GET /api/v1/checks/accepted: readers
 PUT /api/v1/checks/{key}/accepted: analysts, not in the demo
@@ -142,6 +143,7 @@ POST /api/v1/settings/teams/check: administrators
 GET /api/v1/columns/vulnerabilities: readers
 GET /api/v1/columns/hosts: readers
 GET /api/v1/columns/packages: readers
+GET /api/v1/columns/other-results: readers
 GET /api/v1/columns/checks: readers
 GET /api/v1/columns/decisions: readers
 GET /api/v1/columns/tickets: readers
@@ -157,6 +159,8 @@ GET /api/v1/exports/vulnerability-hosts.csv: readers
 GET /api/v1/exports/vulnerability-hosts.xlsx: readers
 GET /api/v1/exports/packages.csv: readers
 GET /api/v1/exports/packages.xlsx: readers
+GET /api/v1/exports/other-results.csv: readers
+GET /api/v1/exports/other-results.xlsx: readers
 GET /api/v1/exports/checks.csv: readers
 GET /api/v1/exports/checks.xlsx: readers
 GET /api/v1/exports/decisions.csv: readers
@@ -178,6 +182,7 @@ GET /api/v1/exports/evidence.zip: readers
 GET /api/v1/exports/audit-trail.csv: readers
 GET /api/v1/exports/audit-trail.xlsx: readers
 GET /api/v1/exports/openvex.json: readers
+GET /api/v1/exports/csaf.json: readers
 GET /api/v1/exports/cyclonedx.json: readers
 GET /: people
 GET /overview: people
@@ -187,6 +192,7 @@ GET /packages: people
 GET /hosts: people
 GET /hosts/{id}: people
 GET /configuration: people
+GET /other-results: people
 GET /scanners: people
 GET /scanners/reports: people
 GET /scanners/hand-in: people

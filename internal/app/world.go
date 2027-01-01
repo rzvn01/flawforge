@@ -117,6 +117,9 @@ type World struct {
 	// the list is not switched on.
 	WindowsUpdates map[string]string
 
+	// ListNew tells to note each new finding of Wazuh, see store.AddNew. Only a SIEM asks for that.
+	ListNew bool
+
 	// Stored reports that cannot be read. Their findings are missing in all figures.
 	Unreadable int
 	// Wazuh is read, but nothing of it is there now: its hosts are missing.
@@ -232,6 +235,7 @@ func NewWorldRated(ratings []store.Rating, inv *triage.Inventory, events []triag
 	w.left = sync.OnceValue(func() []remedy { return remediesOf(inv) })
 	w.After(old)
 	w.takeRatings(ratings)
+	w.rules.Fixable = func(p int) bool { return !w.unfixable(p) }
 	w.rules.Held = w.takeSets(sets, unsaved)
 	w.Sum = triage.Summarize(inv, history, w.rules)
 	w.countSets()
@@ -354,6 +358,7 @@ func (w *World) finding(cve, p, today int, exploited bool) (f finding) {
 // factsView is what is known about a host, with the next day of its maintenance window.
 type factsView struct {
 	Critical bool    `json:"critical,omitempty"`
+	Exposed  bool    `json:"exposed,omitempty" about:"Reachable from the internet."`
 	Control  string  `json:"control,omitempty"`
 	Window   string  `json:"window,omitempty"`
 	Next     *string `json:"next"`
@@ -364,7 +369,7 @@ func (w *World) factsView(n int) *factsView {
 	if f.Empty() {
 		return nil
 	}
-	v := &factsView{Critical: f.Critical, Control: f.Control, Window: f.Window}
+	v := &factsView{Critical: f.Critical, Exposed: f.Exposed, Control: f.Control, Window: f.Window}
 	if next := triage.NextWindow(f.Window, w.Now()); next != "" {
 		v.Next = &next
 	}

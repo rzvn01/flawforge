@@ -13,6 +13,7 @@ var pages = []string{
 	"/packages",
 	"/hosts", "/hosts/{id}",
 	"/configuration",
+	"/other-results",
 	"/scanners", "/scanners/reports", "/scanners/hand-in",
 	"/plan",
 	"/updates/systems", "/updates/end-of-life", "/updates/no-fix", "/updates/maintenance",

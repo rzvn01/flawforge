@@ -132,6 +132,7 @@ type filter struct {
 	marked                                  int                                        // CVE + 1 that marks is about
 	marks                                   []uint32                                   // per host: CVE + 1 when its fix is not confirmed
 	critical                                bool                                       // only business-critical hosts
+	exposed                                 bool                                       // only those reachable from the internet
 	newest                                  bool                                       // see triage.Host.Again
 	window                                  string                                     // only hosts with this maintenance window
 	system                                  string                                     // only hosts with this system, see systemID
@@ -185,7 +186,7 @@ func (w *World) newFilter(q url.Values, u *User, search string) (*filter, error)
 		}
 	}
 	f.columns = q.Get("columns")
-	f.lost, f.critical, f.window, f.system, f.newest = cmp.Or(q.Get("why"), q.Get("unreported")), on("critical"), q.Get("window"), q.Get("system"), q.Get("versions") == "newest"
+	f.exposed, f.lost, f.critical, f.window, f.system, f.newest = on("exposed"), cmp.Or(q.Get("why"), q.Get("unreported")), on("critical"), q.Get("window"), q.Get("system"), q.Get("versions") == "newest"
 	var err error
 	if f.only, err = w.planned(q); f.only != nil {
 		f.step = strings.Join([]string{q.Get("update"), q.Get("unfixed"), q.Get("take"), q.Get("first"), q.Get("of"), q.Get("find"), q.Get("risk")}, "\x01")
@@ -225,7 +226,7 @@ func (f *filter) cve(i int) bool {
 // place tells whether the filters on hosts let a host through. Teams are checked apart.
 func (f *filter) place(cve, host int) bool {
 	return (f.host < 0 || host == f.host) && (f.group == "" || f.w.Inv.Hosts[host].Group == f.group) &&
-		(f.in == nil || f.in[host]) && (!f.critical || f.w.facts[host].Critical) && (!f.newest || !f.w.Inv.Hosts[host].Again()) && (f.window == "" || f.w.facts[host].Window == f.window) && (f.system == "" || f.w.onSystem()[host] == f.system) &&
+		(f.in == nil || f.in[host]) && (!f.critical || f.w.facts[host].Critical) && (!f.exposed || f.w.facts[host].Exposed) && (!f.newest || !f.w.Inv.Hosts[host].Again()) && (f.window == "" || f.w.facts[host].Window == f.window) && (f.system == "" || f.w.onSystem()[host] == f.system) &&
 		(!f.unconfirmed || f.isUnconfirmed(cve, host))
 }
 
@@ -308,7 +309,7 @@ func (f *filter) count() *figures {
 		held = strings.Join([]string{f.heldBy, f.me, f.holding.of.Mark}, "\x01")
 	}
 	key := sha256.Sum256([]byte(strings.Join(append([]string{held, strconv.Itoa(f.today), f.search, strconv.Itoa(f.host), f.group, f.pkg, f.team, strconv.Itoa(int(f.states)), f.source, f.asset, strconv.Itoa(int(f.levels)),
-		strconv.FormatBool(f.exploited), strconv.FormatBool(f.overdue), strconv.Itoa(int(f.fixes)), strconv.FormatBool(f.unconfirmed), strconv.FormatBool(f.isMine), strconv.FormatBool(f.any), strconv.FormatBool(f.apart), strconv.FormatBool(f.critical), strconv.FormatBool(f.newest), f.window, f.system, f.lost, f.step, f.columns}, own...), "\x00")))
+		strconv.FormatBool(f.exploited), strconv.FormatBool(f.overdue), strconv.Itoa(int(f.fixes)), strconv.FormatBool(f.unconfirmed), strconv.FormatBool(f.isMine), strconv.FormatBool(f.any), strconv.FormatBool(f.apart), strconv.FormatBool(f.critical), strconv.FormatBool(f.exposed), strconv.FormatBool(f.newest), f.window, f.system, f.lost, f.step, f.columns}, own...), "\x00")))
 	if known, ok := f.w.counted.Load(key); ok {
 		return known.(*figures)
 	}
@@ -464,7 +465,7 @@ func (w *World) vulnerabilities(q url.Values, u *User, search string, all, table
 
 // narrow tells whether the list is only about a part of the hosts or findings.
 func (f *filter) narrow() bool {
-	return f.source+f.asset+f.window+f.system+f.lost+f.heldBy != "" || f.critical || f.newest || f.any || f.only != nil
+	return f.source+f.asset+f.window+f.system+f.lost+f.heldBy != "" || f.critical || f.exposed || f.newest || f.any || f.only != nil
 }
 
 // facets are the filters that have a figure of their own beside each choice.

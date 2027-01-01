@@ -5,12 +5,12 @@ replicaCount: 2
 requireSeparateNodes: false
 image:
   repository: ghcr.io/rzvn01/flawforge/server
-  # Required: a release such as 1.0.0-beta.3, a commit SHA, or one of them with a digest: 1.0.0-beta.3@sha256:... ("main" and "latest" are refused).
+  # Required: a release such as 1.0.0-beta.2, a commit SHA, or one of them with a digest: 1.0.0-beta.2@sha256:... ("main" and "latest" are refused).
   tag: ""
   pullPolicy: IfNotPresent
 imagePullSecrets: []
 # Secret with DATABASE_URL (postgresql://user:password@host:5432/flawforge?sslmode=verify-full), INDEXER_URL,
-# INDEXER_USERNAME, INDEXER_PASSWORD (only the first is required) and the optional sign-in keys.
+# INDEXER_USERNAME, INDEXER_PASSWORD (without Wazuh only the first) and the optional sign-in keys.
 existingSecret: flawforge-config
 # ConfigMap with ca.pem: CAs for the indexer (Wazuh root-ca.pem), PostgreSQL, the OIDC provider or a proxy.
 caConfigMap: ""
@@ -52,10 +52,8 @@ connections:
   # to FlawForge itself and to the metadata services of clouds.
   allow: []
 wazuh:
-  # A Wazuh server is usually added on the page Scanners, like any other scanner. It can also stand in existingSecret, as
-  # INDEXER_URL, INDEXER_USERNAME and INDEXER_PASSWORD. auto: it is read when they are there. true: they have to be there.
-  # false: they are not used.
-  enabled: auto
+  # false: only reports of other scanners. INDEXER_URL, INDEXER_USERNAME and INDEXER_PASSWORD are not needed then.
+  enabled: true
   # Vulnerability states index (Wazuh 4.8 and later). With this default and that of monitoringIndex, those of Wazuh 5 are found too.
   index: wazuh-states-vulnerabilities-*
   # Agent status, groups and last keep-alive, from the snapshots the Wazuh dashboard writes.
@@ -141,7 +139,7 @@ hostOwners: []
 # Example: [{match: "test-*", days: {critical: 60, high: 90, medium: 180, low: 365, unknown: 365}, kev: 30}]
 deadlineRules: []
 # Host facts, matched like hostOwners; every matching rule adds its facts. critical: shorter deadlines (sla.criticalShare
-# percent) and ranked first. control: a compensating control shown next to the host. window: when it can be patched.
+# percent) and ranked first. exposed: reachable from the internet, a mark and a filter. control: a compensating control shown next to the host. window: when it can be patched.
 # Example: [{match: "db-*", critical: true, window: "2nd Sunday"}, {match: "Kiosks", control: "Isolated VLAN"}]
 hostContext: []
 # A finding that disappears from Wazuh counts as fixed when it stays away this long (Wazuh re-scans briefly drop findings)

@@ -394,6 +394,7 @@ type summary struct {
 	People      map[string]string `json:"people,omitempty" about:"The usernames of people with a single sign-on, by the ID that their entries have as actor. Only administrators get a username that is a mail address with its domain. Not for people who see only the hosts of their teams."`
 	Checks      *checksState      `json:"checks" about:"Configuration assessment, or null when there is none."`
 	ChecksHours *float64          `json:"checksHours"`
+	Others      int               `json:"otherResults" about:"How many results of scanners are no vulnerabilities, see /other-results."`
 }
 
 func (s *Server) summary(c *call) (any, error) {
@@ -403,7 +404,7 @@ func (s *Server) summary(c *call) (any, error) {
 		return nil, err
 	}
 	checks := s.checksState(c)
-	out := summary{Figures: figures, summaryFacts: facts, Priority: []vulnerability{}, Updates: packsOf(figures.Updates), TopHosts: topHostsOf(figures.TopHosts), Checks: checks, ChecksHours: s.checksHours(checks), Unreadable: len(s.unreadableReports(c))}
+	out := summary{Figures: figures, summaryFacts: facts, Priority: []vulnerability{}, Updates: packsOf(figures.Updates), TopHosts: topHostsOf(figures.TopHosts), Checks: checks, ChecksHours: s.checksHours(checks), Others: len(c.others), Unreadable: len(s.unreadableReports(c))}
 	if !c.user.TeamReader {
 		out.People = s.usernames(c.ctx())
 		if !c.user.Admin {
@@ -762,6 +763,10 @@ func (s *Server) plan(c *call) (any, error) { return c.Plan(c.q) }
 
 func (s *Server) planCommands(c *call) (any, error) { return c.PlanCommands(c.q) }
 
+func (s *Server) otherList(c *call) (any, error) {
+	return partOf(c, app.OtherList(c.q, c.others), as[app.OtherResult]), nil
+}
+
 func (s *Server) checkList(c *call) (any, error) {
 	return partOf(c, c.checks.List(c.q), as[*app.CheckRow]), nil
 }
@@ -915,7 +920,7 @@ func (s *Server) management(c *call) (any, error) {
 }
 
 // fileNames are the names of the exports that are not called like their address.
-var fileNames = map[string]string{"cves": "vulnerabilities", "assets": "hosts", "sca": "checks", "changes": "remediation", "report": "comparison", "audit": "audit-trail"}
+var fileNames = map[string]string{"cves": "vulnerabilities", "assets": "hosts", "sca": "checks", "others": "other-results", "changes": "remediation", "report": "comparison", "audit": "audit-trail"}
 
 func export(kind string) route {
 	return func(s *Server, c *call) (any, error) {
@@ -1002,12 +1007,18 @@ func (s *Server) fileOfView(c *call, kind, name string) (any, error) {
 	switch kind {
 	case "sca":
 		rows = c.checks.Table(c.q)
+	case "others":
+		rows = app.OtherTable(c.q, c.others)
 	case "plan":
 		rows, err = c.PlanTable(c.q)
 	case "openvex":
 		defer s.oneVEX()()
 		data, err := vex.OpenVEX(c.InForce(), time.Now())
 		return file{kind: "application/json; charset=utf-8", name: "flawforge-openvex-" + today() + ".json", data: data}, err
+	case "csaf":
+		defer s.oneVEX()()
+		data, name, err := vex.CSAF(c.InForce(), s.cfg.Origin, time.Now())
+		return file{kind: "application/json; charset=utf-8", name: name, data: data}, err
 	case "cyclonedx":
 		defer s.oneVEX()()
 		data, err := vex.CycloneDX(c.InForce(), time.Now())

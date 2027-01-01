@@ -87,6 +87,8 @@ type Report struct {
 	Look     Look      // only of scanners that look from the network
 	NoCVE    []string  // what the first MostNoCVE different entries without a CVE are called instead
 
+	Other []Other // of them, those that say something by themselves, at most MostOther
+
 	joined *joined // while reports are put together
 }
 

@@ -15,20 +15,20 @@ import (
 	"github.com/rzvn01/flawforge/internal/scan"
 )
 
-// A Wazuh server is a connection like the others: the form, the certificates, where it may go, and when it is asked.
+// A further Wazuh server is a connection like the others: the form, the certificates, where it may go, and when it is asked.
 // Only what is asked is not here but in package scan, because Wazuh tells what changed and makes no reports.
 
 // WazuhID is the kind.
 const WazuhID = "wazuh"
 
-// MostServers is how many servers there can be beside the one in the configuration.
+// MostServers is how many further servers there can be.
 const MostServers = 5
 
 var indexName = regexp.MustCompile(`^[\w.*,-]+$`)
 
 var wazuhKind = &Kind{
 	ID: WazuhID, Title: "Wazuh", Scanner: "Wazuh", Assets: []string{"host"}, Every: 15 * time.Minute, Asked: true, Schemes: []string{"https"},
-	About:   "Reads a Wazuh server: its findings, agents and installed programs.",
+	About:   "Reads one more Wazuh server, beside the one in the configuration of FlawForge: its findings, agents and installed programs.",
 	Address: Field{Label: "Address of the indexer", Hint: "Not that of the dashboard. Port 9200 unless someone changed it.", Example: "https://wazuh-indexer.example.org:9200"},
 	User:    Field{Label: "User name", Needed: true, Hint: "A user of the indexer that can only read."},
 	Secret:  Field{Label: "Password", Needed: true},

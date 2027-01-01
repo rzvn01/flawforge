@@ -388,6 +388,7 @@ var (
 	}
 	DemoHostContext = []triage.FactRule{
 		{Match: "Database servers", Critical: true, Window: "2nd Sunday"},
+		{Match: "Application servers", Exposed: true},
 		{Match: "Kiosks", Control: "Isolated network segment, application allow-listing", Window: "last Friday"},
 	}
 )

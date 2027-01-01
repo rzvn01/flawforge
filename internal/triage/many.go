@@ -485,7 +485,7 @@ func SameName(a, b string) bool { return strings.EqualFold(strings.TrimSpace(a),
 func (s *Summary) Undecided(inv *Inventory, cve int) func(p int) bool {
 	first, applied := int(inv.First[cve]), s.Applied[cve]
 	var about map[uint32]bool
-	for _, list := range [][]uint32{s.Raised[cve], s.Overtaken[cve], s.Superseded[cve], s.Unconfirmed[cve], s.Passed[cve]} {
+	for _, list := range [][]uint32{s.Raised[cve], s.Overtaken[cve], s.Repairable[cve], s.Superseded[cve], s.Unconfirmed[cve], s.Passed[cve]} {
 		for _, n := range list {
 			if about == nil {
 				about = map[uint32]bool{}

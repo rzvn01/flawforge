@@ -30,7 +30,7 @@ func (w *World) AmongServers(ctx context.Context, db *store.Store, key string, n
 	for i := range all {
 		a.waiting[store.Pair{CVE: all[i].CVE, Host: all[i].Host}] = true
 	}
-	out := &World{Inv: w.Inv, Sum: w.Sum, Events: w.Events, Settings: w.Settings, Exploited: w.Exploited, Guard: w.Guard, Chance: w.Chance, Now: w.Now, StaleDays: w.StaleDays, rules: w.rules, among: a}
+	out := &World{Inv: w.Inv, Sum: w.Sum, Events: w.Events, Settings: w.Settings, Exploited: w.Exploited, Guard: w.Guard, Chance: w.Chance, Now: w.Now, StaleDays: w.StaleDays, ListNew: w.ListNew, rules: w.rules, among: a}
 	out.rules.Important = maps.Clone(w.rules.Important)
 	out.own, out.ruleOf, out.rules.Own = w.own, w.ruleOf, maps.Clone(w.rules.Own)
 	if p := next.Server(key); p != nil {

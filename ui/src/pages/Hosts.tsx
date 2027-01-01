@@ -42,6 +42,7 @@ export function agentSentence({ agents, wazuh = true, kinds = {}, scanners = [],
 
 const facts = [
   ['critical', 'Business-critical'],
+  ['exposed', 'Reachable from the internet'],
   ['control', 'With compensating control'],
   ['window', 'With maintenance window'],
 ] as const

@@ -90,7 +90,7 @@ const (
 // it away, there and in docs/settings.md and README.md, when somebody has.
 const standIn = " It was tried against a stand-in made after the documentation, and not against the real product yet."
 
-var kinds = []*kind{jiraCloudKind, jiraServerKind, githubKind, gitlabKind, osTicketKind, webhookKind, azureKind, serviceNowKind, giteaKind, forgejoKind, youTrackKind}
+var kinds = []*kind{jiraCloudKind, jiraServerKind, githubKind, gitlabKind, osTicketKind, webhookKind, azureKind, serviceNowKind, giteaKind, forgejoKind, youTrackKind, redmineKind}
 
 func init() {
 	for _, k := range kinds {

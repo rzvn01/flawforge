@@ -139,7 +139,7 @@ func (s *Server) missing() bool {
 
 // lacking tells whether findings of Wazuh are in the database that this replica cannot show. It answers and says why, but
 // it is not ready: it must not take the place of one that shows them. Its figures are not saved, because they are too low.
-func (s *Server) lacking() bool { return s.unread.Load() || s.knew.Load() && s.missing() }
+func (s *Server) lacking() bool { return s.knew.Load() && s.missing() }
 
 // wazuhProblem is what a person may know about it.
 type wazuhProblem struct {

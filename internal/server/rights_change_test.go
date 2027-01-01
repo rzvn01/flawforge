@@ -21,7 +21,7 @@ func TestNotesForTeamReaders(t *testing.T) {
 		{ID: "agreed", CVE: "CVE-1", Approves: "with-note", State: "Approved", Actor: "boss", Name: "Bob", At: stamp()}}, len(s.db.Events()), ""))
 	see := func() string {
 		var all strings.Builder
-		for _, at := range []string{"/decisions/with-note", "/decisions?history=true&limit=100", "/vulnerabilities/CVE-1", "/hosts/web-1@web-1", "/exports/decisions.csv?history=true", "/exports/vulnerability-hosts.csv?cve=CVE-1", "/exports/openvex.json", "/exports/cyclonedx.json"} {
+		for _, at := range []string{"/decisions/with-note", "/decisions?history=true&limit=100", "/vulnerabilities/CVE-1", "/hosts/web-1@web-1", "/exports/decisions.csv?history=true", "/exports/vulnerability-hosts.csv?cve=CVE-1", "/exports/openvex.json", "/exports/csaf.json", "/exports/cyclonedx.json"} {
 			w := by["tom"].send(s, "GET", v1+at, "", nil)
 			equal(t, at, w.Code, 200)
 			all.WriteString(w.Body.String())

@@ -255,7 +255,7 @@ func (s *Server) handed(ctx context.Context, by handedBy) (*assets.Handed, error
 	if err := s.syncReports(ctx); err != nil {
 		return nil, err
 	}
-	if s.scanner != nil || s.cfg.Live && s.reads() {
+	if s.scanner != nil {
 		// Another replica may have read Wazuh since.
 		s.mu.Lock()
 		version := s.inventory.Version
@@ -265,7 +265,7 @@ func (s *Server) handed(ctx context.Context, by handedBy) (*assets.Handed, error
 		defer func() { done() }()
 		src.Decode = func(data []byte) (*triage.Inventory, error) {
 			done = beLean()
-			return s.decode(data)
+			return triage.DecodeAfter(data, s.inUse())
 		}
 		next, err := s.db.Latest(ctx, version, src)
 		if err == nil && next != nil {
@@ -666,10 +666,8 @@ func letGo(c *call, change *assets.Change, list []parser.Report, listed bool) (o
 	return out
 }
 
-// reads tells whether findings of Wazuh are read: from the server in the configuration, or from one that is a connection.
-func (s *Server) reads() bool {
-	return !s.cfg.Live || s.scanner != nil || s.knownServers().Several()
-}
+// reads tells whether there is a scanner that is asked.
+func (s *Server) reads() bool { return !s.cfg.Live || s.scanner != nil }
 
 func (s *Server) sourceNames(c *call) string {
 	var names []string
@@ -731,7 +729,7 @@ func (s *Server) sources(c *call) []source {
 			if !s.reads() {
 				continue
 			}
-			x.Read, x.Last, x.Checked, x.Stale = true, store.Stamp(c.Inv.WazuhRead()), store.Stamp(s.checked(c.Inv)), s.stale.Load() || s.scanner == nil && s.cfg.Live && s.allStale()
+			x.Read, x.Last, x.Checked, x.Stale = true, store.Stamp(c.Inv.WazuhRead()), store.Stamp(s.checked(c.Inv)), s.stale.Load()
 		}
 		if h := handed[f.Scanner]; h != nil {
 			x.Handed = *h

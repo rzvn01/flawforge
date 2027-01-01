@@ -2,17 +2,28 @@
 
 All notable changes to FlawForge are documented in this file. Back up the PostgreSQL database before you update.
 
+## Unreleased
+
+### Added
+
+- A risk that was accepted while there was no fix awaits review again once a fix is known. The list of hosts says why. Decisions from before this version stay as they are.
+- The SIEM gets an event for each new finding of Wazuh (`finding-new`).
+- *Host facts* can mark hosts that are reachable from the internet. *Hosts* and *Vulnerabilities* have a filter for them.
+- Tickets in Redmine, tested with Redmine 6.1.
+- Decisions as a CSAF 2.0 document (profile VEX).
+- *Other results* lists what scanners find besides vulnerabilities, such as an expired certificate, with severity, host and port. It is there after the next report of each host.
+
+### Changed
+
+- **Sync** reads the hosts that changed in Wazuh completely as soon as their records are at rest, also when they were read less than 6 hours ago. Repaired findings of such hosts close sooner.
+
+### Fixed
+
+- With several Wazuh servers, a repaired finding of a further server could stay open for up to 6 hours longer than one of the first server.
+
 ## 1.0.0 - first release
 
 This is a beta release. It is complete and in daily use with Wazuh, but several other integrations have only been tested against simulated servers (see *Known limitations*). Please [report](https://github.com/rzvn01/flawforge/issues/new/choose) any problems. The `latest` image tag will be available with 1.0.0; until then, use the version number.
-
-### Changed since 1.0.0-beta.2
-
-- FlawForge can be used without a Wazuh server in its configuration, and every Wazuh server can be added on the page *Scanners*, like any other scanner. An installation with `INDEXER_URL` goes on as it is. Configuration checks and links to the Wazuh dashboard still need the server in the configuration.
-- In the Helm chart, `wazuh.enabled` is `auto`: the Wazuh server in the Secret is read when it is there, and FlawForge starts without it. With `true`, the keys are required as before.
-- The first page of an empty installation names Wazuh among the other scanners.
-- **Sync** reads the hosts that changed in Wazuh completely as soon as their records are at rest, also when they were read less than 6 hours ago. Repaired findings of such hosts close sooner.
-- With several Wazuh servers, a repaired finding of a further server could stay open for up to 6 hours longer than one of the first server.
 
 ### Changed since 1.0.0-beta.1
 
@@ -27,7 +38,7 @@ This is a beta release. It is complete and in daily use with Wazuh, but several 
 
 ### Features
 
-- **Scanners:** Dependency-Track, Greenbone, Grype, Harbor, Nessus, Trivy, Wazuh 4 and 5 and others, through a connection or an imported report. Findings of several scanners on the same host are merged.
+- **Scanners:** Wazuh 4 and 5, Trivy, Grype, Greenbone, Nessus, Harbor, Dependency-Track and others, through a connection or an imported report. Findings of several scanners on the same host are merged.
 - **Updates:** prioritized list of software and operating system updates with affected hosts, removed findings and commands, plus end-of-life systems, findings without a fix and maintenance windows.
 - **Triage:** risk acceptance, false positives, rules and bulk decisions with an owner, a reason and an expiry date. Optional approval by a second person and exception requests.
 - **Deadlines:** by severity, shorter for known exploited vulnerabilities, with EPSS scores and a calendar feed.

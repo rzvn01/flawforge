@@ -164,11 +164,11 @@ const inWazuh = ({ scanners }: HostDetail) => !scanners || scanners.includes(nam
 
 /** What the host facts mean for its deadlines. */
 export function factsSentence({ context, beforeWindow, deadlines: own }: Pick<HostDetail, 'context' | 'beforeWindow' | 'deadlines'>, { sla }: Pick<Summary, 'sla'>) {
-  if (!context?.critical && !context?.control && !own) return ''
+  if (!context?.critical && !context?.exposed && !context?.control && !own) return ''
   const days = own &&
     `Other deadlines${own.rule ? ' by ' + own.rule : ''}: ` +
       [...(['critical', 'high', 'medium', 'low'] as const).map((l) => `${l} ${plural(own.days[l], 'day')}`), `no severity ${plural(own.days.unknown, 'day')}`, `known exploited ${plural(own.kev, 'day')}`].join(', ')
-  const known = [days, context?.critical && `Business-critical: deadlines are ${sla.criticalShare}% of ${own ? 'these' : 'the normal time'}`, context?.control && 'Compensating control: ' + context.control]
+  const known = [days, context?.critical && `Business-critical: deadlines are ${sla.criticalShare}% of ${own ? 'these' : 'the normal time'}`, context?.exposed && 'Reachable from the internet', context?.control && 'Compensating control: ' + context.control]
   const soon = beforeWindow ? ` ${plural(beforeWindow, 'open finding')} ${beforeWindow === 1 ? 'is' : 'are'} due before the next maintenance window.` : ''
   return known.filter(Boolean).join('. ') + '.' + soon
 }

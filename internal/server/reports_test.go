@@ -205,7 +205,7 @@ func TestTwoScannersOneHost(t *testing.T) {
 	equal(t, "installed", string(text), `[{"fix":{"exact":true,"version":"3.0.9"},"pkg":"openssl","scanner":"Wazuh","version":"3.0.1"},{"fix":{"exact":true,"version":"3.0.9"},"fixed":"3.0.9","pkg":"openssl","scanner":"Greenbone","version":"3.0.1","where":["usr/lib/libssl.so"]}]`)
 	equal(t, "about a CVE that only a report has", me.v1(s, "GET /vulnerabilities/CVE-2026-0003/details", nil, 200)["info"].(map[string]any)["description"], "What a report says.")
 	// There is an image, so its column comes behind that of the scanners.
-	for kind, end := range map[string][2]string{"vulnerabilities": {",Scanners,Images,Hosts without an update,Why there is no update,Assigned to\r\n", ",0,0,,\r\n"}, "hosts": {",Kind,Scanners,System seems unchecked,No list of programs,End of support,Findings of versions not installed,\"Programs without findings, unlike most hosts\",Kernel flaws can be missing\r\n", ",,,Ubuntu 22.04 2027-05-31 ("}, "packages": {",Scanners,Images\r\n", ",0\r\n"}} {
+	for kind, end := range map[string][2]string{"vulnerabilities": {",Scanners,Images,Hosts without an update,Why there is no update,Assigned to\r\n", ",0,0,,\r\n"}, "hosts": {",Kind,Scanners,System seems unchecked,No list of programs,End of support,Findings of versions not installed,\"Programs without findings, unlike most hosts\",Kernel flaws can be missing,Reachable from the internet\r\n", ",,,Ubuntu 22.04 2027-05-31 ("}, "packages": {",Scanners,Images\r\n", ",0\r\n"}} {
 		if w := me.send(s, http.MethodGet, v1+"/exports/"+kind+".csv?scanner=Greenbone", "", nil); w.Code != 200 || !strings.Contains(w.Body.String(), end[0]) || !strings.Contains(w.Body.String(), "\"Wazuh, Greenbone\""+end[1]) {
 			t.Error(kind, w.Body)
 		}

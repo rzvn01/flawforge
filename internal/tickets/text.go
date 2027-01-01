@@ -372,6 +372,45 @@ func markdown(d []line) string {
 	return b.String()
 }
 
+// Textile of Redmine
+
+// Nothing ends code in Textile but its tag, and Redmine looks for no links, mentions and macros in it. So everything that is
+// not ours is code.
+var noTag = strings.NewReplacer("<", "‹", ">", "›")
+
+func textile(d []line) string {
+	var b strings.Builder
+	for i, l := range d {
+		if i > 0 && !(l.form == item && d[i-1].form == item) {
+			b.WriteString("\n")
+		}
+		if l.form == literal {
+			b.WriteString("<pre>\n" + noTag.Replace(strings.Join(lines(l.parts[0].text), "\n")) + "\n</pre>\n")
+			continue
+		}
+		if l.form == item {
+			b.WriteString("* ")
+		}
+		for _, p := range l.parts {
+			switch p.sort {
+			case ours:
+				b.WriteString(p.text)
+			case name, words:
+				if text := strings.TrimSpace(noTag.Replace(foreign.OneLine(p.text))); text != "" {
+					b.WriteString("<code>" + text + "</code>")
+				}
+			case address:
+				if p.text != "" {
+					b.WriteString("<code>" + noTag.Replace(p.text) + "</code> ")
+				}
+				b.WriteString(forLink.Replace(p.to))
+			}
+		}
+		b.WriteString("\n")
+	}
+	return b.String()
+}
+
 // The wiki markup of Jira Data Center
 
 var (

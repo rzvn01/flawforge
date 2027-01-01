@@ -66,9 +66,7 @@ func (s *Server) writeMetrics(w io.Writer) {
 	watch := &triage.Watch{}
 	if now := s.fresh(); now != nil {
 		checked = float64(s.checked(now.Inv).Unix())
-		if s.scanner == nil && s.cfg.Live {
-			full = checked
-		} else if now.Inv.Watch != nil {
+		if now.Inv.Watch != nil {
 			watch = now.Inv.Watch
 			full = float64(watch.Full)
 		} else if at := now.Inv.WazuhRead(); !at.IsZero() {

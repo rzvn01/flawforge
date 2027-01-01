@@ -27,6 +27,7 @@ const pages = {
   'Change an asset': ['/scanners/reports', (p) => p.locator('[data-change]').first().click().then(() => p.locator('#modal [value=join]').check())],
   'Hand in': ['/scanners/hand-in', (p) => p.locator('#make-report summary').click()],
   Configuration: '/configuration',
+  OtherResults: '/other-results',
   Check: ['/configuration', (p) => p.locator('#results tbody tr button').first().click().then(() => p.locator('[data-slot=check]').waitFor())],
   Decisions: '/decisions',
   Expiring: '/decisions/expiring',

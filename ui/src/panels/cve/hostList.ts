@@ -35,6 +35,7 @@ export function inList(h: CveHost, severity: number | null, { page, params: p }:
     (!states || states.includes(h.state)) &&
     h.listed !== false &&
     (p.critical !== 'yes' || !!h.context?.critical) &&
+    (p.exposed !== 'yes' || !!h.context?.exposed) &&
     (!p.window || p.window === h.context?.window) &&
     (!p.taken || (p.taken === 'nobody' ? !h.taken : !!h.taken && (p.taken !== 'me' || h.taken.actor === data.user.actor))) &&
     (any ? (p.kev === 'yes' && exploited) || (p.overdue === 'yes' && h.overdue) || (p.mine === 'yes' && mine.includes(h.team ?? '')) : p.overdue !== 'yes' || h.overdue) &&

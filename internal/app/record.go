@@ -77,6 +77,7 @@ func (w *World) RecordWazuh(ctx context.Context, db *store.Store, prev, next *tr
 	if err != nil {
 		return r, err
 	}
+	fresh := w.firstSeen(prev, appeared, again, already)
 	missing := missingSince(prev, next, gone, already)
 	unseen, err := w.lostUnseen(ctx, db, prev, next, reported)
 	if err != nil {
@@ -184,14 +185,14 @@ func (w *World) RecordWazuh(ctx context.Context, db *store.Store, prev, next *tr
 	settled, waiting := slices.Concat(returned, confirmed), ready-len(confirmed)-len(updated)-len(withdrawn)
 	confirmed = slices.DeleteFunc(confirmed, func(p triage.Pending) bool { return w.reported(reported, p.CVE, p.Host) || open(p.CVE, p.Host) })
 	others := func(c triage.Change) bool { return w.reported(reported, c.CVE, c.Host) }
-	appeared, again = slices.DeleteFunc(appeared, others), slices.DeleteFunc(again, others)
+	appeared, again, fresh = slices.DeleteFunc(appeared, others), slices.DeleteFunc(again, others), slices.DeleteFunc(fresh, others)
 	fixed := confirmed
 	if w.among != nil {
 		fixed = slices.Clone(confirmed)
 		for i := range fixed {
 			fixed[i].Host = w.among.shown(fixed[i].Host)
 		}
-		for _, list := range [][]triage.Change{appeared, again} {
+		for _, list := range [][]triage.Change{appeared, again, fresh} {
 			for i := range list {
 				list[i].Host = w.among.shown(list[i].Host)
 			}
@@ -212,6 +213,10 @@ func (w *World) RecordWazuh(ctx context.Context, db *store.Store, prev, next *tr
 	if err = db.AddRemoved(ctx, removed); err != nil {
 		return r, err
 	}
+	// Before what came back is in the history: one that only came back is known there by then.
+	if err = db.AddNew(ctx, day, fresh); err != nil {
+		return r, err
+	}
 	// Only what was fixed once can be reopened.
 	back, err := db.FixedBefore(ctx, slices.Concat(appeared, again))
 	if err != nil {
@@ -225,6 +230,22 @@ func (w *World) RecordWazuh(ctx context.Context, db *store.Store, prev, next *tr
 		return r, err
 	}
 	return Recorded{len(gone), len(confirmed), len(returned), len(back), len(appeared), waiting, len(withdrawn), len(updated), onHeld(pending, returned, next)}, nil
+}
+
+// firstSeen returns the findings that appeared and do not just come back after a while. What the first scan of a host brings
+// is not new: it was there before.
+func (w *World) firstSeen(prev *triage.Inventory, appeared, again []triage.Change, waiting []triage.Pending) []triage.Change {
+	if !w.ListNew {
+		return nil
+	}
+	back := make(map[[2]string]bool, len(waiting))
+	for i := range waiting {
+		back[[2]string{waiting[i].CVE, waiting[i].Host}] = true
+	}
+	return slices.DeleteFunc(slices.Concat(appeared, slices.DeleteFunc(slices.Clone(again), func(c triage.Change) bool {
+		n := prev.Host(c.Host)
+		return n < 0 || !prev.Hosts[n].HadFindings
+	})), func(c triage.Change) bool { return back[[2]string{c.CVE, c.Host}] })
 }
 
 // onHeld counts the findings that wait on hosts that are held.

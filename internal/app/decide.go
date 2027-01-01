@@ -296,6 +296,7 @@ func (w *World) Propose(r *Request, u *User) (*Proposal, error) {
 	e.Unrated = r.Severity == "all" && highest < len(triage.Levels)-1
 	e.Half = future && half
 	e.Listed = w.listed(r.CVE)
+	e.WithoutFix = w.withoutFix(&e, hosts)
 	e.Owner, e.OwnerGroup = w.owner(*r.Owner)
 	if err := w.reasoned(&e); err != nil {
 		return nil, err
@@ -545,6 +546,7 @@ func (w *World) revise(old *triage.Event, t Terms, u *User) (*triage.Event, erro
 	}
 	next.ID, next.Replaces, next.At, next.FixedAt = newID(), old.ID, w.Now().UTC().Format(timeText), ""
 	next.Listed = w.listed(old.CVE)
+	next.WithoutFix = w.withoutFix(&next, next.Hosts)
 	if next.State == triage.Checked {
 		next.FixedAt = cmp.Or(old.FixedAt, old.At) // an edit does not check again
 	}

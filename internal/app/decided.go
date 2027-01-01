@@ -131,6 +131,9 @@ func (w *World) fatesOn(day int, approval string, gone map[string]map[int]*vanis
 			o.Exploited[cve] = true
 		}
 	}
+	if day < w.today() { // since when a fix is known, nobody noted
+		o.Fixable = nil
+	}
 	single = triage.Decided(w.Inv, w.eventsUntil(end), o)
 	many := map[int][]bool{} // by CVE, for each of its findings
 	for _, s := range w.setsAt(o.Now) {

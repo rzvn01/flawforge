@@ -902,7 +902,7 @@ await withDemo(4388, false, async (origin) => {
     await visit(w, origin + '/decisions')
     await w.locator('#results tbody tr').first().waitFor()
     await w.getByText('More exports').click()
-    assert.deepEqual(await w.locator('[role=menu] a').evaluateAll((l) => l.map((a) => new URL(a.href).pathname.split('/').pop())), ['audit-trail.xlsx', 'audit-trail.csv', 'cyclonedx.json', 'openvex.json'])
+    assert.deepEqual(await w.locator('[role=menu] a').evaluateAll((l) => l.map((a) => new URL(a.href).pathname.split('/').pop())), ['audit-trail.xlsx', 'audit-trail.csv', 'csaf.json', 'cyclonedx.json', 'openvex.json'])
     await w.keyboard.press('Escape')
     assert.equal(await w.locator('[role=menu]').count(), 0)
     await visit(w, origin + '/packages')

@@ -117,3 +117,51 @@ func TestNoCVEIsLeftOut(t *testing.T) {
 		t.Error("the files have too few entries without a CVE to show anything:", named)
 	}
 }
+
+// A result that is no flaw keeps its words: that is all there is to know about it.
+func TestOtherResults(t *testing.T) {
+	item := func(plugin, severity, name, more string) string {
+		return `<ReportItem port="443" svc_name="www" protocol="tcp" severity="` + severity + `" pluginID="` + plugin + `" pluginName="` + name + `" pluginFamily="General">` + more + `</ReportItem>`
+	}
+	nessus := `<NessusClientData_v2><Report name="r"><ReportHost name="db"><HostProperties><tag name="host-ip">192.0.2.1</tag></HostProperties>` +
+		item("15901", "2", "SSL Certificate Expiry", "") + item("15901", "2", "SSL Certificate Expiry", "") + item("1", "0", "An information", "") + item("2", "3", "A flaw", "<cve>CVE-2026-0001</cve>") + `</ReportHost></Report></NessusClientData_v2>`
+	greenbone := `<report id="r"><results><result id="1"><name>Weak cipher</name><host>192.0.2.1</host><port>443/tcp</port><nvt oid="1.3.6.1.4.1.25623.1.0.1"><name>Weak cipher</name></nvt><threat>Medium</threat><severity>5.0</severity></result>` +
+		`<result id="2"><name>Only a log</name><host>192.0.2.1</host><port>443/tcp</port><nvt oid="1.3.6.1.4.1.25623.1.0.2"><name>Only a log</name></nvt><threat>Log</threat><severity>0.0</severity></result></results></report>`
+	sarif := `{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"Linter","rules":[{"id":"S100","shortDescription":{"text":"A password in the code"}}]}},"results":[{"ruleId":"S100","level":"error","message":{"text":"x"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/a.go"}}}]}]}]}`
+	for what, c := range map[string]struct {
+		text string
+		want Other
+	}{
+		"nessus":    {nessus, Other{"15901", "SSL Certificate Expiry", "Medium", "443/tcp"}},
+		"greenbone": {greenbone, Other{"1.3.6.1.4.1.25623.1.0.1", "Weak cipher", "Medium", "443/tcp"}},
+		"sarif":     {sarif, Other{"S100", "A password in the code", "", "src/a.go"}},
+	} {
+		list, err := Parse(strings.NewReader(c.text), 1<<20)
+		if err != nil || len(list) != 1 {
+			t.Errorf("%s: %v, %+v", what, err, list)
+			continue
+		}
+		got := list[0].Other
+		if what == "sarif" && len(got) == 1 {
+			got[0].Severity = ""
+		}
+		if !slices.Equal(got, []Other{c.want}) {
+			t.Errorf("%s: %+v", what, got)
+		}
+	}
+	h := NewHostScan(&HostSeen{Scanner: "qualys", Name: "a"})
+	if err := h.Flaw(nil, Finding{Check: "38173", Title: "Certificate cannot be trusted", Where: "443/tcp"}, "high", 9.8, false); err != nil {
+		t.Fatal(err)
+	}
+	r, err := h.Report()
+	if err != nil || r.Skipped != 1 || !slices.Equal(r.Other, []Other{{"38173", "Certificate cannot be trusted", "Critical", "443/tcp"}}) {
+		t.Errorf("%+v, %v", r, err)
+	}
+	var all Report
+	for i := range 2 * MostOther {
+		all.others(Other{Check: fmt.Sprint(i), Title: "x"})
+	}
+	if len(all.Other) != MostOther {
+		t.Error(len(all.Other))
+	}
+}

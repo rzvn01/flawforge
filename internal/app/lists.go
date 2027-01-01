@@ -130,7 +130,7 @@ func (w *World) hosts(q url.Values, u *User, search string) []HostRow {
 				continue
 			}
 		}
-		if f := w.facts[s.N]; fact == "critical" && !f.Critical || fact == "control" && f.Control == "" || fact == "window" && f.Window == "" {
+		if f := w.facts[s.N]; fact == "critical" && !f.Critical || fact == "exposed" && !f.Exposed || fact == "control" && f.Control == "" || fact == "window" && f.Window == "" {
 			continue
 		}
 		rows = append(rows, w.hostRow(s))

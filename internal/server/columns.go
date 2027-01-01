@@ -47,6 +47,8 @@ func columnValues(kind string) route {
 		switch kind {
 		case "sca":
 			return columnPageOf(c.checks.ColumnValues(c.q, column)), nil
+		case "others":
+			return columnPageOf(app.OtherValues(c.q, c.others, column)), nil
 		case "decisions":
 			listOfDecisions(c)
 		case "":

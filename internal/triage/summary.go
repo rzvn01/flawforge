@@ -37,6 +37,7 @@ type Event struct {
 	Unrated       bool     `json:"unrated,omitempty"` // made for all severities, so also for findings without one
 	Half          bool     `json:"halfRated,omitempty" about:"A rule for which somebody saw a finding that one scanner rates and another one reports without a severity. It covers such findings."`
 	Listed        *bool    `json:"knownExploited,omitempty" about:"Whether the CVE was known to be exploited when this was decided. Missing when that was not recorded."`
+	WithoutFix    []string `json:"withoutFix,omitempty" about:"Of an accepted risk: the IDs of the hosts for which no fixed version was known when this was decided, or * when none was known for any. It awaits review again on such a host once a fix is known. Missing when a fix was known, or when that was not recorded."`
 	State         State    `json:"state,omitempty"`
 	Reason        string   `json:"reason"`
 	Justification string   `json:"justification,omitempty"`
@@ -93,6 +94,8 @@ type Options struct {
 	Held        []Held // what decisions for many findings hold, by position
 	// Rated has the level that somebody gave a CVE on a host, by the IDs of both. It can only shorten a deadline.
 	Rated map[string]map[string]uint8
+	// Fixable tells whether a version is known that fixes the finding at a position. Nil when nobody can say.
+	Fixable func(p int) bool
 }
 
 // Allowed is the number of days for a finding on a host.
@@ -128,6 +131,9 @@ func (o *Options) Overtaken(e *Event) bool {
 	return !ok || day == "" || at.UTC().Format(time.DateOnly) <= day
 }
 
+// NoFixAnywhere stands for all hosts in Event.WithoutFix, also those that come later.
+const NoFixAnywhere = "*"
+
 type Row struct {
 	CVE                                                           int // position in Inventory.CVEs
 	Top, Total, Pending, Critical, Mask, StatusMask, Overdue, Due int
@@ -153,6 +159,7 @@ type Summary struct {
 	Applied                       map[int][]*Event // per CVE with decisions, the one in force on each finding
 	Unconfirmed, Raised           map[int][]uint32
 	Overtaken                     map[int][]uint32 // the risk was accepted before the CVE was known to be exploited
+	Repairable                    map[int][]uint32 // the risk was accepted while no fix was known, and one is known now
 	Superseded                    map[int][]uint32 // the decision needs a new approval, see supersede
 	Passed                        map[int][]uint32 // a decision is about it that does not count for another reason
 	Overruled                     []Held           // a single decision is about these too, so that counts
@@ -216,9 +223,10 @@ var scopeRank = map[string]int{"all": 1, "os": 2, "group": 3, "image": 4, "selec
 type ruling struct {
 	*Event
 	state, ceiling, exact int
-	doubtful              bool // said fixed too long ago without the scanner confirming it
-	alone                 bool // said fixed by one person, where decisions need approval
-	overtaken             bool // a risk that was accepted without knowing that it is exploited
+	doubtful              bool            // said fixed too long ago without the scanner confirming it
+	alone                 bool            // said fixed by one person, where decisions need approval
+	overtaken             bool            // a risk that was accepted without knowing that it is exploited
+	withoutFix            map[string]bool // where an accepted risk had no known fix, see Event.WithoutFix
 	checked               time.Time
 	after                 []*ruling // newer ones that counted instead and have ended, see supersede
 }
@@ -396,6 +404,12 @@ func arrange(events History, active []*Event, o Options) (by map[string]*rulings
 		}
 		r := &ruling{Event: e, state: slices.Index(States, e.State), exact: -1, ceiling: slices.Index(Levels, e.MaxSeverity)}
 		r.overtaken = r.state == stateAccepted && o.Overtaken(e)
+		if r.state == stateAccepted && len(e.WithoutFix) > 0 {
+			r.withoutFix = make(map[string]bool, len(e.WithoutFix))
+			for _, id := range e.WithoutFix {
+				r.withoutFix[id] = true
+			}
+		}
 		if e.MaxSeverity == "" {
 			r.exact = slices.Index(Levels, e.Severity)
 		}
@@ -462,7 +476,7 @@ func Summarize(inv *Inventory, events History, o Options) *Summary {
 		}
 		return func(p uint32, level int) outcome {
 			host := &inv.Hosts[inv.On[p]]
-			return rs.judge(host, level, inv.half[int(p)], inv.lost[int(p)], inv.Owners(inv.CVEs[i].ID, host.ID))
+			return rs.judge(host, level, inv.half[int(p)], inv.lost[int(p)], inv.Owners(inv.CVEs[i].ID, host.ID), func() bool { return o.Fixable != nil && o.Fixable(int(p)) })
 		}
 	})
 	return s
@@ -480,7 +494,7 @@ func Decided(inv *Inventory, events History, o Options) func(cve string) func(ho
 		}
 		return func(n, level, p int) *Event {
 			host := &inv.Hosts[n]
-			return rs.judge(host, level, inv.half[p], inv.lost[p], inv.Owners(cve, host.ID)).applied
+			return rs.judge(host, level, inv.half[p], inv.lost[p], inv.Owners(cve, host.ID), func() bool { return o.Fixable != nil && p >= 0 && o.Fixable(p) }).applied
 		}
 	}
 }
@@ -497,23 +511,27 @@ type gap uint8
 const (
 	isSuperseded gap = iota + 1
 	isOvertaken
+	isRepairable
 	isRaised
 	isPassed // a decision is about it that does not count for another reason
 )
 
-// judge finds the decision that counts for a finding. Owners are those of Inventory.Owners.
-func (rs *rulings) judge(host *Host, level int, half bool, lost *Loss, owners []string) (v outcome) {
+// judge finds the decision that counts for a finding. Owners are those of Inventory.Owners. Fixable tells whether a fix for it is known.
+func (rs *rulings) judge(host *Host, level int, half bool, lost *Loss, owners []string, fixable func() bool) (v outcome) {
 	about := func(r *ruling) bool {
 		return r.covers(level, half) && r.holds(lost) && r.matches(host) && r.knew(owners, host)
 	}
 	over := func(r *ruling) bool { return r.state != stateFixed && r.superseded(host, level, half) } // the others run out, see unsure
 	old := func(r *ruling) bool { return about(r) && over(r) }
-	fits := func(r *ruling) bool { return !r.overtaken && about(r) && !over(r) }
+	repairable := func(r *ruling) bool { return (r.withoutFix[NoFixAnywhere] || r.withoutFix[host.ID]) && fixable() }
+	fits := func(r *ruling) bool { return !r.overtaken && about(r) && !over(r) && !repairable(r) }
 	r := rs.pick(host, fits)
 	if r == nil && rs.pick(host, old) != nil {
 		v.instead = isSuperseded
-	} else if r == nil && rs.pick(host, about) != nil {
+	} else if r == nil && rs.pick(host, func(r *ruling) bool { return r.overtaken && about(r) }) != nil {
 		v.instead = isOvertaken
+	} else if r == nil && rs.pick(host, about) != nil {
+		v.instead = isRepairable
 	} else if r == nil && rs.pick(host, func(r *ruling) bool { return r.holds(lost) && r.matches(host) && r.knew(owners, host) }) != nil {
 		// A decision is there, but a scanner rates the finding higher since, or not at all any more.
 		v.instead = isRaised
@@ -562,7 +580,7 @@ func (s *Summary) Part(whole, part *Inventory, from *Origin, events History, o O
 			return nil
 		}
 		gaps, doubts := map[uint32]gap{}, map[uint32]*Event{}
-		for kind, list := range map[gap][]uint32{isSuperseded: s.Superseded[cve], isOvertaken: s.Overtaken[cve], isRaised: s.Raised[cve], isPassed: s.Passed[cve]} {
+		for kind, list := range map[gap][]uint32{isSuperseded: s.Superseded[cve], isOvertaken: s.Overtaken[cve], isRepairable: s.Repairable[cve], isRaised: s.Raised[cve], isPassed: s.Passed[cve]} {
 			for _, n := range list {
 				gaps[n] = kind
 			}
@@ -586,7 +604,7 @@ func (s *Summary) Part(whole, part *Inventory, from *Origin, events History, o O
 // when there are none.
 func (s *Summary) count(inv *Inventory, o Options, alone func(cve string, host *Host) bool, rulings func(cve int) func(p uint32, level int) outcome) {
 	s.Passed = map[int][]uint32{}
-	s.ByEvent, s.Applied, s.Unconfirmed, s.Raised, s.Overtaken, s.Superseded, s.doubts = map[string]*EventSum{}, map[int][]*Event{}, map[int][]uint32{}, map[int][]uint32{}, map[int][]uint32{}, map[int][]uint32{}, map[int][]*Event{}
+	s.ByEvent, s.Applied, s.Unconfirmed, s.Raised, s.Overtaken, s.Repairable, s.Superseded, s.doubts = map[string]*EventSum{}, map[int][]*Event{}, map[int][]uint32{}, map[int][]uint32{}, map[int][]uint32{}, map[int][]uint32{}, map[int][]uint32{}, map[int][]*Event{}
 	today := int(o.Now.Unix() / 86400)
 	important := make([]bool, len(inv.Hosts))
 	s.Hosts = make([]HostSum, len(inv.Hosts))
@@ -632,6 +650,8 @@ func (s *Summary) count(inv *Inventory, o Options, alone func(cve string, host *
 					s.Superseded[i] = append(s.Superseded[i], n)
 				case isOvertaken:
 					s.Overtaken[i] = append(s.Overtaken[i], n)
+				case isRepairable:
+					s.Repairable[i] = append(s.Repairable[i], n)
 				case isRaised:
 					s.Raised[i] = append(s.Raised[i], n)
 				case isPassed:

@@ -70,7 +70,7 @@ func must(text string, err error) string {
 func TestFiltersOfThePages(t *testing.T) {
 	const file = "../../ui/src/filters.json"
 	want := map[string]map[string][]string{}
-	for page, list := range map[string]string{"/vulnerabilities": "", "/hosts": "", "/packages": "", "/configuration": "/checks", "/tickets": "", "/scanners/reports": "/assets", "/reports/fixes": "/remediation/changes", "/decisions": "", "/decisions/rules": "/decisions", "/decisions/expiring": "/decisions", "/decisions/approvals": "/decisions", "/decisions/my-teams": "/decisions", "/decisions/many": "/decision-sets", "/decisions/requests": "/requests"} {
+	for page, list := range map[string]string{"/vulnerabilities": "", "/hosts": "", "/packages": "", "/configuration": "/checks", "/other-results": "", "/tickets": "", "/scanners/reports": "/assets", "/reports/fixes": "/remediation/changes", "/decisions": "", "/decisions/rules": "/decisions", "/decisions/expiring": "/decisions", "/decisions/approvals": "/decisions", "/decisions/my-teams": "/decisions", "/decisions/many": "/decision-sets", "/decisions/requests": "/requests"} {
 		filters := map[string][]string{}
 		for _, p := range api[v1+cmp.Or(list, page)]["GET"].params {
 			switch {
