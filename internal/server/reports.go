@@ -44,7 +44,7 @@ func (s *Server) startReports(ctx context.Context) error {
 	s.use(s.build(&store.Snapshot{}))
 	s.mu.Unlock()
 	if len(s.reports.Load().All()) == 0 {
-		slog.Info("Wazuh is not connected and there are no reports yet. Upload the first one with POST " + s.origin + v1 + "/reports")
+		slog.Info("There are no findings yet. Connect a scanner on the page Scanners, or upload a report with POST " + s.origin + v1 + "/reports")
 	}
 	return nil
 }
