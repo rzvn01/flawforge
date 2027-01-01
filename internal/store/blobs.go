@@ -2,6 +2,7 @@ package store
 
 import (
 	"bytes"
+	"cmp"
 	"compress/gzip"
 	"context"
 	"encoding/base64"
@@ -84,12 +85,27 @@ func (s *Store) ClaimBlob(ctx context.Context, name string, maxAge time.Duration
 	if err := s.exec(ctx, "INSERT INTO triage_blobs(name) VALUES ($1) ON CONFLICT(name) DO NOTHING", name); err != nil {
 		return nil, err
 	}
-	n, err := s.affected(ctx, "UPDATE triage_blobs SET claimed=$1 WHERE name=$2 AND (claimed IS NULL OR claimed < $3)", c.at(at), name, Stamp(at.Add(-maxAge)))
-	if err != nil || n != 1 {
-		return nil, err
+	// Whoever is stopped now still waits for the answer. Without it, the claim could be there and nobody would know, and all
+	// others would wait until it is too old.
+	asking, done := context.WithTimeout(context.WithoutCancel(ctx), claimAnswer)
+	defer done()
+	n, err := s.affected(asking, "UPDATE triage_blobs SET claimed=$1 WHERE name=$2 AND (claimed IS NULL OR claimed < $3)", c.at(at), name, Stamp(at.Add(-maxAge)))
+	if err == nil && ctx.Err() == nil {
+		if n != 1 {
+			return nil, nil
+		}
+		return c, nil
 	}
-	return c, nil
+	if err != nil || n == 1 {
+		giving, done := context.WithTimeout(context.WithoutCancel(ctx), claimAnswer)
+		defer done()
+		err = errors.Join(err, s.ReleaseBlob(giving, c))
+	}
+	return nil, cmp.Or(err, ctx.Err())
 }
+
+// claimAnswer is how long the database has to answer a claim of somebody who is being stopped.
+const claimAnswer = 5 * time.Second
 
 // RenewBlob tells the others that the work goes on.
 func (s *Store) RenewBlob(ctx context.Context, c *Claim) error {

@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -99,4 +100,31 @@ func TestReaderWithoutItsConnection(t *testing.T) {
 	var got string
 	must(b.LoadBlob(ctx, "history", &got))(t)
 	equal(t, "what stays", got, "b")
+}
+
+// A replica can be stopped at the moment when it takes a claim. Then nobody knows of the claim, so it may not stay: all others
+// would wait until it is too old.
+func TestStoppedWhileClaiming(t *testing.T) {
+	a, b := two(t)
+	left := 0
+	for i := range 2000 {
+		ctx, stop := context.WithCancel(t.Context())
+		time.AfterFunc(time.Duration(i%200)*10*time.Microsecond, stop)
+		name := fmt.Sprint("stopped:", i)
+		mine, _ := a.ClaimBlob(ctx, name, time.Hour, time.Time{})
+		stop()
+		if mine != nil {
+			continue
+		}
+		next, err := b.ClaimBlob(t.Context(), name, time.Hour, time.Time{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if next == nil {
+			left++
+		}
+	}
+	if left > 0 {
+		t.Errorf("%d of 2000 claims stayed without an owner", left)
+	}
 }

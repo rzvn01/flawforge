@@ -14,6 +14,10 @@ All notable changes to FlawForge are documented in this file. Back up the Postgr
 - Decisions as a CSAF 2.0 document (profile VEX).
 - *Other results* lists what scanners find besides vulnerabilities, such as an expired certificate, with severity, host and port. It is there after the next report of each host.
 
+### Fixed
+
+- With several replicas, one that was stopped at the moment when it took over some work could hold that work back for all others, for 2 minutes with connections to scanners and for longer with some notifications.
+
 ## 1.0.0 - first release
 
 This is a beta release. It is complete and in daily use with Wazuh, but several other integrations have only been tested against simulated servers (see *Known limitations*). Please [report](https://github.com/rzvn01/flawforge/issues/new/choose) any problems. The `latest` image tag will be available with 1.0.0; until then, use the version number.
