@@ -25,7 +25,7 @@ ingress:
   tlsSecret: flawforge-tls
 ```
 
-Without the Wazuh connector, add `wazuh: {enabled: false}`. All values are documented in `values.yaml`; unknown values are rejected.
+All values are documented in `values.yaml`; unknown values are rejected.
 
 - `replicaCount` is 2 for high availability. Set it to 1 on a single-node cluster.
 - `networkPolicy.enabled` is off by default. To enable it, set your ingress controller in `networkPolicy.appFrom`.

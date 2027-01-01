@@ -18,9 +18,9 @@ Every setting is an environment variable. The Helm column names the chart value 
 | `CONNECTIONS_KEY` | Secret | empty | Encrypts the passwords that administrators type on the page: at least 32 random bytes as Base64 or hexadecimal digits, for example from `openssl rand -base64 32`. Without it, only connections of the list can have a password. `CONNECTIONS_KEY_FILE` names a file with it |
 | `CONNECTIONS_KEY_OLD` | Secret | empty | The key before. To change the key, set both: every password is encrypted again at the start, and then the old key can go. Also as `CONNECTIONS_KEY_OLD_FILE` |
 | `CONNECTIONS_ALLOW` | `connections.allow` | empty | Hosts and networks that connections typed on the page may reach, with commas between them: `*.example.org,10.20.0.0/16`. Empty: all but FlawForge itself, link-local addresses and the metadata services of clouds, which are never allowed |
-| `INDEXER_URL` | Secret, with `wazuh.enabled` | none | Wazuh indexer, `https://` only, without credentials. Without it, FlawForge shows only the reports that are uploaded |
-| `INDEXER_USERNAME` | Secret, with `wazuh.enabled` | with `INDEXER_URL` | Read-only indexer user. It needs to read `WAZUH_INDEX`, `WAZUH_MONITORING_INDEX` and `wazuh-states-inventory-packages-*` (the installed programs, so that findings that Wazuh lost do not count as fixed, and to see which hosts have no list of programs). For Wazuh 5: `wazuh-states-vulnerabilities*`, `wazuh-states-inventory-packages*` and `wazuh-metrics-agents*`. With Wazuh 5, it also needs the right `indices:data/read/scroll/clear`: without it, each question with many answers stays open on the indexer for some minutes, although nothing is wrong with what was read |
-| `INDEXER_PASSWORD` | Secret, with `wazuh.enabled` | with `INDEXER_URL` | Its password |
+| `INDEXER_URL` | Secret | none | Wazuh indexer, `https://` only, without credentials. Not needed: Wazuh servers can be added on the page Scanners |
+| `INDEXER_USERNAME` | Secret | with `INDEXER_URL` | Read-only indexer user. It needs to read `WAZUH_INDEX`, `WAZUH_MONITORING_INDEX` and `wazuh-states-inventory-packages-*` (the installed programs, so that findings that Wazuh lost do not count as fixed, and to see which hosts have no list of programs). For Wazuh 5: `wazuh-states-vulnerabilities*`, `wazuh-states-inventory-packages*` and `wazuh-metrics-agents*`. With Wazuh 5, it also needs the right `indices:data/read/scroll/clear`: without it, each question with many answers stays open on the indexer for some minutes, although nothing is wrong with what was read |
+| `INDEXER_PASSWORD` | Secret | with `INDEXER_URL` | Its password |
 | `WAZUH_INDEX` | `wazuh.index` | `wazuh-states-vulnerabilities-*` | Vulnerability index pattern. With this default, the copies that a Wazuh upgrade leaves (`-*-backup`) are left out, and with Wazuh 5 `wazuh-states-vulnerabilities` is read ([Wazuh 5](technical.md#wazuh-5)) |
 | `WAZUH_MONITORING_INDEX` | `wazuh.monitoringIndex` | `wazuh-monitoring-*` | Agent status index pattern. With this default, `wazuh-metrics-agents` is read with Wazuh 5 |
 | `AGENT_STATUS` | `wazuh.agentStatus` | `on` | `on` or `off`: read agent status and Wazuh groups |
@@ -240,12 +240,12 @@ It needs `get` and `list` on `vulnerabilityreports` in the group `aquasecurity.g
 
 gvmd listens on a socket only, unless it is started with `--listen=0.0.0.0 --port=9390`. Greenbone appliances offer GMP over SSH only, which FlawForge does not speak: upload their reports.
 
-**`wazuh`** reads one more Wazuh server, beside the one in `INDEXER_URL`. Every 15 minutes by default. The first server has to stand in `INDEXER_URL`; up to five others can be connections.
+**`wazuh`** reads a Wazuh server. Every 15 minutes by default. Up to six servers are possible, the one in `INDEXER_URL` included, if there is one. The configuration checks of Wazuh (`WAZUH_API_URL`) are read for the server in `INDEXER_URL` only.
 
 | Field | Meaning |
 | --- | --- |
 | `address` | The indexer, not the dashboard: `https://wazuh-indexer.example.org:9200` |
-| `username`, `passwordFile` or `passwordEnv` | A user of the indexer with the same read-only rights as that of the first server |
+| `username`, `passwordFile` or `passwordEnv` | A user of the indexer with read-only rights, see [technical.md](technical.md) |
 | `index`, `monitoringIndex` | As `WAZUH_INDEX` and `WAZUH_MONITORING_INDEX`, when they are not the usual ones |
 
 `LISTEN_MINUTES`, `REFRESH_MINUTES` and `FIX_CONFIRM_HOURS` count for all of them. [technical.md](technical.md#several-wazuh-servers) says how their hosts come together. The page *Insecure settings* (`WAZUH_API_URL`) does not have the hosts of these servers, and they have no links to the dashboard.

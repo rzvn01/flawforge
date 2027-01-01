@@ -10,7 +10,7 @@ image:
   pullPolicy: IfNotPresent
 imagePullSecrets: []
 # Secret with DATABASE_URL (postgresql://user:password@host:5432/flawforge?sslmode=verify-full), INDEXER_URL,
-# INDEXER_USERNAME, INDEXER_PASSWORD (without Wazuh only the first) and the optional sign-in keys.
+# INDEXER_USERNAME, INDEXER_PASSWORD (only the first is required) and the optional sign-in keys.
 existingSecret: flawforge-config
 # ConfigMap with ca.pem: CAs for the indexer (Wazuh root-ca.pem), PostgreSQL, the OIDC provider or a proxy.
 caConfigMap: ""
@@ -52,8 +52,10 @@ connections:
   # to FlawForge itself and to the metadata services of clouds.
   allow: []
 wazuh:
-  # false: only reports of other scanners. INDEXER_URL, INDEXER_USERNAME and INDEXER_PASSWORD are not needed then.
-  enabled: true
+  # A Wazuh server is usually added on the page Scanners, like any other scanner. It can also stand in existingSecret, as
+  # INDEXER_URL, INDEXER_USERNAME and INDEXER_PASSWORD. auto: it is read when they are there. true: they have to be there.
+  # false: they are not used.
+  enabled: auto
   # Vulnerability states index (Wazuh 4.8 and later). With this default and that of monitoringIndex, those of Wazuh 5 are found too.
   index: wazuh-states-vulnerabilities-*
   # Agent status, groups and last keep-alive, from the snapshots the Wazuh dashboard writes.

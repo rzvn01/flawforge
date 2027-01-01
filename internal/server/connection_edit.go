@@ -81,7 +81,7 @@ func (s *Server) listConnections(c *call) (any, error) {
 
 func (s *Server) connections(c *call) []connection {
 	list, found := []connection{}, map[string]int{}
-	if s.reads() {
+	if s.scanner != nil || !s.cfg.Live {
 		list = append(list, s.wazuhConnection(c))
 	}
 	if !s.cfg.Live {
@@ -200,11 +200,7 @@ type kindInfo struct {
 }
 
 func (s *Server) kinds(c *call) []kindInfo {
-	kinds := connect.Kinds
-	if s.scanner == nil { // the first Wazuh server comes from the configuration
-		kinds = slices.DeleteFunc(slices.Clone(kinds), func(k *connect.Kind) bool { return k.Asked })
-	}
-	return kindsOf(kinds, c.user.Admin)
+	return kindsOf(connect.Kinds, c.user.Admin)
 }
 
 func kindsOf(kinds []*connect.Kind, admin bool) []kindInfo {
@@ -875,7 +871,7 @@ func (s *Server) wazuhConnection(c *call) connection {
 	if first := c.Inv.Bare().FirstPart(); first != nil && c.user.Admin {
 		x.sayStatus(first)
 	}
-	missing := s.missing()
+	missing := s.missing() || c.Inv.Bare().FirstPart().IsVacant()
 	if missing {
 		x.State, x.Good, x.Tried, x.Next, x.Since = "new", "", "", "", ""
 		if p := s.problemFor(c.ctx(), c.user); p != nil {

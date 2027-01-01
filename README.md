@@ -110,7 +110,7 @@ Analysts and readers can be limited to the hosts of their own teams ([details](d
 ## Limitations
 
 - FlawForge is not a scanner and does not install updates.
-- Up to six Wazuh servers are supported.
+- Up to six Wazuh servers are supported. Configuration checks are read only from one in the configuration (`INDEXER_URL`).
 - Only software vulnerabilities are listed. Other scanner results, such as an expired certificate, are counted but not shown.
 - The connections to Nessus, Tenable, Microsoft Defender, InsightVM, Qualys, GitHub Dependabot, AWS Inspector, Fleet, CrowdStrike and version 5 of Dependency-Track have been tested against simulated servers only, not against the real product.
 - The same applies to tickets in Jira Cloud, Jira Data Center, GitHub, GitLab, Azure DevOps, ServiceNow, Gitea, Forgejo and YouTrack, to notifications in Discord, Google Chat, ntfy, Gotify and Telegram, and to SIEM events. SARIF and VEX import have been tested with handwritten files.

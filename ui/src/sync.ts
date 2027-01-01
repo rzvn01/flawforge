@@ -102,7 +102,7 @@ export function useSync() {
   const data = useData()
   const waiting = useStore(asked) != null
   const now = useLatest()
-  return { reading: waiting || now.reading, unfinished: now.unfinished, checked: now.checked, next: now.next, newer: isNewer(now, data), connections: now.connections, failing: now.failing, synced: now.synced, missing: now.missing, problem: now.problem }
+  return { reading: waiting || now.reading, unfinished: now.unfinished, checked: now.checked, next: now.next, newer: isNewer(now, data), connections: now.connections, failing: now.failing, synced: now.synced, missing: now.missing, problem: now.problem, wazuh: now.wazuh }
 }
 
 const every = ({ live }: Summary, now: SyncState | undefined, waiting: boolean) => (now?.reading || waiting ? (live ? 4000 : 300) : 60_000)
@@ -121,7 +121,7 @@ export function useNews(page: PageName) {
     if (!sync) return
     const end = endOfSync(state, data, sync)
     asked.set(end ? null : { ...sync, idle: state.reading ? 0 : sync.idle + 1 })
-    if (end === 'nothing') notify(data.wazuh && state.connections < 2 ? 'Nothing changed in Wazuh since the last look' : 'Nothing changed since the last look')
+    if (end === 'nothing') notify(state.wazuh && state.connections < 2 ? 'Nothing changed in Wazuh since the last look' : 'Nothing changed since the last look')
     else if (end === 'failed') notifyFailed(state.problem ? 'Wazuh still cannot be read' : 'No new data. The last read did not finish; it is tried again by itself.')
     // Under a dialog the button beside the time shows it afterwards.
     else if (end === 'data' && !busy) void show('New data loaded')

@@ -79,7 +79,7 @@ export interface SyncState {
   again: Moment
   /** The data is too old and decisions are paused. */
   stale: boolean
-  /** False: Wazuh is not read. */
+  /** Whether there is a Wazuh server in the configuration. Those added on the page are among the connections. */
   wazuh: boolean
   /** Whether other scanners are read too. */
   fetches?: boolean

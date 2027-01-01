@@ -6,6 +6,9 @@ All notable changes to FlawForge are documented in this file. Back up the Postgr
 
 ### Changed
 
+- FlawForge can be used without a Wazuh server in its configuration, and every Wazuh server can be added on the page *Scanners*, like any other scanner. An installation with `INDEXER_URL` goes on as it is. Configuration checks and links to the Wazuh dashboard still need the server in the configuration.
+- In the Helm chart, `wazuh.enabled` is `auto`: the Wazuh server in the Secret is read when it is there, and FlawForge starts without it. With `true`, the keys are required as before.
+- The first page of an empty installation names Wazuh among the other scanners.
 - **Sync** reads the hosts that changed in Wazuh completely as soon as their records are at rest, also when they were read less than 6 hours ago. Repaired findings of such hosts close sooner.
 
 ### Fixed

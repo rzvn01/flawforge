@@ -161,7 +161,7 @@ FlawForge reads Wazuh 5 beside Wazuh 4.8 to 4.14. **This was tested with the off
 
 ### Several Wazuh servers
 
-The first server is the one in `INDEXER_URL`. Others are [connections](settings.md#connections) of the kind `wazuh`. Each one is asked by itself, with its own interval, its own pauses after an error, its own lists of programs and its own complete read, by the rules above. Each one is judged by itself too, by the same rule about fixes. What they say is put together after that.
+The first server is the one in `INDEXER_URL`. It is not needed: without it, all servers are [connections](settings.md#connections) of the kind `wazuh`, and the place of the first one is empty. Others are connections too. Each one is asked by itself, with its own interval, its own pauses after an error, its own lists of programs and its own complete read, by the rules above. Each one is judged by itself too, by the same rule about fixes. What they say is put together after that.
 
 - **IDs.** The hosts of the first server keep the IDs that they always had. Those of the others begin with eight characters that stand for their connection, such as `1f2e3d4c.001@name`, because agents of two servers can have the same number. The characters come from the ID of the connection; for one in the configuration that is its name, so do not rename it.
 - **One server that is away, slow or read in part** keeps its own hosts as they were, and nothing on them closes. The others go on. Its hosts and its row on Scanners say so. Decisions pause only for CVEs that no other server reports, after the same time as with one server. No one has to wait for it, with one exception: while the first server is being read, what the others bring is stored after that.
@@ -174,7 +174,7 @@ The first server is the one in `INDEXER_URL`. Others are [connections](settings.
 - **Someone limited to the own teams** sees the hosts of all servers by the same rules for teams, but not which servers there are, how they are, or that two of them know the same machine. The ID of a host of a further server begins with its eight characters there too.
 - **Reading everything** takes memory, so one server at a time is read completely. The first one does not wait: a complete read of another one ends then, and begins again after an hour at most.
 - **Removing a server** takes the hosts away that only it knows, with all their findings, and what only this server reported on the others. That is no fix, and it is in no figure of fixes. To keep them as they were read last, pause the connection. When a server is only taken out of the configuration, its hosts stay until an administrator removes it on the page Scanners.
-- **Where it is stored.** What the first server knows is in `triage_cache`; each of the others has a row in `triage_parts`.
+- **Where it is stored.** What the first server knows is in `triage_cache`, which has an empty inventory without one; each of the others has a row in `triage_parts`.
 
 With several servers, about 11 bytes more memory are needed for each finding, because what each server says is kept beside what all of them say.
 

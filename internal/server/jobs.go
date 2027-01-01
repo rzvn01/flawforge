@@ -158,6 +158,14 @@ func (s *Server) checked(inv *triage.Inventory) time.Time {
 	if read.IsZero() {
 		return inv.Updated
 	}
+	if s.scanner == nil && s.cfg.Live {
+		for _, l := range s.allLinks() {
+			if f := l.last.Load(); isServer(l) && f != nil && f.Good.After(read) {
+				read = f.Good
+			}
+		}
+		return read
+	}
 	if first := inv.Bare().FirstPart(); first != nil {
 		read = first.Updated // each of the others says for itself when it was read
 	}
@@ -245,7 +253,7 @@ func (s *Server) checkAge() {
 		if s.cfg.Listen > 0 {
 			most = max(s.pause(), min(most, publishEvery))
 		}
-		s.stale.Store(s.missing() || s.refused.Load() != nil || time.Since(s.checked(now.Inv)) > most+readLate)
+		s.stale.Store(!now.Inv.Bare().FirstPart().IsVacant() && (s.missing() || s.refused.Load() != nil || time.Since(s.checked(now.Inv)) > most+readLate))
 	}
 }
 
@@ -256,6 +264,11 @@ func (s *Server) refresh(ctx context.Context, maxAge time.Duration) error {
 			return err
 		}
 		if s.scanner == nil {
+			defer s.letGo()
+			if err := s.follow(ctx); err != nil {
+				return errors.Join(err, s.saveFigures(ctx))
+			}
+			s.failed.Store(false)
 			return s.saveFigures(ctx)
 		}
 		if err := s.syncRefused(ctx); err != nil {
@@ -339,10 +352,18 @@ func (s *Server) source() store.Source {
 		Decode: func(data []byte) (*triage.Inventory, error) {
 			s.reading.Store(true)
 			s.beLean()
-			return triage.DecodeAfter(data, s.inUse())
+			return s.decode(data)
 		},
 		Busy: func(err error) bool { return errors.Is(err, scan.ErrBusy) },
 	}
+}
+
+// decode makes an inventory of what is stored about the first server. Without one, nothing that was stored before counts.
+func (s *Server) decode(data []byte) (*triage.Inventory, error) {
+	if s.scanner == nil {
+		return triage.Vacant(), nil
+	}
+	return triage.DecodeAfter(data, s.inUse())
 }
 
 // scan reads the scanner and records what changed. It returns nil when there is nothing new, and with an error what
@@ -352,7 +373,9 @@ func (s *Server) scan(ctx context.Context, before *triage.Inventory) (*triage.In
 	s.beLean()
 	// Of several servers, only the first one is read here. The others come with takeOver.
 	whole := before
-	before = whole.FirstPart()
+	if before = whole.FirstPart(); before.IsVacant() {
+		before = nil
+	}
 	// Only they know the first day of a finding that is back with this read, and no later one asks them for it again.
 	pending, err := s.db.Pending(ctx)
 	if err != nil {
@@ -464,6 +487,9 @@ func (s *Server) record(ctx context.Context, before, next *triage.Inventory) err
 	var was, is *triage.Inventory
 	if p := whole.Server(key); p != nil {
 		was = p.Inv
+	}
+	if was.IsVacant() {
+		was = nil
 	}
 	if p := next.Server(key); p != nil {
 		is = p.Inv
