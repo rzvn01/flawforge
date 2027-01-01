@@ -29,7 +29,7 @@ export function SearchBox({ name = 'Search', hint, onType }: { name?: string; hi
     typeSearch(next)
   }
   return (
-    <div data-slot="search" className="relative min-w-44 flex-1 max-desk:col-span-2">
+    <div data-slot="search" className="relative min-w-44 flex-1 max-desk:col-span-full">
       <Search aria-hidden="true" className="absolute top-2 left-2.5 size-4 text-faint" />
       <Input type="search" className="pl-8" aria-label={name} placeholder={hint} value={text} onChange={(e) => type(e.target.value)} />
     </div>
@@ -42,7 +42,7 @@ export function Filters({ className, children }: { className?: string; children:
   const [open, setOpen] = useState(false)
   const set = Object.entries(params).filter(([name, value]) => value && !['q', 'sort', 'direction', 'match', 'id', 'step', 'name', 'check'].includes(name)).length
   return (
-    <div data-slot="filters" data-open={open || undefined} className={cn('flex flex-wrap gap-2 px-(--edge) py-2 max-desk:grid max-desk:grid-cols-2', !open && 'max-sm:[&>:not([data-slot=search],[data-action=phone-filters],[data-drop])]:hidden', className)}>
+    <div data-slot="filters" data-open={open || undefined} className={cn('flex flex-wrap gap-2 px-(--edge) py-2 max-desk:grid max-desk:grid-cols-4 max-sm:grid-cols-2', !open && 'max-sm:[&>:not([data-slot=search],[data-action=phone-filters],[data-drop])]:hidden', className)}>
       {/* A phone has no room for all of them above the first row, so there one button holds them and says how many are set. */}
       <Button data-action="phone-filters" aria-expanded={open} className="order-first col-span-2 sm:hidden" onClick={() => setOpen(!open)}>
         <SlidersHorizontal />
