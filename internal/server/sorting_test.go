@@ -14,6 +14,23 @@ import (
 	"github.com/rzvn01/flawforge/internal/store"
 )
 
+// oneDay makes a check that asks several times, and makes it again when midnight came between: what happened in the last 30
+// days is then something else.
+func oneDay(t *testing.T, check func() (wrong []string)) {
+	t.Helper()
+	for {
+		day := time.Now().UTC().YearDay()
+		wrong := check()
+		if time.Now().UTC().YearDay() != day {
+			continue
+		}
+		for _, text := range wrong {
+			t.Error(text)
+		}
+		return
+	}
+}
+
 // Every column that a list can be sorted by gives the same rows in both directions, page by page: none twice and none lost.
 func TestEveryListSortsByEveryColumn(t *testing.T) {
 	s := openPublic(t)
@@ -42,26 +59,31 @@ func TestEveryListSortsByEveryColumn(t *testing.T) {
 			continue
 		}
 		lists++
-		usual := ask(path + "?limit=500")
-		for _, column := range r.params[i].words {
-			var ends [2]string
-			for k, way := range []string{"asc", "desc"} {
-				seen := map[string]int{}
-				for from := 0; from < min(usual.Total, 1500); from += 500 {
-					a := ask(fmt.Sprintf("%s?sort=%s&direction=%s&limit=500&offset=%d", path, column, way, from))
-					equal(t, path+" by "+column+": total", a.Total, usual.Total)
-					for _, x := range a.Items {
-						seen[name(x)]++
+		oneDay(t, func() (wrong []string) {
+			usual := ask(path + "?limit=500")
+			for _, column := range r.params[i].words {
+				var ends [2]string
+				for k, way := range []string{"asc", "desc"} {
+					seen := map[string]int{}
+					for from := 0; from < min(usual.Total, 1500); from += 500 {
+						a := ask(fmt.Sprintf("%s?sort=%s&direction=%s&limit=500&offset=%d", path, column, way, from))
+						if a.Total != usual.Total {
+							wrong = append(wrong, fmt.Sprintf("%s by %s: %d in all, want %d", path, column, a.Total, usual.Total))
+						}
+						for _, x := range a.Items {
+							seen[name(x)]++
+						}
+						if from == 0 && len(a.Items) > 0 {
+							ends[k] = name(a.Items[0])
+						}
 					}
-					if from == 0 && len(a.Items) > 0 {
-						ends[k] = name(a.Items[0])
+					if n := min(usual.Total, 1500); len(seen) != n {
+						wrong = append(wrong, fmt.Sprintf("%s by %s %s: %d different rows of %d", path, column, way, len(seen), n))
 					}
-				}
-				if n := min(usual.Total, 1500); len(seen) != n {
-					t.Errorf("%s by %s %s: %d different rows of %d", path, column, way, len(seen), n)
 				}
 			}
-		}
+			return wrong
+		})
 	}
 	if lists < 8 {
 		t.Errorf("only %d lists", lists)
@@ -119,14 +141,13 @@ func TestEveryFileFollowsItsPage(t *testing.T) {
 		}
 		return rows[1:]
 	}
-	same := func(what string, got, want []string) {
-		t.Helper()
+	differ := func(what string, got, want []string) []string {
 		for i := range min(len(got), len(want)) {
 			if got[i] != want[i] {
-				t.Errorf("%s: row %d of the file is %s, and on the page %s", what, i+1, got[i], want[i])
-				return
+				return []string{fmt.Sprintf("%s: row %d of the file is %s, and on the page %s", what, i+1, got[i], want[i])}
 			}
 		}
+		return nil
 	}
 
 	for path := range api {
@@ -159,25 +180,29 @@ func TestEveryFileFollowsItsPage(t *testing.T) {
 				if strings.HasPrefix(q, "days=") && strings.Contains(always, "days=") {
 					continue
 				}
-				answer := me.v1(s, "GET /"+page+"?limit=500&"+query, nil, http.StatusOK)
-				var want, got []string
-				for _, x := range answer["items"].([]any) {
-					var says []string
-					for _, key := range l.names {
-						says = append(says, fmt.Sprint(cmp.Or(x.(map[string]any)[key], any(""))))
+				oneDay(t, func() []string {
+					answer := me.v1(s, "GET /"+page+"?limit=500&"+query, nil, http.StatusOK)
+					var want, got []string
+					for _, x := range answer["items"].([]any) {
+						var says []string
+						for _, key := range l.names {
+							says = append(says, fmt.Sprint(cmp.Or(x.(map[string]any)[key], any(""))))
+						}
+						want = append(want, strings.Join(says, " | "))
 					}
-					want = append(want, strings.Join(says, " | "))
-				}
-				for _, row := range fileOf(name, query) {
-					var says []string
-					for _, n := range l.cells {
-						says = append(says, row[n])
+					for _, row := range fileOf(name, query) {
+						var says []string
+						for _, n := range l.cells {
+							says = append(says, row[n])
+						}
+						got = append(got, strings.Join(says, " | "))
 					}
-					got = append(got, strings.Join(says, " | "))
-				}
-				most = max(most, len(want))
-				equal(t, name+"?"+query+": rows of the file", len(got), answer["total"])
-				same(name+"?"+query, got, want)
+					most = max(most, len(want))
+					if all := int(answer["total"].(float64)); len(got) != all {
+						return []string{fmt.Sprintf("%s?%s: %d rows in the file, want %d", name, query, len(got), all)}
+					}
+					return differ(name+"?"+query, got, want)
+				})
 			}
 		}
 		if most < 3 {
@@ -193,23 +218,27 @@ func TestEveryFileFollowsItsPage(t *testing.T) {
 		"take=all": {"steps", "name", 1}, "take=5&first=critical&risk=critical": {"steps", "name", 1}, "take=all&of=programs&kind=host&find=o": {"steps", "name", 1}, "take=all&of=systems": {"steps", "name", 1},
 		"take=all&of=ends": {"ends", "system", 0}, "take=all&of=nofix&versions=newest": {"unfixed", "name", 0},
 	} {
-		var want, got []string
-		answer, _ := me.v1(s, "GET /plan?"+query, nil, http.StatusOK)[l.rows].([]any)
-		for _, x := range answer {
-			want = append(want, fmt.Sprint(x.(map[string]any)[l.name]))
-		}
-		last := ""
-		for _, row := range fileOf("plan", query) {
-			if l.rows != "steps" || row[0] != last {
-				got = append(got, row[l.cell])
+		oneDay(t, func() []string {
+			var want, got []string
+			answer, _ := me.v1(s, "GET /plan?"+query, nil, http.StatusOK)[l.rows].([]any)
+			for _, x := range answer {
+				want = append(want, fmt.Sprint(x.(map[string]any)[l.name]))
 			}
-			last = row[0]
-		}
-		if len(want) == 0 {
-			t.Error("nothing in the plan with", query)
-		}
-		equal(t, "plan?"+query+": rows of the file", len(got), len(want))
-		same("plan?"+query, got, want)
+			last := ""
+			for _, row := range fileOf("plan", query) {
+				if l.rows != "steps" || row[0] != last {
+					got = append(got, row[l.cell])
+				}
+				last = row[0]
+			}
+			if len(want) == 0 {
+				return []string{"nothing in the plan with " + query}
+			}
+			if len(got) != len(want) {
+				return []string{fmt.Sprintf("plan?%s: %d rows in the file, want %d", query, len(got), len(want))}
+			}
+			return differ("plan?"+query, got, want)
+		})
 	}
 }
 
